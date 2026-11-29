@@ -1,6 +1,6 @@
 ---
 title: "Token Sequence Injection"
-document: P4380R1
+document: P4380R2
 date: today
 audience: EWG
 author:
@@ -22,6 +22,8 @@ highlighting:
 ---
 
 # Revision History {- .unlisted .collapsed}
+
+Since [@P4380R1], ...
 
 Since [@P4380R0], changing the token sequence model so that `token_sequence` is a range of `token`. Changed all the `token`-specific APIs to take/return `token` instead of `token_sequence`. Added support for `$` as an [interpolator](#choice-of-interpolator). Add examples for [bitmask operators](#generating-bitmask-operators), [defer](#defer), [using declarations](#using-declarations), and [conditional data members](#conditional-data-members).
 
@@ -1716,7 +1718,7 @@ __macro try_(T&& e) {
     // `try_` only means anything inside a function: it early-returns from one.
     std::meta::info where = std::meta::macro_expansion_context();
     if (not is_function(where)) {
-        std::constexpr_error_str("bad-try-context",
+        std::consteval_error_str("bad-try-context",
                                  "try_ must be invoked inside a function");
     }
 
@@ -1917,14 +1919,13 @@ inline constexpr struct begin_fn {
     __macro operator()(this begin_fn, R&& r) {
         if (not std::is_lvalue_reference_v<R>
             and not std::ranges::enable_borrowed_range<std::remove_cv_t<R>>) {
-            std::constexpr_error_str("no-begin", "rvalue range is not borrowed");
+            std::consteval_error_str("no-begin", "rvalue range is not borrowed");
         }
         else if (std::is_array_v<std::remove_reference_t<R>>) {
             if (not is_complete_type(remove_all_extents(^^std::remove_reference_t<R>))) {
-                std::constexpr_error_str("no-begin", "T is an array with incomplete element type");
-            } else {
-                return ^^{ (\(as_lvalue(r)) + 0) };
+                std::consteval_error_str("no-begin", "T is an array with incomplete element type");
             }
+            return ^^{ (\(as_lvalue(r)) + 0) };
         }
         else if (requires(R&& t) { { auto(t.begin()) } -> std::input_or_output_iterator; }) {
             return ^^{ auto(\(as_lvalue(r)).begin()) };
@@ -1933,10 +1934,8 @@ inline constexpr struct begin_fn {
             return ^^{ ::my::impl::adl_begin(\(as_lvalue(r))) };
         }
         else {
-            std::constexpr_error_str("no-begin", "no viable begin for this type");
+            std::consteval_error_str("no-begin", "no viable begin for this type");
         }
-
-        return ^^{};  // unreachable: the error produces no expansion
     }
 } begin{};
 }
@@ -2201,10 +2200,10 @@ consteval auto expand(token_sequence item,
     }
 
     if (lb == item.begin() or not is(lb[-1], punctuator::colon_colon)) {
-        std::constexpr_error_str("using_", "a group must follow '::'");
+        std::consteval_error_str("using_", "a group must follow '::'");
     }
     if (not is(item.back(), punctuator::right_brace)) {
-        std::constexpr_error_str("using_", "nothing may follow a group");
+        std::consteval_error_str("using_", "nothing may follow a group");
     }
 
     token_sequence head = prefix + token_sequence(std::ranges::subrange(item.begin(), lb));
@@ -2261,7 +2260,7 @@ __macro maybe(bool cond, std::meta::token_sequence decl) {
 __macro init_if_member(std::meta::token_sequence init) {
     std::meta::info ctor = std::meta::macro_expansion_context();
     if (not std::meta::is_constructor(ctor)) {
-        std::constexpr_error_str("init-if-member",
+        std::consteval_error_str("init-if-member",
                                  "init_if_member! must initialize a constructor");
     }
 

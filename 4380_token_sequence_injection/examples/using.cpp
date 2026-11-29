@@ -56,10 +56,10 @@ consteval auto expand(token_sequence item,
     }
 
     if (lb == item.begin() or not is(lb[-1], punctuator::colon_colon)) {
-        std::constexpr_error_str("using_", "a group must follow '::'");
+        std::consteval_error_str("using_", "a group must follow '::'");
     }
     if (not is(item.back(), punctuator::right_brace)) {
-        std::constexpr_error_str("using_", "nothing may follow a group");
+        std::consteval_error_str("using_", "nothing may follow a group");
     }
 
     token_sequence head = prefix + token_sequence(std::ranges::subrange(item.begin(), lb));

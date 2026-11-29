@@ -10,7 +10,7 @@ __macro maybe(bool cond, std::meta::token_sequence decl) {
 __macro init_if_member(std::meta::token_sequence init) {
     std::meta::info ctor = std::meta::macro_expansion_context();
     if (not std::meta::is_constructor(ctor)) {
-        std::constexpr_error_str("init-if-member",
+        std::consteval_error_str("init-if-member",
                                  "init_if_member! must initialize a constructor");
     }
 

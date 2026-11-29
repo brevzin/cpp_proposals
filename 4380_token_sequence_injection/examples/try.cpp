@@ -35,7 +35,7 @@ __macro try_(T&& e) {
     // `try_` only means anything inside a function: it early-returns from one.
     std::meta::info where = std::meta::macro_expansion_context();
     if (not is_function(where)) {
-        std::constexpr_error_str("bad-try-context",
+        std::consteval_error_str("bad-try-context",
                                  "try_ must be invoked inside a function");
     }
 
