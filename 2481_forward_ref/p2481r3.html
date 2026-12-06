@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-11-21" />
+  <meta name="dcterms.date" content="2026-12-06" />
   <title>Forwarding reference to specific type/template</title>
   <style>
 
@@ -1859,7 +1859,7 @@ specific type/template</h1>
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-11-21</td>
+    <td>2026-12-06</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
@@ -1912,14 +1912,12 @@ converting constructor</a></li>
 <li><a href="#transform-for-stdoptional-1" id="toc-transform-for-stdoptional-1"><span class="toc-section-number">2.1</span>
 <code class="sourceCode cpp">transform</code> for
 <code class="sourceCode cpp">std<span class="op">::</span>optional</code></a></li>
-<li><a href="#stdget-for-stdtuple-1" id="toc-stdget-for-stdtuple-1"><span class="toc-section-number">2.2</span>
-<code class="sourceCode cpp">std<span class="op">::</span>get</code> for
+<li><a href="#stdget-and-converting-constructors-for-stdtuple" id="toc-stdget-and-converting-constructors-for-stdtuple"><span class="toc-section-number">2.2</span>
+<code class="sourceCode cpp">std<span class="op">::</span>get</code> and
+converting constructors for
 <code class="sourceCode cpp">std<span class="op">::</span>tuple</code></a></li>
-<li><a href="#stdtuple-converting-constructor-1" id="toc-stdtuple-converting-constructor-1"><span class="toc-section-number">2.3</span>
-<code class="sourceCode cpp">std<span class="op">::</span>tuple</code>
-converting constructor</a></li>
-<li><a href="#homogeneous-packs" id="toc-homogeneous-packs"><span class="toc-section-number">2.4</span> Homogeneous Packs</a></li>
-<li><a href="#implementation-experience" id="toc-implementation-experience"><span class="toc-section-number">2.5</span> Implementation Experience</a></li>
+<li><a href="#homogeneous-packs" id="toc-homogeneous-packs"><span class="toc-section-number">2.3</span> Homogeneous Packs</a></li>
+<li><a href="#implementation-experience" id="toc-implementation-experience"><span class="toc-section-number">2.4</span> Implementation Experience</a></li>
 </ul></li>
 <li><a href="#bibliography" id="toc-bibliography"><span class="toc-section-number">3</span> References</a></li>
 </ul>
@@ -2129,16 +2127,16 @@ written:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb4"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&amp;)</span> <span class="op">-&gt;</span> tuple_element_t<span class="op">&lt;</span>I<span class="op">,</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;&amp;;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&amp;)</span> <span class="op">-&gt;</span> Ts<span class="op">...[</span>I<span class="op">]&amp;;</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;</span> <span class="kw">const</span><span class="op">&amp;)</span> <span class="op">-&gt;</span> tuple_element_t<span class="op">&lt;</span>I<span class="op">,</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;</span> <span class="kw">const</span><span class="op">&amp;;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;</span> <span class="kw">const</span><span class="op">&amp;)</span> <span class="op">-&gt;</span> Ts<span class="op">...[</span>I<span class="op">]</span> <span class="kw">const</span><span class="op">&amp;;</span></span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&amp;&amp;)</span> <span class="op">-&gt;</span> tuple_element_t<span class="op">&lt;</span>I<span class="op">,</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;&amp;&amp;;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&amp;&amp;)</span> <span class="op">-&gt;</span> Ts<span class="op">...[</span>I<span class="op">]&amp;&amp;;</span></span>
 <span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;</span> <span class="kw">const</span><span class="op">&amp;&amp;)</span> <span class="op">-&gt;</span> tuple_element_t<span class="op">&lt;</span>I<span class="op">,</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;</span> <span class="kw">const</span><span class="op">&amp;&amp;;</span></span></code></pre></div>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;</span> <span class="kw">const</span><span class="op">&amp;&amp;)</span> <span class="op">-&gt;</span> Ts<span class="op">...[</span>I<span class="op">]</span> <span class="kw">const</span><span class="op">&amp;&amp;;</span></span></code></pre></div>
 </blockquote>
 </div>
 <p>This one we could try to rewrite as a single function template, but
@@ -2293,7 +2291,8 @@ and rejected:</p>
 <li><code class="sourceCode cpp">string <span class="kw">auto</span><span class="op">&amp;&amp;</span> x</code></li>
 <li><code class="sourceCode cpp">string<span class="op">&amp;&amp;&amp;</span> x</code></li>
 <li><code class="sourceCode cpp">forward string x</code></li>
-<li><code class="sourceCode cpp">T<span class="op">&amp;&amp;</span> x <span class="op">:</span> string</code></li>
+<li><code class="sourceCode cpp">T<span class="op">&amp;&amp;</span> x <span class="op">:</span> string</code>
+(Circle’s approach, this annotation goes on the function parameter)</li>
 <li><code class="sourceCode cpp">Q<span class="op">&lt;</span>string<span class="op">&gt;</span></code>
 (deducing a qualifier alias template)</li>
 </ul>
@@ -2336,8 +2335,9 @@ or <code class="sourceCode cpp">Derived</code>.</p>
 <p>That is the most basic example — but once we establish this kind of
 type coercion effect during the deduction process, it gives us a way to
 provide very clean solutions to all of our earlier examples.</p>
-<p>Note that this is similar to the feature in Circle, except we’re
-annotating the template parameter instead of the function parameter.</p>
+<p>Note that this is similar to the feature <a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2481r1.html#circles-approach">in
+Circle</a>, except we’re annotating the template parameter instead of
+the function parameter.</p>
 <h2 data-number="2.1" id="transform-for-stdoptional-1"><span class="header-section-number">2.1</span>
 <code class="sourceCode cpp">transform</code> for
 <code class="sourceCode cpp">std<span class="op">::</span>optional</code><a href="#transform-for-stdoptional-1" class="self-link"></a></h2>
@@ -2366,7 +2366,8 @@ formulation simply never deduces
 <code class="sourceCode cpp">optional</code> (possibly
 <code class="sourceCode cpp"><span class="kw">const</span></code>,
 possibly lvalue reference). Using the concrete example from the original
-paper:</p>
+paper, this is <a href="https://compiler-explorer.com/z/3WMovc9dn">easily
+resolved</a>:</p>
 <div class="table-wrapper">
 <table class="cmptable">
 <colgroup>
@@ -2385,47 +2386,69 @@ paper:</p>
 </thead>
 <tbody>
 <tr>
-<td><div class="sourceCode" id="cb11"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> B <span class="op">{</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> i<span class="op">;</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> Self<span class="op">&gt;</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span><span class="op">&amp;&amp;</span> get<span class="op">(</span><span class="kw">this</span> Self<span class="op">&amp;&amp;</span> self<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="co">// we need to mitigate against shadowing</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> forward<span class="op">&lt;</span>Self<span class="op">&gt;(</span>self<span class="op">).</span>B<span class="op">::</span>i<span class="op">;</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> D <span class="op">:</span> <span class="kw">private</span> B <span class="op">{</span></span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> i<span class="op">;</span></span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">using</span> B<span class="op">::</span>get<span class="op">;</span></span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>D<span class="op">().</span>get<span class="op">();</span> <span class="co">// error</span></span></code></pre></div></td>
+<td><div class="sourceCode" id="cb11"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;utility&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> B <span class="op">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> i<span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> Self<span class="op">&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span><span class="op">&amp;&amp;</span> get<span class="op">(</span><span class="kw">this</span> Self<span class="op">&amp;&amp;</span> self<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        <span class="co">// we need to mitigate against shadowing</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        <span class="co">// hence self.B::i instead of just self.i</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> std<span class="op">::</span>forward<span class="op">&lt;</span>Self<span class="op">&gt;(</span>self<span class="op">).</span>B<span class="op">::</span>i<span class="op">;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> D <span class="op">:</span> <span class="kw">private</span> B <span class="op">{</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> i<span class="op">;</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> f<span class="op">()</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>        <span class="co">// error: cannot cast D to its private</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        <span class="co">// base class B</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>same_as<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="kw">auto</span> i <span class="op">=</span> get<span class="op">();</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> i<span class="op">;</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div></td>
 <td><div class="sourceCode" id="cb12"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> B <span class="op">{</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> i<span class="op">;</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> Self <span class="op">:</span> B<span class="op">&gt;</span></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span><span class="op">&amp;&amp;</span> get<span class="op">(</span><span class="kw">this</span> Self<span class="op">&amp;&amp;</span> self<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        <span class="co">// no shadowing avoidance is necessary</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> forward<span class="op">&lt;</span>Self<span class="op">&gt;(</span>self<span class="op">).</span>i<span class="op">;</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> D <span class="op">:</span> <span class="kw">private</span> B <span class="op">{</span></span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> i<span class="op">;</span></span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">using</span> B<span class="op">::</span>get<span class="op">;</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>D<span class="op">().</span>get<span class="op">();</span> <span class="co">// ok</span></span></code></pre></div></td>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        <span class="co">// self is always some kind of B</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> std<span class="op">::</span>forward<span class="op">&lt;</span>Self<span class="op">&gt;(</span>self<span class="op">).</span>i<span class="op">;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> D <span class="op">:</span> <span class="kw">private</span> B <span class="op">{</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> i<span class="op">;</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> f<span class="op">()</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>same_as<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="kw">auto</span> i <span class="op">=</span> get<span class="op">();</span> <span class="co">// OK</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> i<span class="op">;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div></td>
 </tr>
 </tbody>
 </table>
 </div>
-<h2 data-number="2.2" id="stdget-for-stdtuple-1"><span class="header-section-number">2.2</span>
-<code class="sourceCode cpp">std<span class="op">::</span>get</code> for
-<code class="sourceCode cpp">std<span class="op">::</span>tuple</code><a href="#stdget-for-stdtuple-1" class="self-link"></a></h2>
+<h2 data-number="2.2" id="stdget-and-converting-constructors-for-stdtuple"><span class="header-section-number">2.2</span>
+<code class="sourceCode cpp">std<span class="op">::</span>get</code> and
+converting constructors for
+<code class="sourceCode cpp">std<span class="op">::</span>tuple</code><a href="#stdget-and-converting-constructors-for-stdtuple" class="self-link"></a></h2>
+<p>These are more interesting examples, since instead of coercing to a
+concrete type, we’re coercing to a deduced template. We’re at the same
+time deducing our
+<code class="sourceCode cpp">Ts<span class="op">...</span></code> and
+also deducing the cv-ref-qualifiers. Now, in the same way that the
+status quo implementation allows derived-to-base conversions in this
+form, the proposal also being called with an argument that inherits
+from, say,
+<code class="sourceCode cpp">std<span class="op">::</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">double</span><span class="op">&gt;</span></code>,
+but <em>not</em> one that has a conversion function to
+<code class="sourceCode cpp">std<span class="op">::</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">double</span><span class="op">&gt;</span></code>.
+That follows from the form of the coercion target.</p>
+<p>You can see both in action <a href="https://compiler-explorer.com/z/xYr7dfsYq">here</a>.</p>
 <div class="table-wrapper">
 <table class="cmptable">
 <colgroup>
@@ -2445,61 +2468,22 @@ paper:</p>
 <tbody>
 <tr>
 <td><div class="sourceCode" id="cb13"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&amp;)</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">-&gt;</span> tuple_element_t<span class="op">&lt;</span>I<span class="op">,</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;&amp;;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;</span> <span class="kw">const</span><span class="op">&amp;)</span></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">-&gt;</span> tuple_element_t<span class="op">&lt;</span>I<span class="op">,</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;</span> <span class="kw">const</span><span class="op">&amp;;</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&amp;&amp;)</span></span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">-&gt;</span> tuple_element_t<span class="op">&lt;</span>I<span class="op">,</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;&amp;&amp;;</span></span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;</span> <span class="kw">const</span><span class="op">&amp;&amp;)</span></span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">-&gt;</span> tuple_element_t<span class="op">&lt;</span>I<span class="op">,</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;</span> <span class="kw">const</span><span class="op">&amp;&amp;;</span></span></code></pre></div></td>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&amp;</span> elems<span class="op">)</span> <span class="op">-&gt;</span> Ts<span class="op">...[</span>I<span class="op">]&amp;;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;</span> <span class="kw">const</span><span class="op">&amp;</span> elems<span class="op">)</span> <span class="op">-&gt;</span> Ts<span class="op">...[</span>I<span class="op">]</span> <span class="kw">const</span><span class="op">&amp;;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&amp;&amp;</span> elems<span class="op">)</span> <span class="op">-&gt;</span> Ts<span class="op">...[</span>I<span class="op">]&amp;&amp;;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span> <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;</span> <span class="kw">const</span><span class="op">&amp;&amp;</span> elems<span class="op">)</span> <span class="op">-&gt;</span> Ts<span class="op">...[</span>I<span class="op">]</span> <span class="kw">const</span><span class="op">&amp;&amp;;</span></span></code></pre></div></td>
 <td><div class="sourceCode" id="cb14"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">size_t</span> I<span class="op">,</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>          <span class="kw">typename</span><span class="op">...</span> Ts<span class="op">,</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>          <span class="kw">typename</span> Tuple <span class="op">:</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>Tuple<span class="op">&amp;&amp;</span> <span class="op">)</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">-&gt;</span> copy_cvref_t<span class="op">&lt;</span>Tuple<span class="op">&amp;&amp;,</span> tuple_element_t<span class="op">&lt;</span>I<span class="op">,</span> tuple<span class="op">&lt;</span>Ts<span class="op">...&gt;&gt;&gt;;</span></span></code></pre></div></td>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> get<span class="op">(</span>Tuple<span class="op">&amp;&amp;</span> elems<span class="op">)</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">-&gt;</span> copy_cvref_t<span class="op">&lt;</span>Tuple<span class="op">&amp;&amp;,</span> Ts<span class="op">...[</span>I<span class="op">]&gt;;</span></span></code></pre></div></td>
 </tr>
-</tbody>
-</table>
-</div>
-<p>This is a more interesting example, since instead of coercing to a
-concrete type, we’re coercing to a deduced template. We’re at the same
-time deducing our
-<code class="sourceCode cpp">Ts<span class="op">...</span></code> and
-also deducing the cv-ref-qualifiers. Now, in the same way that the
-status quo implementation allows derived-to-base conversions in this
-form, the proposal also being called with an argument that inherits
-from, say,
-<code class="sourceCode cpp">std<span class="op">::</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">double</span><span class="op">&gt;</span></code>,
-but <em>not</em> one that has a conversion function to
-<code class="sourceCode cpp">std<span class="op">::</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">double</span><span class="op">&gt;</span></code>.
-That follows from the form of the coercion target.</p>
-<h2 data-number="2.3" id="stdtuple-converting-constructor-1"><span class="header-section-number">2.3</span>
-<code class="sourceCode cpp">std<span class="op">::</span>tuple</code>
-converting constructor<a href="#stdtuple-converting-constructor-1" class="self-link"></a></h2>
-<div class="table-wrapper">
-<table class="cmptable">
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
-<thead>
-<tr>
-<th><div style="text-align:center">
-<strong>Status Quo</strong>
-</div></th>
-<th><div style="text-align:center">
-<strong>Proposed</strong>
-</div></th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td><div class="sourceCode" id="cb15"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> tuple <span class="op">{</span></span>
@@ -2538,10 +2522,7 @@ converting constructor<a href="#stdtuple-converting-constructor-1" class="self-l
 </tbody>
 </table>
 </div>
-<p>This is quite similar to
-<code class="sourceCode cpp">std<span class="op">::</span>get</code>,
-and works the same way.</p>
-<h2 data-number="2.4" id="homogeneous-packs"><span class="header-section-number">2.4</span> Homogeneous Packs<a href="#homogeneous-packs" class="self-link"></a></h2>
+<h2 data-number="2.3" id="homogeneous-packs"><span class="header-section-number">2.3</span> Homogeneous Packs<a href="#homogeneous-packs" class="self-link"></a></h2>
 <p><span class="title"><span class="citation" data-cites="P1219R3"><a href="https://wg21.link/p1219r3">[P1219R3] (Homogeneous variadic
 function parameters)</a></span></span> proposes syntax for homogeneous
 packs, both deduced and fixed. Interestingly enough, the type coercion
@@ -2578,9 +2559,32 @@ well:</p>
 </tbody>
 </table>
 </div>
+<p>A <a href="https://compiler-explorer.com/z/Wcd9aM1fc">simple
+example</a>:</p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb21"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> <span class="dt">int</span><span class="op">&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="kw">auto</span> sum<span class="op">(</span>Ts<span class="op">...</span> v<span class="op">)</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="op">{</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>v <span class="op">+</span> <span class="op">...</span> <span class="op">+</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>sum<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">==</span> <span class="dv">6</span><span class="op">);</span>   <span class="co">// OK</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>sum<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">==</span> <span class="dv">6</span><span class="op">);</span> <span class="co">// OK, 2.5 is converted to int on the way in</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">,</span> <span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> T<span class="op">&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="kw">auto</span> sum_homogeneous<span class="op">(</span>Ts<span class="op">...</span> v<span class="op">)</span> <span class="op">-&gt;</span> T <span class="op">{</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>v <span class="op">+</span> <span class="op">...);</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>sum_homogeneous<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">==</span> <span class="dv">6</span><span class="op">);</span>   <span class="co">// OK</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>sum_homogeneous<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">==</span> <span class="dv">6</span><span class="op">);</span> <span class="co">// error: not homogeneous</span></span></code></pre></div>
+</blockquote>
+</div>
 <p>We could still introduce the syntax in the bottom-left as short-hand
-for the bottom-right.</p>
-<h2 data-number="2.5" id="implementation-experience"><span class="header-section-number">2.5</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
+for the bottom-right if we want. One of the issues brought up during
+discussion in Búzios was precisely this lack of long form syntax, which
+this paper proposes.</p>
+<h2 data-number="2.4" id="implementation-experience"><span class="header-section-number">2.4</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
 <p>This is implemented in Barry’s clang fork and is available on
 compiler explorer.</p>
 <h1 data-number="3" style="border-bottom:1px solid #cccccc" id="bibliography"><span class="header-section-number">3</span>

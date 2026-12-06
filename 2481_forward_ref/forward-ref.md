@@ -109,16 +109,16 @@ We run into the same thing for non-member functions, where we want to have `std:
 ::: std
 ```cpp
 template <size_t I, typename... Ts>
-auto get(tuple<Ts...>&) -> tuple_element_t<I, tuple<Ts...>>&;
+auto get(tuple<Ts...>&) -> Ts...[I]&;
 
 template <size_t I, typename... Ts>
-auto get(tuple<Ts...> const&) -> tuple_element_t<I, tuple<Ts...>> const&;
+auto get(tuple<Ts...> const&) -> Ts...[I] const&;
 
 template <size_t I, typename... Ts>
-auto get(tuple<Ts...>&&) -> tuple_element_t<I, tuple<Ts...>>&&;
+auto get(tuple<Ts...>&&) -> Ts...[I]&&;
 
 template <size_t I, typename... Ts>
-auto get(tuple<Ts...> const&&) -> tuple_element_t<I, tuple<Ts...>> const&&;
+auto get(tuple<Ts...> const&&) -> Ts...[I] const&&;
 ```
 :::
 
@@ -232,7 +232,7 @@ In previous revisions of this paper, several syntaxes were proposed and rejected
 * `string auto&& x`
 * `string&&& x`
 * `forward string x`
-* `T&& x : string`
+* `T&& x : string` (Circle's approach, this annotation goes on the function parameter)
 * `Q<string>` (deducing a qualifier alias template)
 
 None of these felt viable. But we finally came up with something better in Búzios.
@@ -263,7 +263,7 @@ The way this works is that we perform deduction and then coerce the result down 
 
 That is the most basic example — but once we establish this kind of type coercion effect during the deduction process, it gives us a way to provide very clean solutions to all of our earlier examples.
 
-Note that this is similar to the feature in Circle, except we're annotating the template parameter instead of the function parameter.
+Note that this is similar to the feature [in Circle](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2481r1.html#circles-approach), except we're annotating the template parameter instead of the function parameter.
 
 ## `transform` for `std::optional`
 
@@ -279,28 +279,34 @@ struct optional {
 
 The issue with using deducing this for implementing things like `optional<T>::transform` (and the many similar overload sets in `optional` and `expected`) is that we deduce too much, including potentially derived types. This problem was discussed in [@P0847R7] [here](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2021/p0847r7.html#the-shadowing-mitigation-private-inheritance-problem), and can these days be mitigated by doing a base-class splice with reflection to avoid having to do the prior C-style cast mitigation.
 
-But even there, we just wrote a bunch of ugly syntax to solve a problem introduced by unnecessarily deducing derived types. The above formulation simply never deduces `Self` as anything other than `optional` (possibly `const`, possibly lvalue reference). Using the concrete example from the original paper:
+But even there, we just wrote a bunch of ugly syntax to solve a problem introduced by unnecessarily deducing derived types. The above formulation simply never deduces `Self` as anything other than `optional` (possibly `const`, possibly lvalue reference). Using the concrete example from the original paper, this is [easily resolved](https://compiler-explorer.com/z/3WMovc9dn):
 
 ::: cmptable
 ### Original (Broken)
 ```cpp
+#include <utility>
+
 class B {
     int i;
 public:
     template <typename Self>
     auto&& get(this Self&& self) {
         // we need to mitigate against shadowing
-        return forward<Self>(self).B::i;
+        // hence self.B::i instead of just self.i
+        return std::forward<Self>(self).B::i;
     }
 };
 
 class D : private B {
     double i;
 public:
-    using B::get;
+    auto f() -> int {
+        // error: cannot cast D to its private
+        // base class B
+        std::same_as<int> auto i = get();
+        return i;
+    }
 };
-
-D().get(); // error
 ```
 
 ### Proposed (Fixed)
@@ -311,40 +317,42 @@ public:
     template <typename Self : B>
     auto&& get(this Self&& self) {
         // no shadowing avoidance is necessary
-        return forward<Self>(self).i;
+        // self is always some kind of B
+        return std::forward<Self>(self).i;
     }
 };
 
 class D : private B {
     double i;
 public:
-    using B::get;
+    auto f() -> int {
+        std::same_as<int> auto i = get(); // OK
+        return i;
+    }
 };
-
-D().get(); // ok
 ```
 :::
 
-## `std::get` for `std::tuple`
+## `std::get` and converting constructors for `std::tuple`
+
+These are more interesting examples, since instead of coercing to a concrete type, we're coercing to a deduced template. We're at the same time deducing our `Ts...` and also deducing the cv-ref-qualifiers. Now, in the same way that the status quo implementation allows derived-to-base conversions in this form, the proposal also being called with an argument that inherits from, say, `std::tuple<int, double>`, but _not_ one that has a conversion function to `std::tuple<int, double>`. That follows from the form of the coercion target.
+
+You can see both in action [here](https://compiler-explorer.com/z/xYr7dfsYq).
 
 ::: cmptable
 ### Stauts Quo
 ```cpp
 template <size_t I, typename... Ts>
-auto get(tuple<Ts...>&)
-    -> tuple_element_t<I, tuple<Ts...>>&;
+auto get(tuple<Ts...>& elems) -> Ts...[I]&;
 
 template <size_t I, typename... Ts>
-auto get(tuple<Ts...> const&)
-    -> tuple_element_t<I, tuple<Ts...>> const&;
+auto get(tuple<Ts...> const& elems) -> Ts...[I] const&;
 
 template <size_t I, typename... Ts>
-auto get(tuple<Ts...>&&)
-    -> tuple_element_t<I, tuple<Ts...>>&&;
+auto get(tuple<Ts...>&& elems) -> Ts...[I]&&;
 
 template <size_t I, typename... Ts>
-auto get(tuple<Ts...> const&&)
-    -> tuple_element_t<I, tuple<Ts...>> const&&;
+auto get(tuple<Ts...> const&& elems) -> Ts...[I] const&&;
 ```
 
 ### Proposed
@@ -352,17 +360,11 @@ auto get(tuple<Ts...> const&&)
 template <size_t I,
           typename... Ts,
           typename Tuple : tuple<Ts...>>
-auto get(Tuple&& )
-    -> copy_cvref_t<Tuple&&, tuple_element_t<I, tuple<Ts...>>>;
+auto get(Tuple&& elems)
+    -> copy_cvref_t<Tuple&&, Ts...[I]>;
 ```
-:::
+---
 
-This is a more interesting example, since instead of coercing to a concrete type, we're coercing to a deduced template. We're at the same time deducing our `Ts...` and also deducing the cv-ref-qualifiers. Now, in the same way that the status quo implementation allows derived-to-base conversions in this form, the proposal also being called with an argument that inherits from, say, `std::tuple<int, double>`, but _not_ one that has a conversion function to `std::tuple<int, double>`. That follows from the form of the coercion target.
-
-## `std::tuple` converting constructor
-
-::: cmptable
-### Status Quo
 ```cpp
 template <typename... Ts>
 struct tuple {
@@ -388,7 +390,6 @@ struct tuple {
 };
 ```
 
-### Proposed
 ```cpp
 template <typename... Ts>
 struct tuple {
@@ -403,8 +404,6 @@ struct tuple {
 };
 ```
 :::
-
-This is quite similar to `std::get`, and works the same way.
 
 ## Homogeneous Packs
 
@@ -434,7 +433,29 @@ void f(Ts... v);
 ```
 :::
 
-We could still introduce the syntax in the bottom-left as short-hand for the bottom-right.
+A [simple example](https://compiler-explorer.com/z/Wcd9aM1fc):
+
+::: std
+```cpp
+template <class... Ts : int>
+constexpr auto sum(Ts... v) -> int {
+    return (v + ... + 0);
+}
+
+static_assert(sum(1, 2, 3) == 6);   // OK
+static_assert(sum(1, 2.5, 3) == 6); // OK, 2.5 is converted to int on the way in
+
+template <class T, class... Ts : T>
+constexpr auto sum_homogeneous(Ts... v) -> T {
+    return (v + ...);
+}
+
+static_assert(sum_homogeneous(1, 2, 3) == 6);   // OK
+static_assert(sum_homogeneous(1, 2.5, 3) == 6); // error: not homogeneous
+```
+:::
+
+We could still introduce the syntax in the bottom-left as short-hand for the bottom-right if we want. One of the issues brought up during discussion in Búzios was precisely this lack of long form syntax, which this paper proposes.
 
 ## Implementation Experience
 
