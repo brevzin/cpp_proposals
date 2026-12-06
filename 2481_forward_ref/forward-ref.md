@@ -457,6 +457,28 @@ static_assert(sum_homogeneous(1, 2.5, 3) == 6); // error: not homogeneous
 
 We could still introduce the syntax in the bottom-left as shorthand for the bottom-right if we want. One of the issues brought up during discussion in Búzios of [@P1219R3] was precisely this lack of long-form syntax, which this paper provides.
 
+## Coercing/Guiding Template Deduction
+
+One interesting problem is how to write a function template that accepts any const span. You could write this:
+
+::: std
+```cpp
+template <class T>
+auto f(std::span<T const> elems) -> void;
+```
+:::
+
+But that function template is nearly useless, as not only can it not be called with a `std::vector<int>` or a `std::string`, it can't even be called with a `std::span<int>`. However, this proposal allows for a [way to write this](https://compiler-explorer.com/z/6zPjnq1PG):
+
+::: std
+```cpp
+template <class R : std::span<std::ranges::range_value_t<R> const>>
+auto f(R elems) -> void;
+```
+:::
+
+Here, the call `f(std::vector{1, 2, 3})` initially deduces `R = std::vector<int>`, then it is coerced to `std::span<int const>` and that's the result of deduction. The resulting call still works. So here, `R` is always some specialization of `std::span` whose element is `const`, and taking by value is what we'd want. It can be invoked with a `vector` or `string` or any other contiguous/sized range, without extra instantiations.
+
 ## Implementation Experience
 
 This is implemented in Barry's clang fork and is available on compiler explorer.
