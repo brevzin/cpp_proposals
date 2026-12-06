@@ -18,7 +18,7 @@ status: progress
 
 Since [@P2481R2], added Corentin and Daveed to the authors. We finally found good syntax during the Búzios meeting in November 2026! And implemented it.
 
-When [@P2481R1] was discussed in Issaquah, three polls were taken. There was weak consensus to solve the problem as a whole, but there was clear preference to see "a new forwarding reference syntax":
+When [@P2481R1] was discussed in Issaquah, polls were taken. There was weak consensus to solve the problem as a whole, but there was clear preference to see "a new forwarding reference syntax":
 
 |SF|F|N|A|SA|
 |-|-|-|-|-|
@@ -36,7 +36,7 @@ Since [@P2481R0], added [Circle's approach](#circles-approach) and a choice impl
 
 # Introduction
 
-There are many situations where the goal of a function template is deduce an arbitrary type - an arbitrary range, an arbitrary value, an arbitrary predicate, and so forth. But sometimes, we need something more specific. While we still want to allow for deducing `const` vs mutable and lvalue vs rvalue, we know either what concrete type or concrete class template we need - and simply want to deduce _just_ that. With the adoption of [@P0847R7], the incidence of this will only go up.
+There are many situations where the goal of a function template is to deduce an arbitrary type - an arbitrary range, an arbitrary value, an arbitrary predicate, and so forth. But sometimes, we need something more specific. While we still want to allow for deducing `const` vs mutable and lvalue vs rvalue, we know either what concrete type or concrete class template we need - and simply want to deduce _just_ that. With the adoption of [@P0847R7], the incidence of this will only go up.
 
 It may help if I provide a few examples.
 
@@ -71,7 +71,7 @@ struct tuple {
 ```
 :::
 
-This is pretty tedious to say the least. But it also has a subtle problem: these constructors are all _overloads_ - which means that if the one you'd think would be called is valid, it is still possible for a different one to be invoked. For instance:
+This is pretty tedious to say the least. But it also has a subtle problem: these constructors are all _overloads_ - which means that if the one you'd think would be called is not viable, it is still possible for a different one to be invoked. For instance:
 
 ::: std
 ```cpp
@@ -100,7 +100,7 @@ struct tuple {
 ```
 :::
 
-How do we write the rest of the constraint? We don't really have a good way of doing so. Besides, for types which inherit from `std::tuple`, this is now actually wrong - that derived type will not be a specialization of tuple, but rather instead inherit from one. We have to do extra work to get that part right, as we currently do in the `std::visit` specification - see [variant.visit]{.sref}/1.
+How do we write the rest of the constraint? We don't really have a good way of doing so. Besides, for types which inherit from `std::tuple`, this is now actually wrong - that derived type will not be a specialization of tuple, but rather inherit from one. We have to do extra work to get that part right, as we currently do in the `std::visit` specification - see [variant.visit]{.sref}/1.
 
 ## `std::get` for `std::tuple`
 
@@ -126,7 +126,7 @@ This one we could try to rewrite as a single function template, but in order to 
 
 ## `transform` for `std::optional`
 
-The previous two examples want to deduce to some specialization of a class template, this example wants to deduce to a specific type. One of the motivation examples from "deducing `this`" was to remove the quadruplication necessary when writing a set of overloads that want to preserve `const`-ness and value category. The adoption of [@P0798R8] gives us several such examples.
+Whereas the previous two examples want to deduce to some specialization of a class template, this one wants to deduce to a specific type. One of the motivating examples from "deducing `this`" was to remove the quadruplication necessary when writing a set of overloads that want to preserve `const`-ness and value category. The adoption of [@P0798R8] gives us several such examples.
 
 In C++20, we'd write it as:
 
@@ -153,7 +153,7 @@ struct optional {
 ```
 :::
 
-But this deduces too much! We don't want to deduce derived types (which in addition to unnecessary extra template instantiations, can also run into [shadowing issues](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2021/p0847r7.html#the-shadowing-mitigation-private-inheritance-problem)). We _just_ want to know what the `const`-ness and value category of the `optional` are. But the only solution at the moment is to C-style cast your way back down to your own type. And that's not a particular popular solution, even amongst [standard library implementors](https://discourse.llvm.org/t/std-pmr-maturity/62200/17):
+But this deduces too much! We don't want to deduce derived types (which in addition to unnecessary extra template instantiations, can also run into [shadowing issues](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2021/p0847r7.html#the-shadowing-mitigation-private-inheritance-problem)). We _just_ want to know what the `const`-ness and value category of the `optional` are. But the only solution at the moment is to C-style cast your way back down to your own type. And that's not a particularly popular solution, even amongst [standard library implementors](https://discourse.llvm.org/t/std-pmr-maturity/62200/17):
 
 ::: quote
 FWIW, we’re no longer using explicit object member functions for `std::expected`; STL couldn’t stomach the necessary C-style cast without which the feature is not fit for purpose.
@@ -195,12 +195,12 @@ template <class T> struct Base { };
 template <class T> struct Derived : Base<T> { };
 
 void f($some-kind-of$(Base<int>) x) {
-  std::println("Type of x is {}", name_of(type_of(^x)));
+  std::println("Type of x is {}", display_string_of(type_of(^x)));
 }
 
 template <class T>
 void g($some-kind-of$(Base<T>) y) {
-  std::println("Type of y is {}", name_of(type_of(^y)));
+  std::println("Type of y is {}", display_string_of(type_of(^y)));
 }
 
 int main() {
@@ -210,7 +210,7 @@ int main() {
   Derived<int> di;
 
   f(bi);                // prints: Type of x is Base<int>&
-  f(di);                // prints: Type of x is Base<int&>
+  f(di);                // prints: Type of x is Base<int>&
   f(std::move(di));     // prints: Type of x is Base<int>&&
 
   g(bc);                // deduces T=char, prints: Type of y is Base<char>&
@@ -252,14 +252,14 @@ auto check() -> void {
     std::string s = "msg";
 
     f("hello"s);  // #1: calls f<std::string>
-    f(msg);       // #2: calls f<std::string&>
+    f(s);         // #2: calls f<std::string&>
     f("msg");     // #3: calls f<std::string>
     f(Derived{}); // #4: calls f<std::string>
 }
 ```
 :::
 
-The way this works is that we perform deduction and then coerce the result down to the target type. Here, we have a forwarding reference to `std::string` — `s` is always some kind of `string`. For the simple calls, `#1` and `#2`, this behaves just like a regular forwarding reference. But for `#3` and `#4`, conversions are allowed to happen too. The source template parameter is not observable — `f` never sees `char const[4]` or `Derived`.
+The way this works is that we perform deduction and then coerce the result down to the target type. Here, we have a forwarding reference to `std::string` — `s` is always some kind of `string`. For the simple calls, `#1` and `#2`, this behaves just like a regular forwarding reference. But for `#3` and `#4`, conversions are allowed to happen too. The originally deduced type is never observable — `f` never sees `char const[4]` or `Derived`.
 
 That is the most basic example — but once we establish this kind of type coercion effect during the deduction process, it gives us a way to provide very clean solutions to all of our earlier examples.
 
@@ -279,7 +279,7 @@ struct optional {
 
 The issue with using deducing this for implementing things like `optional<T>::transform` (and the many similar overload sets in `optional` and `expected`) is that we deduce too much, including potentially derived types. This problem was discussed in [@P0847R7] [here](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2021/p0847r7.html#the-shadowing-mitigation-private-inheritance-problem), and can these days be mitigated by doing a base-class splice with reflection to avoid having to do the prior C-style cast mitigation.
 
-But even there, we just wrote a bunch of ugly syntax to solve a problem introduced by unnecessarily deducing derived types. The above formulation simply never deduces `Self` as anything other than `optional` (possibly `const`, possibly lvalue reference). Using the concrete example from the original paper, this is [easily resolved](https://compiler-explorer.com/z/3WMovc9dn):
+But even there, we're writing a bunch of ugly syntax to solve a problem introduced by unnecessarily deducing derived types. The above formulation simply never deduces `Self` as anything other than `optional` (possibly `const`, possibly lvalue reference). Using the concrete example from the [@P0847R7], this is [easily resolved](https://compiler-explorer.com/z/3WMovc9dn):
 
 ::: cmptable
 ### Original (Broken)
@@ -335,12 +335,12 @@ public:
 
 ## `std::get` and converting constructors for `std::tuple`
 
-These are more interesting examples, since instead of coercing to a concrete type, we're coercing to a deduced template. We're at the same time deducing our `Ts...` and also deducing the cv-ref-qualifiers. Now, in the same way that the status quo implementation allows derived-to-base conversions in this form, the proposal also being called with an argument that inherits from, say, `std::tuple<int, double>`, but _not_ one that has a conversion function to `std::tuple<int, double>`. That follows from the form of the coercion target.
+These are more interesting examples, since instead of coercing to a concrete type, we're coercing to a deduced template. We're at the same time deducing our `Ts...` and also deducing the cv-ref-qualifiers. Now, in the same way that the status quo implementation allows derived-to-base conversions in this form, the proposal also allows being called with an argument that inherits from, say, `std::tuple<int, double>`, but _not_ one that has a conversion function to `std::tuple<int, double>`. That follows from the form of the coercion target.
 
-You can see both in action [here](https://compiler-explorer.com/z/xYr7dfsYq).
+You can see both in action [here](https://compiler-explorer.com/z/a5jb6P31T). Note also in the implementation that `std::tuple<int&>` is constructible from an rvalue `std::tuple<int&&>` (as described earlier), but `my:Tuple<int&>` is _not_ constructible from an rvalue `my::Tuple<int&&>`.
 
 ::: cmptable
-### Stauts Quo
+### Status Quo
 ```cpp
 template <size_t I, typename... Ts>
 auto get(tuple<Ts...>& elems) -> Ts...[I]&;
@@ -398,7 +398,7 @@ struct tuple {
         requires sizeof...(Ts) == sizeof...(Us)
             and (is_constructible_v<
                     Ts,
-                    copy_cvref_t<OtherTuple&&, Us&>
+                    copy_cvref_t<OtherTuple&&, Us&&>
                 > and ...)
     tuple(OtherTuple&& );
 };
@@ -455,7 +455,7 @@ static_assert(sum_homogeneous(1, 2.5, 3) == 6); // error: not homogeneous
 ```
 :::
 
-We could still introduce the syntax in the bottom-left as short-hand for the bottom-right if we want. One of the issues brought up during discussion in Búzios was precisely this lack of long form syntax, which this paper proposes.
+We could still introduce the syntax in the bottom-left as shorthand for the bottom-right if we want. One of the issues brought up during discussion in Búzios of [@P1219R3] was precisely this lack of long-form syntax, which this paper provides.
 
 ## Implementation Experience
 

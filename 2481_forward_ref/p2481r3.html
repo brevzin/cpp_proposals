@@ -1931,7 +1931,7 @@ History<a href="#revision-history" class="self-link"></a></h1>
 and Daveed to the authors. We finally found good syntax during the
 Búzios meeting in November 2026! And implemented it.</p>
 <p>When <span class="citation" data-cites="P2481R1"><a href="https://wg21.link/p2481r1">[P2481R1]</a></span> was discussed in
-Issaquah, three polls were taken. There was weak consensus to solve the
+Issaquah, polls were taken. There was weak consensus to solve the
 problem as a whole, but there was clear preference to see “a new
 forwarding reference syntax”:</p>
 <div class="table-wrapper">
@@ -2006,7 +2006,7 @@ quote.</p>
 </details>
 <h1 data-number="1" style="border-bottom:1px solid #cccccc" id="introduction"><span class="header-section-number">1</span>
 Introduction<a href="#introduction" class="self-link"></a></h1>
-<p>There are many situations where the goal of a function template is
+<p>There are many situations where the goal of a function template is to
 deduce an arbitrary type - an arbitrary range, an arbitrary value, an
 arbitrary predicate, and so forth. But sometimes, we need something more
 specific. While we still want to allow for deducing
@@ -2058,7 +2058,7 @@ be written today is:</p>
 </div>
 <p>This is pretty tedious to say the least. But it also has a subtle
 problem: these constructors are all <em>overloads</em> - which means
-that if the one you’d think would be called is valid, it is still
+that if the one you’d think would be called is not viable, it is still
 possible for a different one to be invoked. For instance:</p>
 <div class="std">
 <blockquote>
@@ -2112,8 +2112,8 @@ functional, despite this problem) or to go full template:</p>
 good way of doing so. Besides, for types which inherit from
 <code class="sourceCode cpp">std<span class="op">::</span>tuple</code>,
 this is now actually wrong - that derived type will not be a
-specialization of tuple, but rather instead inherit from one. We have to
-do extra work to get that part right, as we currently do in the
+specialization of tuple, but rather inherit from one. We have to do
+extra work to get that part right, as we currently do in the
 <code class="sourceCode cpp">std<span class="op">::</span>visit</code>
 specification - see <span>22.6.7 Visitation <a href="https://eel.is/c++draft/variant.visit#1" title="22.6.7 Visitation, paragraph 1">[variant.visit]/1</a></span>.</p>
 <h2 data-number="1.2" id="stdget-for-stdtuple"><span class="header-section-number">1.2</span>
@@ -2146,9 +2146,9 @@ ends up requiring a lot of the same work anyway.</p>
 <h2 data-number="1.3" id="transform-for-stdoptional"><span class="header-section-number">1.3</span>
 <code class="sourceCode cpp">transform</code> for
 <code class="sourceCode cpp">std<span class="op">::</span>optional</code><a href="#transform-for-stdoptional" class="self-link"></a></h2>
-<p>The previous two examples want to deduce to some specialization of a
-class template, this example wants to deduce to a specific type. One of
-the motivation examples from “deducing
+<p>Whereas the previous two examples want to deduce to some
+specialization of a class template, this one wants to deduce to a
+specific type. One of the motivating examples from “deducing
 <code class="sourceCode cpp"><span class="kw">this</span></code>” was to
 remove the quadruplication necessary when writing a set of overloads
 that want to preserve
@@ -2184,7 +2184,7 @@ issues</a>). We <em>just</em> want to know what the
 <code class="sourceCode cpp"><span class="kw">const</span></code>-ness
 and value category of the <code class="sourceCode cpp">optional</code>
 are. But the only solution at the moment is to C-style cast your way
-back down to your own type. And that’s not a particular popular
+back down to your own type. And that’s not a particularly popular
 solution, even amongst <a href="https://discourse.llvm.org/t/std-pmr-maturity/62200/17">standard
 library implementors</a>:</p>
 <div class="quote">
@@ -2251,12 +2251,12 @@ placeholder):</p>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">struct</span> Derived <span class="op">:</span> Base<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="op">{</span> <span class="op">};</span></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">(</span><em>some-kind-of</em><span class="op">(</span>Base<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;)</span> x<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;Type of x is </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> name_of<span class="op">(</span>type_of<span class="op">(^</span>x<span class="op">)));</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;Type of x is </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> display_string_of<span class="op">(</span>type_of<span class="op">(^</span>x<span class="op">)));</span></span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span></span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> g<span class="op">(</span><em>some-kind-of</em><span class="op">(</span>Base<span class="op">&lt;</span>T<span class="op">&gt;)</span> y<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;Type of y is </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> name_of<span class="op">(</span>type_of<span class="op">(^</span>y<span class="op">)));</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  std<span class="op">::</span>println<span class="op">(</span><span class="st">&quot;Type of y is </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> display_string_of<span class="op">(</span>type_of<span class="op">(^</span>y<span class="op">)));</span></span>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
@@ -2266,7 +2266,7 @@ placeholder):</p>
 <span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  Derived<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> di<span class="op">;</span></span>
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>  f<span class="op">(</span>bi<span class="op">);</span>                <span class="co">// prints: Type of x is Base&lt;int&gt;&amp;</span></span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  f<span class="op">(</span>di<span class="op">);</span>                <span class="co">// prints: Type of x is Base&lt;int&amp;&gt;</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  f<span class="op">(</span>di<span class="op">);</span>                <span class="co">// prints: Type of x is Base&lt;int&gt;&amp;</span></span>
 <span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  f<span class="op">(</span>std<span class="op">::</span>move<span class="op">(</span>di<span class="op">));</span>     <span class="co">// prints: Type of x is Base&lt;int&gt;&amp;&amp;</span></span>
 <span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  g<span class="op">(</span>bc<span class="op">);</span>                <span class="co">// deduces T=char, prints: Type of y is Base&lt;char&gt;&amp;</span></span>
@@ -2312,7 +2312,7 @@ deduction, as in:</p>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>string s <span class="op">=</span> <span class="st">&quot;msg&quot;</span><span class="op">;</span></span>
 <span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    f<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="bu">s</span><span class="op">);</span>  <span class="co">// #1: calls f&lt;std::string&gt;</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    f<span class="op">(</span>msg<span class="op">);</span>       <span class="co">// #2: calls f&lt;std::string&amp;&gt;</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    f<span class="op">(</span>s<span class="op">);</span>         <span class="co">// #2: calls f&lt;std::string&amp;&gt;</span></span>
 <span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    f<span class="op">(</span><span class="st">&quot;msg&quot;</span><span class="op">);</span>     <span class="co">// #3: calls f&lt;std::string&gt;</span></span>
 <span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    f<span class="op">(</span>Derived<span class="op">{});</span> <span class="co">// #4: calls f&lt;std::string&gt;</span></span>
 <span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
@@ -2328,8 +2328,8 @@ result down to the target type. Here, we have a forwarding reference to
 behaves just like a regular forwarding reference. But for
 <code class="sourceCode cpp"><span class="pp">#3</span></code> and
 <code class="sourceCode cpp"><span class="pp">#4</span></code>,
-conversions are allowed to happen too. The source template parameter is
-not observable — <code class="sourceCode cpp">f</code> never sees
+conversions are allowed to happen too. The originally deduced type is
+never observable — <code class="sourceCode cpp">f</code> never sees
 <code class="sourceCode cpp"><span class="dt">char</span> <span class="kw">const</span><span class="op">[</span><span class="dv">4</span><span class="op">]</span></code>
 or <code class="sourceCode cpp">Derived</code>.</p>
 <p>That is the most basic example — but once we establish this kind of
@@ -2359,14 +2359,13 @@ much, including potentially derived types. This problem was discussed in
 <span class="citation" data-cites="P0847R7"><a href="https://wg21.link/p0847r7">[P0847R7]</a></span> <a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2021/p0847r7.html#the-shadowing-mitigation-private-inheritance-problem">here</a>,
 and can these days be mitigated by doing a base-class splice with
 reflection to avoid having to do the prior C-style cast mitigation.</p>
-<p>But even there, we just wrote a bunch of ugly syntax to solve a
+<p>But even there, we’re writing a bunch of ugly syntax to solve a
 problem introduced by unnecessarily deducing derived types. The above
 formulation simply never deduces
 <code class="sourceCode cpp">Self</code> as anything other than
 <code class="sourceCode cpp">optional</code> (possibly
 <code class="sourceCode cpp"><span class="kw">const</span></code>,
-possibly lvalue reference). Using the concrete example from the original
-paper, this is <a href="https://compiler-explorer.com/z/3WMovc9dn">easily
+possibly lvalue reference). Using the concrete example from the <span class="citation" data-cites="P0847R7"><a href="https://wg21.link/p0847r7">[P0847R7]</a></span>, this is <a href="https://compiler-explorer.com/z/3WMovc9dn">easily
 resolved</a>:</p>
 <div class="table-wrapper">
 <table class="cmptable">
@@ -2442,13 +2441,21 @@ time deducing our
 <code class="sourceCode cpp">Ts<span class="op">...</span></code> and
 also deducing the cv-ref-qualifiers. Now, in the same way that the
 status quo implementation allows derived-to-base conversions in this
-form, the proposal also being called with an argument that inherits
-from, say,
+form, the proposal also allows being called with an argument that
+inherits from, say,
 <code class="sourceCode cpp">std<span class="op">::</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">double</span><span class="op">&gt;</span></code>,
 but <em>not</em> one that has a conversion function to
 <code class="sourceCode cpp">std<span class="op">::</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">double</span><span class="op">&gt;</span></code>.
 That follows from the form of the coercion target.</p>
-<p>You can see both in action <a href="https://compiler-explorer.com/z/xYr7dfsYq">here</a>.</p>
+<p>You can see both in action <a href="https://compiler-explorer.com/z/a5jb6P31T">here</a>. Note also in
+the implementation that
+<code class="sourceCode cpp">std<span class="op">::</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&amp;&gt;</span></code>
+is constructible from an rvalue
+<code class="sourceCode cpp">std<span class="op">::</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&amp;&amp;&gt;</span></code>
+(as described earlier), but
+<code class="sourceCode cpp">my<span class="op">:</span>Tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&amp;&gt;</span></code>
+is <em>not</em> constructible from an rvalue
+<code class="sourceCode cpp">my<span class="op">::</span>Tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&amp;&amp;&gt;</span></code>.</p>
 <div class="table-wrapper">
 <table class="cmptable">
 <colgroup>
@@ -2458,7 +2465,7 @@ That follows from the form of the coercion target.</p>
 <thead>
 <tr>
 <th><div style="text-align:center">
-<strong>Stauts Quo</strong>
+<strong>Status Quo</strong>
 </div></th>
 <th><div style="text-align:center">
 <strong>Proposed</strong>
@@ -2514,7 +2521,7 @@ That follows from the form of the coercion target.</p>
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">requires</span> <span class="kw">sizeof</span><span class="op">...(</span>Ts<span class="op">)</span> <span class="op">==</span> <span class="kw">sizeof</span><span class="op">...(</span>Us<span class="op">)</span></span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>            <span class="kw">and</span> <span class="op">(</span>is_constructible_v<span class="op">&lt;</span></span>
 <span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>                    Ts<span class="op">,</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>                    copy_cvref_t<span class="op">&lt;</span>OtherTuple<span class="op">&amp;&amp;,</span> Us<span class="op">&amp;&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>                    copy_cvref_t<span class="op">&lt;</span>OtherTuple<span class="op">&amp;&amp;,</span> Us<span class="op">&amp;&amp;&gt;</span></span>
 <span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>                <span class="op">&gt;</span> <span class="kw">and</span> <span class="op">...)</span></span>
 <span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    tuple<span class="op">(</span>OtherTuple<span class="op">&amp;&amp;</span> <span class="op">);</span></span>
 <span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div></td>
@@ -2580,10 +2587,10 @@ example</a>:</p>
 <span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>sum_homogeneous<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">==</span> <span class="dv">6</span><span class="op">);</span> <span class="co">// error: not homogeneous</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>We could still introduce the syntax in the bottom-left as short-hand
+<p>We could still introduce the syntax in the bottom-left as shorthand
 for the bottom-right if we want. One of the issues brought up during
-discussion in Búzios was precisely this lack of long form syntax, which
-this paper proposes.</p>
+discussion in Búzios of <span class="citation" data-cites="P1219R3"><a href="https://wg21.link/p1219r3">[P1219R3]</a></span> was precisely this
+lack of long-form syntax, which this paper provides.</p>
 <h2 data-number="2.4" id="implementation-experience"><span class="header-section-number">2.4</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
 <p>This is implemented in Barry’s clang fork and is available on
 compiler explorer.</p>
