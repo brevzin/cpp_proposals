@@ -1919,28 +1919,29 @@ converting constructors for
 <li><a href="#homogeneous-packs" id="toc-homogeneous-packs"><span class="toc-section-number">2.3</span> Homogeneous Packs</a></li>
 <li><a href="#coercingguiding-template-deduction" id="toc-coercingguiding-template-deduction"><span class="toc-section-number">2.4</span> Coercing/Guiding Template
 Deduction</a></li>
-<li><a href="#implementation-experience" id="toc-implementation-experience"><span class="toc-section-number">2.5</span> Implementation Experience</a></li>
+<li><a href="#partial-ordering" id="toc-partial-ordering"><span class="toc-section-number">2.5</span> Partial Ordering</a></li>
+<li><a href="#the-rules-by-example" id="toc-the-rules-by-example"><span class="toc-section-number">2.6</span> The Rules, By Example</a></li>
+<li><a href="#implementation-experience" id="toc-implementation-experience"><span class="toc-section-number">2.7</span> Implementation Experience</a></li>
 </ul></li>
 <li><a href="#wording" id="toc-wording"><span class="toc-section-number">3</span> Wording</a>
 <ul>
 <li><a href="#basic.scope.pdecl" id="toc-basic.scope.pdecl"><span class="toc-section-number">3.1</span> [basic.scope.pdecl]</a></li>
 <li><a href="#basic.lookup.general" id="toc-basic.lookup.general"><span class="toc-section-number">3.2</span> [basic.lookup.general]</a></li>
-<li><a href="#temp.param" id="toc-temp.param"><span class="toc-section-number">3.3</span> [temp.param]</a></li>
-<li><a href="#temp.names" id="toc-temp.names"><span class="toc-section-number">3.4</span> [temp.names]</a></li>
-<li><a href="#temp.arg.type" id="toc-temp.arg.type"><span class="toc-section-number">3.5</span> [temp.arg.type]</a></li>
-<li><a href="#temp.arg.template" id="toc-temp.arg.template"><span class="toc-section-number">3.6</span> [temp.arg.template]</a></li>
-<li><a href="#temp.over.link" id="toc-temp.over.link"><span class="toc-section-number">3.7</span> [temp.over.link]</a></li>
-<li><a href="#temp.concept" id="toc-temp.concept"><span class="toc-section-number">3.8</span> [temp.concept]</a></li>
-<li><a href="#temp.variadic" id="toc-temp.variadic"><span class="toc-section-number">3.9</span> [temp.variadic]</a></li>
-<li><a href="#temp.spec.partial.match" id="toc-temp.spec.partial.match"><span class="toc-section-number">3.10</span>
-[temp.spec.partial.match]</a></li>
+<li><a href="#over.match.class.deduct" id="toc-over.match.class.deduct"><span class="toc-section-number">3.3</span> [over.match.class.deduct]</a></li>
+<li><a href="#temp.param" id="toc-temp.param"><span class="toc-section-number">3.4</span> [temp.param]</a></li>
+<li><a href="#temp.names" id="toc-temp.names"><span class="toc-section-number">3.5</span> [temp.names]</a></li>
+<li><a href="#temp.arg.type" id="toc-temp.arg.type"><span class="toc-section-number">3.6</span> [temp.arg.type]</a></li>
+<li><a href="#temp.arg.template" id="toc-temp.arg.template"><span class="toc-section-number">3.7</span> [temp.arg.template]</a></li>
+<li><a href="#temp.variadic" id="toc-temp.variadic"><span class="toc-section-number">3.8</span> [temp.variadic]</a></li>
+<li><a href="#temp.spec.partial.match" id="toc-temp.spec.partial.match"><span class="toc-section-number">3.9</span> [temp.spec.partial.match]</a></li>
+<li><a href="#temp.over.link" id="toc-temp.over.link"><span class="toc-section-number">3.10</span> [temp.over.link]</a></li>
 <li><a href="#temp.func.order" id="toc-temp.func.order"><span class="toc-section-number">3.11</span> [temp.func.order]</a></li>
-<li><a href="#temp.deduct.general" id="toc-temp.deduct.general"><span class="toc-section-number">3.12</span> [temp.deduct.general]</a></li>
-<li><a href="#temp.deduct.call" id="toc-temp.deduct.call"><span class="toc-section-number">3.13</span> [temp.deduct.call]</a></li>
-<li><a href="#temp.res.general" id="toc-temp.res.general"><span class="toc-section-number">3.14</span> [temp.res.general]</a></li>
-<li><a href="#over.match.class.deduct" id="toc-over.match.class.deduct"><span class="toc-section-number">3.15</span>
-[over.match.class.deduct]</a></li>
-<li><a href="#cpp.predefined" id="toc-cpp.predefined"><span class="toc-section-number">3.16</span> [cpp.predefined]</a></li>
+<li><a href="#temp.concept" id="toc-temp.concept"><span class="toc-section-number">3.12</span> [temp.concept]</a></li>
+<li><a href="#temp.res.general" id="toc-temp.res.general"><span class="toc-section-number">3.13</span> [temp.res.general]</a></li>
+<li><a href="#temp.deduct.general" id="toc-temp.deduct.general"><span class="toc-section-number">3.14</span> [temp.deduct.general]</a></li>
+<li><a href="#temp.deduct.call" id="toc-temp.deduct.call"><span class="toc-section-number">3.15</span> [temp.deduct.call]</a></li>
+<li><a href="#temp.deduct.type" id="toc-temp.deduct.type"><span class="toc-section-number">3.16</span> [temp.deduct.type]</a></li>
+<li><a href="#cpp.predefined" id="toc-cpp.predefined"><span class="toc-section-number">3.17</span> [cpp.predefined]</a></li>
 </ul></li>
 <li><a href="#bibliography" id="toc-bibliography"><span class="toc-section-number">4</span> References</a></li>
 </ul>
@@ -2657,7 +2658,251 @@ taking by value is what we’d want. It can be invoked with a
 <code class="sourceCode cpp">vector</code> or
 <code class="sourceCode cpp">string</code> or any other contiguous/sized
 range, without extra instantiations.</p>
-<h2 data-number="2.5" id="implementation-experience"><span class="header-section-number">2.5</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
+<h2 data-number="2.5" id="partial-ordering"><span class="header-section-number">2.5</span> Partial Ordering<a href="#partial-ordering" class="self-link"></a></h2>
+<p>A bounded template parameter is always its bound (possibly
+cvref-qualified), so for partial ordering we treat it as its bound.
+<code class="sourceCode cpp">T<span class="op">&amp;&amp;</span></code>
+with <code class="sourceCode cpp">T <span class="op">:</span> B</code>
+is ordered as
+<code class="sourceCode cpp">B<span class="op">&amp;&amp;</span></code>,
+and
+<code class="sourceCode cpp">Rhs<span class="op">&amp;&amp;</span></code>
+with
+<code class="sourceCode cpp">Rhs <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;</span></code>
+is ordered exactly as
+<code class="sourceCode cpp">tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&amp;&amp;</span></code>
+is today.</p>
+<p>That matters for
+<code class="sourceCode cpp">std<span class="op">::</span>tuple</code>.
+Since C++23, it also has a constructor from any
+<code class="sourceCode cpp">tuple<span class="op">-</span>like</code>
+type, and that constraint doesn’t exclude other
+<code class="sourceCode cpp">tuple</code>s:</p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb24"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> tuple <span class="op">{</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">// converting constructor, replacing the four overloads</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">,</span> <span class="kw">class</span> Rhs <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&gt;</span> <span class="kw">requires</span> <span class="co">/* ... */</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    tuple<span class="op">(</span>Rhs<span class="op">&amp;&amp;);</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">template</span> <span class="op">&lt;</span><em>tuple-like</em> UTuple<span class="op">&gt;</span> <span class="kw">requires</span> <span class="co">/* ... */</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    tuple<span class="op">(</span>UTuple<span class="op">&amp;&amp;);</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>tuple<span class="op">&lt;</span><span class="dt">long</span><span class="op">&gt;</span> t <span class="op">=</span> tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="dv">1</span><span class="op">);</span></span></code></pre></div>
+</blockquote>
+</div>
+<p>Both constructors are viable with identical conversions. Today,
+<code class="sourceCode cpp">tuple<span class="op">(</span>tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&amp;&amp;)</span></code>
+is more specialized than
+<code class="sourceCode cpp">tuple<span class="op">(</span>UTuple<span class="op">&amp;&amp;)</span></code>,
+so it wins. If partial ordering ignored the bound,
+<code class="sourceCode cpp">Rhs<span class="op">&amp;&amp;</span></code>
+and
+<code class="sourceCode cpp">UTuple<span class="op">&amp;&amp;</span></code>
+would each deduce from the other, and the call would be ambiguous.
+Ordering
+<code class="sourceCode cpp">Rhs<span class="op">&amp;&amp;</span></code>
+as
+<code class="sourceCode cpp">tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&amp;&amp;</span></code>
+gives the same answer as today. It also means that a bounded template is
+more specialized than an unbounded one, whether or not the unbounded one
+is constrained.</p>
+<p>Bounds that can’t be replaced this way (a pack’s bound, or a bound
+that names its own parameter) are compared alongside constraints
+instead. A template is more specialized than another if it is at least
+as bounded and at least as constrained, and either strictly more bounded
+or more constrained.</p>
+<h2 data-number="2.6" id="the-rules-by-example"><span class="header-section-number">2.6</span> The Rules, By Example<a href="#the-rules-by-example" class="self-link"></a></h2>
+<p>Here are the edges of the rules, one at a time (<a href="https://brevzin.github.io/cpp_proposals/md/ce.html?f=2481_forward_ref/examples/edges">checked
+here</a>). They all use:</p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb25"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> X <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>D d<span class="op">;</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong><code class="sourceCode cpp">T</code> is always some
+<code class="sourceCode cpp">B</code>, never a
+<code class="sourceCode cpp">D</code>:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb26"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> f<span class="op">(</span>T<span class="op">&amp;&amp;);</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>d<span class="op">);</span>                 <span class="co">// T = B&amp;</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>std<span class="op">::</span>as_const<span class="op">(</span>d<span class="op">));</span>  <span class="co">// T = B const&amp;</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>D<span class="op">());</span>               <span class="co">// T = B</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>X<span class="op">());</span>               <span class="co">// error: T = B, but X doesn&#39;t convert to B</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong>When the bound has nothing to deduce, anything that converts
+to it works:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb27"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> std<span class="op">::</span>string<span class="op">&gt;</span> <span class="dt">void</span> g<span class="op">(</span>T<span class="op">&amp;&amp;);</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>g<span class="op">(</span><span class="st">&quot;hi&quot;</span><span class="op">);</span>          <span class="co">// T = std::string, &quot;hi&quot; is converted at the call</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>g<span class="op">({</span><span class="ch">&#39;h&#39;</span><span class="op">,</span> <span class="ch">&#39;i&#39;</span><span class="op">});</span>    <span class="co">// T = std::string, the braced-init-list initializes the bound</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>g<span class="op">(</span><span class="dv">42</span><span class="op">);</span>            <span class="co">// error: int doesn&#39;t convert to std::string</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong>By value or by
+<code class="sourceCode cpp"><span class="kw">const</span><span class="op">&amp;</span></code>,
+the cv-qualifiers and value category come from the
+parameter:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb28"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> by_value<span class="op">(</span>T<span class="op">);</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> by_cref<span class="op">(</span>T <span class="kw">const</span><span class="op">&amp;);</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>by_value<span class="op">(</span>d<span class="op">);</span>   <span class="co">// T = B (sliced, but only one instantiation)</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>by_cref<span class="op">(</span>d<span class="op">);</span>    <span class="co">// T = B</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong>When the bound has something to deduce, derived classes work,
+but conversions don’t:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb29"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span> <span class="kw">struct</span> tuple <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DT <span class="op">:</span> tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">char</span><span class="op">&gt;</span> <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> C <span class="op">{</span> <span class="kw">operator</span> tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;()</span> <span class="kw">const</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">,</span> <span class="kw">class</span> Tuple <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&gt;</span> <span class="dt">void</span> h<span class="op">(</span>Tuple<span class="op">&amp;&amp;);</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>h<span class="op">(</span>DT<span class="op">());</span>   <span class="co">// Us = int, char, and Tuple = tuple&lt;int, char&gt;</span></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>h<span class="op">(</span>C<span class="op">());</span>    <span class="co">// error: can&#39;t deduce Us, conversion functions aren&#39;t considered</span></span></code></pre></div>
+</blockquote>
+</div>
+<p>This is the same rule that already applies to function parameters: a
+parameter whose type has template parameters to deduce doesn’t consider
+conversions, and one whose type doesn’t, does.
+<code class="sourceCode cpp">h</code> behaves just like
+<code class="sourceCode cpp"><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">&gt;</span> <span class="dt">void</span> h<span class="op">(</span>tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&amp;&amp;)</span></code>
+does today.</p>
+<p><strong>Explicit template arguments have to be some
+<code class="sourceCode cpp">B</code>, and can make conversions possible
+again:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb30"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> f<span class="op">(</span>T<span class="op">&amp;&amp;);</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>f<span class="op">&lt;</span>B<span class="op">&amp;&gt;(</span>d<span class="op">);</span>   <span class="co">// OK</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>f<span class="op">&lt;</span>D<span class="op">&amp;&gt;(</span>d<span class="op">);</span>   <span class="co">// error: D&amp; isn&#39;t some B</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">,</span> <span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> T<span class="op">&gt;</span> T sum<span class="op">(</span>Ts<span class="op">...);</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>sum<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">);</span>          <span class="co">// T = int</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>sum<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">);</span>           <span class="co">// error: T is deduced as both int and double</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>sum<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">);</span>   <span class="co">// OK, the bound has nothing left to deduce, so 1 converts to double</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong>A pack’s bound applies to each element:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb31"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> <span class="dt">int</span><span class="op">&gt;</span> <span class="dt">int</span> add<span class="op">(</span>Ts<span class="op">...);</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>add<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">,</span> <span class="dv">3</span><span class="op">);</span>   <span class="co">// Ts = int, int, int</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong>A parameter can name itself in its bound, where it means what
+was deduced from the argument:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb32"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> R <span class="op">:</span> std<span class="op">::</span>span<span class="op">&lt;</span>std<span class="op">::</span>ranges<span class="op">::</span>range_value_t<span class="op">&lt;</span>R<span class="op">&gt;</span> <span class="kw">const</span><span class="op">&gt;&gt;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> view<span class="op">(</span>R<span class="op">);</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>view<span class="op">(</span>std<span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;());</span>   <span class="co">// R = std::span&lt;int const&gt;</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>view<span class="op">(</span>std<span class="op">::</span>string<span class="op">());</span>        <span class="co">// R = std::span&lt;char const&gt;</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>view<span class="op">(</span><span class="dv">42</span><span class="op">);</span>                   <span class="co">// error: range_value_t&lt;int&gt; isn&#39;t valid</span></span></code></pre></div>
+</blockquote>
+</div>
+<p>It can only appear in a non-deduced context, so
+<code class="sourceCode cpp"><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> std<span class="op">::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;&gt;</span></code>
+is ill-formed.</p>
+<p><strong>Class templates and default template arguments don’t
+convert:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb33"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">struct</span> S <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>B <span class="kw">const</span><span class="op">&amp;&gt;</span> s1<span class="op">;</span>   <span class="co">// OK</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>D<span class="op">&gt;</span> s2<span class="op">;</span>          <span class="co">// error: D isn&#39;t some B</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> <span class="dt">int</span> <span class="op">=</span> <span class="dt">long</span><span class="op">&gt;</span> <span class="dt">void</span> dflt<span class="op">();</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>dflt<span class="op">();</span>           <span class="co">// error: long isn&#39;t some int</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong>Only a parameter that is
+<code class="sourceCode cpp">T</code> itself (up to cv- and
+ref-qualifiers) converts:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb34"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> ptr<span class="op">(</span>T<span class="op">*);</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>ptr<span class="op">(&amp;</span>d<span class="op">);</span>   <span class="co">// error: T would be B, but B* isn&#39;t D*</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">struct</span> box <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">,</span> <span class="kw">class</span> Tuple <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&gt;</span> <span class="dt">void</span> boxed<span class="op">(</span>box<span class="op">&lt;</span>Tuple<span class="op">&gt;);</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>boxed<span class="op">(</span>box<span class="op">&lt;</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">char</span><span class="op">&gt;&gt;());</span>   <span class="co">// Us = int, char</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong>Outside of calls, the bound must match exactly, but is still
+deduced through:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb35"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">,</span> <span class="kw">class</span> Tuple <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&gt;</span> <span class="dt">void</span> m<span class="op">(</span>Tuple<span class="op">&amp;&amp;);</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">(*</span>p1<span class="op">)(</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">char</span><span class="op">&gt;&amp;&amp;)</span> <span class="op">=</span> <span class="op">&amp;</span>m<span class="op">;</span>   <span class="co">// Us = int, char</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">(*</span>p2<span class="op">)(</span>DT<span class="op">&amp;&amp;)</span> <span class="op">=</span> <span class="op">&amp;</span>m<span class="op">;</span>                 <span class="co">// error: DT isn&#39;t tuple&lt;Us...&gt;</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> k<span class="op">(</span>T<span class="op">);</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">(*</span>p3<span class="op">)(</span>B<span class="op">)</span> <span class="op">=</span> <span class="op">&amp;</span>k<span class="op">;</span>   <span class="co">// OK</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">(*</span>p4<span class="op">)(</span>D<span class="op">)</span> <span class="op">=</span> <span class="op">&amp;</span>k<span class="op">;</span>   <span class="co">// error: D isn&#39;t some B</span></span></code></pre></div>
+</blockquote>
+</div>
+<p>That’s the same as the four overloads would give.</p>
+<p><strong>For partial ordering, a bounded parameter is ordered as its
+bound:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb36"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span>     <span class="dt">void</span> po<span class="op">(</span>T<span class="op">&amp;&amp;);</span>   <span class="co">// #1</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> po<span class="op">(</span>T<span class="op">&amp;&amp;);</span>   <span class="co">// #2</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>po<span class="op">(</span>B<span class="op">());</span>   <span class="co">// #2, the conversions are the same, and po(B&amp;&amp;) is more specialized</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>po<span class="op">(</span>D<span class="op">());</span>   <span class="co">// #1, binding D&amp;&amp; directly beats converting to B&amp;&amp;</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span>std<span class="op">::</span>ranges<span class="op">::</span>range R<span class="op">&gt;</span>  <span class="dt">void</span> print<span class="op">(</span>R<span class="op">&amp;&amp;);</span>   <span class="co">// #3</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> S <span class="op">:</span> std<span class="op">::</span>string<span class="op">&gt;</span> <span class="dt">void</span> print<span class="op">(</span>S<span class="op">&amp;&amp;);</span>   <span class="co">// #4</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>string s<span class="op">;</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>print<span class="op">(</span>s<span class="op">);</span>   <span class="co">// #4, just as a non-template print(std::string&amp;) would be</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong>Bounds that can’t be replaced that way are weighed against
+constraints:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb37"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">concept</span> Any <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span>       <span class="dt">void</span> pk<span class="op">(</span>Ts<span class="op">...);</span>   <span class="co">// #5</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> <span class="dt">int</span><span class="op">&gt;</span> <span class="dt">void</span> pk<span class="op">(</span>Ts<span class="op">...);</span>   <span class="co">// #6</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>pk<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">);</span>   <span class="co">// #6, it&#39;s more bounded and just as constrained</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span>Any<span class="op">...</span> Ts<span class="op">&gt;</span>         <span class="dt">void</span> q<span class="op">(</span>Ts<span class="op">...);</span>    <span class="co">// #7</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> <span class="dt">int</span><span class="op">&gt;</span> <span class="dt">void</span> q<span class="op">(</span>Ts<span class="op">...);</span>    <span class="co">// #8</span></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>q<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">);</span>    <span class="co">// error: ambiguous, #7 is more constrained and #8 is more bounded</span></span></code></pre></div>
+</blockquote>
+</div>
+<p><strong>Partial specializations don’t convert either:</strong></p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb38"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span>     <span class="kw">struct</span> trait     <span class="op">{</span> <span class="kw">static</span> <span class="kw">constexpr</span> <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">struct</span> trait<span class="op">&lt;</span>T<span class="op">*&gt;</span> <span class="op">{</span> <span class="kw">static</span> <span class="kw">constexpr</span> <span class="dt">int</span> value <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>trait<span class="op">&lt;</span>B<span class="op">*&gt;::</span>value <span class="op">==</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>trait<span class="op">&lt;</span>D<span class="op">*&gt;::</span>value <span class="op">==</span> <span class="dv">0</span><span class="op">);</span>   <span class="co">// T = D doesn&#39;t match B, so the primary is used</span></span></code></pre></div>
+</blockquote>
+</div>
+<h2 data-number="2.7" id="implementation-experience"><span class="header-section-number">2.7</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
 <p>This is implemented in Barry’s clang fork and is available on
 compiler explorer.</p>
 <h1 data-number="3" style="border-bottom:1px solid #cccccc" id="wording"><span class="header-section-number">3</span> Wording<a href="#wording" class="self-link"></a></h1>
@@ -2681,7 +2926,22 @@ implicit conversions are only considered for a function parameter whose
 type contains no template parameters that participate in deduction.</p>
 <p>In all other contexts (taking the address of a function template,
 matching a partial specialization, and so on), a deduced template
-argument has to match its bound as is. ]</p>
+argument has to match its bound as is. The bound’s own template
+parameters are still deduced from it, so
+<code class="sourceCode default cpp">void (*p)(tuple&lt;int, char&gt;&amp;&amp;) = &amp;m;</code>
+deduces <code class="sourceCode default cpp">Us</code> as
+<code class="sourceCode default cpp">int, char</code>, just as it would
+with the four overloads.</p>
+<p>For partial ordering, a bounded template parameter is treated as its
+bound. <code class="sourceCode default cpp">Rhs&amp;&amp;</code> with
+<code class="sourceCode default cpp">Rhs : tuple&lt;Us...&gt;</code>
+orders like
+<code class="sourceCode default cpp">tuple&lt;Us...&gt;&amp;&amp;</code>
+does today, so it is more specialized than an unconstrained or
+constrained <code class="sourceCode default cpp">T&amp;&amp;</code>.
+That includes the <code class="sourceCode default cpp">tuple-like</code>
+constructor of <code class="sourceCode default cpp">std::tuple</code>,
+which would otherwise make the converting constructors ambiguous. ]</p>
 </div>
 <h2 data-number="3.1" id="basic.scope.pdecl"><span class="header-section-number">3.1</span> <a href="https://eel.is/c++draft/basic.scope.pdecl" title="6.4.2 Point of declaration">[basic.scope.pdecl]</a><a href="#basic.scope.pdecl" class="self-link"></a></h2>
 <p>Change <span>6.4.2 Point of declaration <a href="https://eel.is/c++draft/basic.scope.pdecl#12" title="6.4.2 Point of declaration, paragraph 12">[basic.scope.pdecl]/12</a></span>
@@ -2701,16 +2961,16 @@ its
 <code class="sourceCode cpp"><em>type-parameter-bound</em></code></span>.</p>
 <div id="example-1" class="example" data-num="1">
 <span>[ <em>Example <a href="#example-1">1</a>:</em> </span>
-<div class="sourceCode" id="cb24"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>  typedef unsigned char T;</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  template&lt;class T</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    = T               // lookup finds the typedef-name</span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    , T               // lookup finds the template parameter</span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>      N = 0&gt; struct A { };</span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="va">+</span></span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="va">+ typedef std::span&lt;const int&gt; R;</span></span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="va">+ template&lt;class R : std::span&lt;const std::ranges::range_value_t&lt;R&gt;&gt;  // lookup finds the template parameter</span></span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="va">+   = R&gt;              // lookup finds the typedef-name</span></span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="va">+   struct S;</span></span></code></pre></div>
+<div class="sourceCode" id="cb39"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>  typedef unsigned char T;</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  template&lt;class T</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    = T               // lookup finds the typedef-name</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    , T               // lookup finds the template parameter</span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>      N = 0&gt; struct A { };</span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a><span class="va">+</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a><span class="va">+ typedef std::span&lt;const int&gt; R;</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a><span class="va">+ template&lt;class R : std::span&lt;const std::ranges::range_value_t&lt;R&gt;&gt;  // lookup finds the template parameter</span></span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a><span class="va">+   = R&gt;              // lookup finds the typedef-name</span></span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a><span class="va">+   struct S;</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
 </blockquote>
@@ -2739,30 +2999,54 @@ scope that does not contain
 <p>[…]</p>
 </blockquote>
 </div>
-<h2 data-number="3.3" id="temp.param"><span class="header-section-number">3.3</span> <a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a><a href="#temp.param" class="self-link"></a></h2>
+<h2 data-number="3.3" id="over.match.class.deduct"><span class="header-section-number">3.3</span> <a href="https://eel.is/c++draft/over.match.class.deduct" title="12.2.2.9 Class template argument deduction">[over.match.class.deduct]</a><a href="#over.match.class.deduct" class="self-link"></a></h2>
+<p>When forming a deduction guide for an alias template, keep the alias
+template parameters that are used in the bounds of kept template
+parameters. Change <span>12.2.2.9 Class template argument deduction <a href="https://eel.is/c++draft/over.match.class.deduct#4" title="12.2.2.9 Class template argument deduction, paragraph 4">[over.match.class.deduct]/4</a></span>:</p>
+<div class="std wording">
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-3" id="pnum-3" class="marginalized">4</a></span> […]</p>
+<ul>
+<li><span class="marginalizedparent"><a href="#pnum-4" id="pnum-4" class="marginalized">(4.2)</a></span> If
+<code class="sourceCode cpp">f</code> is a function template,
+<code class="sourceCode cpp">f<span class="ch">&#39;</span></code> is a
+function template whose template parameter list consists of all the
+template parameters of <code class="sourceCode cpp">A</code> (including
+their default template arguments <span class="addu">and bounds</span>)
+that appear in the above deductions or (recursively) in their default
+template arguments <span class="addu">or bounds</span>, followed by the
+template parameters of <code class="sourceCode cpp">f</code> that were
+not deduced (including their default template arguments <span class="addu">and bounds</span>), otherwise
+<code class="sourceCode cpp">f<span class="ch">&#39;</span></code> is
+not a function template.</li>
+</ul>
+<p>[…]</p>
+</blockquote>
+</div>
+<h2 data-number="3.4" id="temp.param"><span class="header-section-number">3.4</span> <a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a><a href="#temp.param" class="self-link"></a></h2>
 <p>Extend the grammar for
 <code class="sourceCode cpp"><em>type-parameter</em></code> in
 <span>13.2 Template parameters <a href="https://eel.is/c++draft/temp.param#1" title="13.2 Template parameters, paragraph 1">[temp.param]/1</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<div class="sourceCode" id="cb25"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>  <em>type-parameter</em>:</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="st">-   <em>type-parameter-key</em> ...<sub>opt</sub> <em>identifier</em><sub>opt</sub></span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="st">-   <em>type-parameter-key</em> <em>identifier</em><sub>opt</sub> = <em>type-id</em></span></span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="st">-   <em>type-constraint</em> ...<sub>opt</sub> <em>identifier</em><sub>opt</sub></span></span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="st">-   <em>type-constraint</em> <em>identifier</em><sub>opt</sub> = <em>type-id</em></span></span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="va">+   <em>type-parameter-key</em> ...<sub>opt</sub> <em>identifier</em><sub>opt</sub> <em>type-parameter-bound</em><sub>opt</sub></span></span>
-<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="va">+   <em>type-parameter-key</em> <em>identifier</em><sub>opt</sub> <em>type-parameter-bound</em><sub>opt</sub> = <em>type-id</em></span></span>
-<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="va">+   <em>type-constraint</em> ...<sub>opt</sub> <em>identifier</em><sub>opt</sub> <em>type-parameter-bound</em><sub>opt</sub></span></span>
-<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="va">+   <em>type-constraint</em> <em>identifier</em><sub>opt</sub> <em>type-parameter-bound</em><sub>opt</sub> = <em>type-id</em></span></span>
-<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="va">+ <em>type-parameter-bound</em>:</span></span>
-<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a><span class="va">+   : <em>type-id</em></span></span></code></pre></div>
+<div class="sourceCode" id="cb40"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>  <em>type-parameter</em>:</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="st">-   <em>type-parameter-key</em> ...<sub>opt</sub> <em>identifier</em><sub>opt</sub></span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="st">-   <em>type-parameter-key</em> <em>identifier</em><sub>opt</sub> = <em>type-id</em></span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="st">-   <em>type-constraint</em> ...<sub>opt</sub> <em>identifier</em><sub>opt</sub></span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="st">-   <em>type-constraint</em> <em>identifier</em><sub>opt</sub> = <em>type-id</em></span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="va">+   <em>type-parameter-key</em> ...<sub>opt</sub> <em>identifier</em><sub>opt</sub> <em>type-parameter-bound</em><sub>opt</sub></span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a><span class="va">+   <em>type-parameter-key</em> <em>identifier</em><sub>opt</sub> <em>type-parameter-bound</em><sub>opt</sub> = <em>type-id</em></span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="va">+   <em>type-constraint</em> ...<sub>opt</sub> <em>identifier</em><sub>opt</sub> <em>type-parameter-bound</em><sub>opt</sub></span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a><span class="va">+   <em>type-constraint</em> <em>identifier</em><sub>opt</sub> <em>type-parameter-bound</em><sub>opt</sub> = <em>type-id</em></span></span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a><span class="va">+ <em>type-parameter-bound</em>:</span></span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a><span class="va">+   : <em>type-id</em></span></span></code></pre></div>
 </blockquote>
 </div>
 <p>Add new paragraphs after <span>13.2 Template parameters <a href="https://eel.is/c++draft/temp.param#10" title="13.2 Template parameters, paragraph 10">[temp.param]/10</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-3" id="pnum-3" class="marginalized">10</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-5" id="pnum-5" class="marginalized">10</a></span> A
 <code class="sourceCode cpp"><em>type-parameter</em></code> that starts
 with a <code class="sourceCode cpp"><em>type-constraint</em></code>
 introduces the immediately-declared constraint of the
@@ -2773,7 +3057,7 @@ parameter.</p>
 — <em>end example</em> ]</span></p>
 </div>
 <div class="addu">
-<p><span class="marginalizedparent"><a href="#pnum-4" id="pnum-4" class="marginalized">a</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-6" id="pnum-6" class="marginalized">a</a></span> A
 <code class="sourceCode cpp"><em>type-parameter</em></code> with a
 <code class="sourceCode cpp"><em>type-parameter-bound</em></code>
 declares a <em>bounded</em> type template parameter. The type denoted by
@@ -2797,30 +3081,30 @@ element for <code class="sourceCode cpp">P</code> in the bound. The
 bound shall not otherwise contain an unexpanded pack.</p>
 <div id="example-3" class="example" data-num="2">
 <span>[ <em>Example <a href="#example-3">2</a>:</em> </span>
-<div class="sourceCode" id="cb26"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> f<span class="op">(</span>T<span class="op">&amp;&amp;);</span>                  <span class="co">// OK</span></span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> <span class="kw">const</span> B<span class="op">&gt;</span> <span class="dt">void</span> g<span class="op">(</span>T<span class="op">);</span>              <span class="co">// error: bound is cv-qualified</span></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&amp;&gt;</span> <span class="dt">void</span> h<span class="op">(</span>T<span class="op">);</span>                   <span class="co">// error: bound is a reference type</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> std<span class="op">::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;&gt;</span> <span class="dt">void</span> i<span class="op">(</span>T<span class="op">);</span>       <span class="co">// error: T appears in a deduced context of its own bound</span></span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> R <span class="op">:</span> std<span class="op">::</span>span<span class="op">&lt;</span><span class="kw">const</span> std<span class="op">::</span>ranges<span class="op">::</span>range_value_t<span class="op">&lt;</span>R<span class="op">&gt;&gt;&gt;</span></span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> j<span class="op">(</span>R<span class="op">);</span>                                        <span class="co">// OK, R appears only in a non-deduced context</span></span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> <span class="dt">int</span><span class="op">&gt;</span> <span class="dt">void</span> k<span class="op">(</span>Ts<span class="op">...);</span>          <span class="co">// OK, the bound of each element of Ts is int</span></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span> <span class="kw">struct</span> X <span class="op">{</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> U <span class="op">:</span> Ts<span class="op">&gt;</span> <span class="dt">void</span> m<span class="op">();</span>                  <span class="co">// error: bound contains the unexpanded pack Ts</span></span>
-<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb41"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> f<span class="op">(</span>T<span class="op">&amp;&amp;);</span>                  <span class="co">// OK</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> <span class="kw">const</span> B<span class="op">&gt;</span> <span class="dt">void</span> g<span class="op">(</span>T<span class="op">);</span>              <span class="co">// error: bound is cv-qualified</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&amp;&gt;</span> <span class="dt">void</span> h<span class="op">(</span>T<span class="op">);</span>                   <span class="co">// error: bound is a reference type</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> std<span class="op">::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;&gt;</span> <span class="dt">void</span> i<span class="op">(</span>T<span class="op">);</span>       <span class="co">// error: T appears in a deduced context of its own bound</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> R <span class="op">:</span> std<span class="op">::</span>span<span class="op">&lt;</span><span class="kw">const</span> std<span class="op">::</span>ranges<span class="op">::</span>range_value_t<span class="op">&lt;</span>R<span class="op">&gt;&gt;&gt;</span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> j<span class="op">(</span>R<span class="op">);</span>                                        <span class="co">// OK, R appears only in a non-deduced context</span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> <span class="dt">int</span><span class="op">&gt;</span> <span class="dt">void</span> k<span class="op">(</span>Ts<span class="op">...);</span>          <span class="co">// OK, the bound of each element of Ts is int</span></span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span> <span class="kw">struct</span> X <span class="op">{</span></span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> U <span class="op">:</span> Ts<span class="op">&gt;</span> <span class="dt">void</span> m<span class="op">();</span>                  <span class="co">// error: bound contains the unexpanded pack Ts</span></span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
 </div>
-<p><span class="marginalizedparent"><a href="#pnum-5" id="pnum-5" class="marginalized">11</a></span> A constant template parameter shall
+<p><span class="marginalizedparent"><a href="#pnum-7" id="pnum-7" class="marginalized">11</a></span> A constant template parameter shall
 have one of the following (possibly cv-qualified) types: […]</p>
 </blockquote>
 </div>
 <p>Change <span>13.2 Template parameters <a href="https://eel.is/c++draft/temp.param#5" title="13.2 Template parameters, paragraph 5">[temp.param]/5</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-6" id="pnum-6" class="marginalized">5</a></span> A concept template parameter shall not
+<p><span class="marginalizedparent"><a href="#pnum-8" id="pnum-8" class="marginalized">5</a></span> A concept template parameter shall not
 have associated constraints (<a href="https://eel.is/c++draft/temp.constr.decl" title="13.5.3 Constrained declarations">[temp.constr.decl]</a>) <span class="addu">or a bounded template parameter</span>.</p>
 </blockquote>
 </div>
@@ -2829,7 +3113,7 @@ so that template parameters deduced through a bound count as
 deducible:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-7" id="pnum-7" class="marginalized">19</a></span> If a
+<p><span class="marginalizedparent"><a href="#pnum-9" id="pnum-9" class="marginalized">19</a></span> If a
 <code class="sourceCode cpp"><em>template-parameter</em></code> of a
 class template, variable template, concept, or alias template has a
 default template argument, each subsequent
@@ -2849,43 +3133,42 @@ a default argument (<a href="https://eel.is/c++draft/temp.deduct" title="13.10.3
 template parameter of a deduction guide template (<a href="https://eel.is/c++draft/temp.deduct.guide" title="13.7.2.3 Deduction guides">[temp.deduct.guide]</a>) that does not
 have a default argument shall be deducible from the parameter-type-list
 of the deduction guide template. <span class="addu">For the purposes of
-this paragraph, a template parameter is also deducible from the
-parameter-type-list if it appears in a deduced context (<a href="https://eel.is/c++draft/temp.deduct.type" title="13.10.3.6 Deducing template arguments from a type">[temp.deduct.type]</a>)
-of the bound of a type template parameter
-<code class="sourceCode cpp">T</code> and removing any reference and
-then any top-level cv-qualifiers from the type of a function parameter
-yields <code class="sourceCode cpp">T</code>.</span></p>
+this paragraph, a template parameter that appears in a deduced context
+(<a href="https://eel.is/c++draft/temp.deduct.type" title="13.10.3.6 Deducing template arguments from a type">[temp.deduct.type]</a>)
+of the bound of a type template parameter that is deducible from the
+parameter-type-list is also deducible from the
+parameter-type-list.</span></p>
 <div id="example-4" class="example" data-num="1">
 <p><span>[ <em>Example <a href="#example-4">1</a>:</em> </span>[…]<span>
 — <em>end example</em> ]</span></p>
 </div>
 </blockquote>
 </div>
-<h2 data-number="3.4" id="temp.names"><span class="header-section-number">3.4</span> <a href="https://eel.is/c++draft/temp.names" title="13.3 Names of template specializations">[temp.names]</a><a href="#temp.names" class="self-link"></a></h2>
+<h2 data-number="3.5" id="temp.names"><span class="header-section-number">3.5</span> <a href="https://eel.is/c++draft/temp.names" title="13.3 Names of template specializations">[temp.names]</a><a href="#temp.names" class="self-link"></a></h2>
 <p>Bounds are checked separately for each template argument (<a href="https://eel.is/c++draft/temp.arg.type" title="13.4.2 Type template arguments">[temp.arg.type]</a>), so exclude
 them from the substitution check in <span>13.3 Names of template
 specializations <a href="https://eel.is/c++draft/temp.names#13" title="13.3 Names of template specializations, paragraph 13">[temp.names]/13</a></span>.
 Otherwise, the bound of an empty pack would still have to be valid:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-8" id="pnum-8" class="marginalized">13</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-10" id="pnum-10" class="marginalized">13</a></span> A
 <code class="sourceCode cpp"><em>template-id</em></code> or
 <code class="sourceCode cpp"><em>splice-specialization-specifier</em></code>
 is <em>valid</em> if</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-9" id="pnum-9" class="marginalized">(13.1)</a></span> there are at most as many
+<li><span class="marginalizedparent"><a href="#pnum-11" id="pnum-11" class="marginalized">(13.1)</a></span> there are at most as many
 arguments as there are parameters or a parameter is a template parameter
 pack (<a href="https://eel.is/c++draft/temp.variadic" title="13.7.4 Variadic templates">[temp.variadic]</a>),</li>
-<li><span class="marginalizedparent"><a href="#pnum-10" id="pnum-10" class="marginalized">(13.2)</a></span> there is an argument for each
+<li><span class="marginalizedparent"><a href="#pnum-12" id="pnum-12" class="marginalized">(13.2)</a></span> there is an argument for each
 non-deducible non-pack parameter that does not have a default
 <code class="sourceCode cpp"><em>template-argument</em></code>,</li>
-<li><span class="marginalizedparent"><a href="#pnum-11" id="pnum-11" class="marginalized">(13.3)</a></span> each
+<li><span class="marginalizedparent"><a href="#pnum-13" id="pnum-13" class="marginalized">(13.3)</a></span> each
 <code class="sourceCode cpp"><em>template-argument</em></code> matches
 the corresponding template parameter (<a href="https://eel.is/c++draft/temp.arg" title="13.4 Template arguments">[temp.arg]</a>),</li>
-<li><span class="marginalizedparent"><a href="#pnum-12" id="pnum-12" class="marginalized">(13.4)</a></span> substitution of each template
+<li><span class="marginalizedparent"><a href="#pnum-14" id="pnum-14" class="marginalized">(13.4)</a></span> substitution of each template
 argument into the following template parameters (if any) <span class="addu">, other than into their bounds (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>),</span> succeeds,
 and</li>
-<li><span class="marginalizedparent"><a href="#pnum-13" id="pnum-13" class="marginalized">(13.5)</a></span> if the
+<li><span class="marginalizedparent"><a href="#pnum-15" id="pnum-15" class="marginalized">(13.5)</a></span> if the
 <code class="sourceCode cpp"><em>template-id</em></code> or
 <code class="sourceCode cpp"><em>splice-specialization-specifier</em></code>
 is non-dependent, the associated constraints are satisfied as specified
@@ -2893,22 +3176,22 @@ in the next paragraph.</li>
 </ul>
 </blockquote>
 </div>
-<h2 data-number="3.5" id="temp.arg.type"><span class="header-section-number">3.5</span> <a href="https://eel.is/c++draft/temp.arg.type" title="13.4.2 Type template arguments">[temp.arg.type]</a><a href="#temp.arg.type" class="self-link"></a></h2>
+<h2 data-number="3.6" id="temp.arg.type"><span class="header-section-number">3.6</span> <a href="https://eel.is/c++draft/temp.arg.type" title="13.4.2 Type template arguments">[temp.arg.type]</a><a href="#temp.arg.type" class="self-link"></a></h2>
 <p>Add a new paragraph at the end of <span>13.4.2 Type template
 arguments <a href="https://eel.is/c++draft/temp.arg.type" title="13.4.2 Type template arguments">[temp.arg.type]</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-14" id="pnum-14" class="marginalized">1</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-16" id="pnum-16" class="marginalized">1</a></span> A
 <code class="sourceCode cpp"><em>template-argument</em></code> for a
 type template parameter shall be a
 <code class="sourceCode cpp"><em>type-id</em></code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-15" id="pnum-15" class="marginalized">2</a></span> [<em>Example 1</em>: […] <em>— end
+<p><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">2</a></span> [<em>Example 1</em>: […] <em>— end
 example</em>]</p>
 <p><span id="note-2" class="note" data-num="1"><span>[ <em>Note <a href="#note-2">1</a>:</em> </span>A template type argument can be an
 incomplete type (<a href="https://eel.is/c++draft/basic.types.general" title="6.9.1 General">[basic.types.general]</a>).<span> — <em>end
 note</em> ]</span></span></p>
 <div class="addu">
-<p><span class="marginalizedparent"><a href="#pnum-16" id="pnum-16" class="marginalized">3</a></span> If a type template parameter
+<p><span class="marginalizedparent"><a href="#pnum-18" id="pnum-18" class="marginalized">3</a></span> If a type template parameter
 <code class="sourceCode cpp">T</code> is bounded (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>), whether a template
 argument <code class="sourceCode cpp">A</code> for
 <code class="sourceCode cpp">T</code> (including one obtained from a
@@ -2919,11 +3202,11 @@ template parameter pack, each element
 considered separately, as the template argument for the corresponding
 element of <code class="sourceCode cpp">T</code>.</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">(3.1)</a></span> If
+<li><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">(3.1)</a></span> If
 <code class="sourceCode cpp">A</code> is dependent,
 <code class="sourceCode cpp">A</code> matches
 <code class="sourceCode cpp">T</code>.</li>
-<li><span class="marginalizedparent"><a href="#pnum-18" id="pnum-18" class="marginalized">(3.2)</a></span> Otherwise, let
+<li><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">(3.2)</a></span> Otherwise, let
 <code class="sourceCode cpp">U</code> be the bound of
 <code class="sourceCode cpp">T</code> (or of the corresponding element
 of <code class="sourceCode cpp">T</code>) after substituting the
@@ -2932,11 +3215,11 @@ template arguments for the preceding template parameters and
 <code class="sourceCode cpp">T</code>. If this substitution fails,
 <code class="sourceCode cpp">A</code> does not match
 <code class="sourceCode cpp">T</code>.</li>
-<li><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">(3.3)</a></span> Otherwise, if
+<li><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">(3.3)</a></span> Otherwise, if
 <code class="sourceCode cpp">U</code> is dependent,
 <code class="sourceCode cpp">A</code> matches
 <code class="sourceCode cpp">T</code>.</li>
-<li><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">(3.4)</a></span> Otherwise,
+<li><span class="marginalizedparent"><a href="#pnum-22" id="pnum-22" class="marginalized">(3.4)</a></span> Otherwise,
 <code class="sourceCode cpp">A</code> matches
 <code class="sourceCode cpp">T</code> if and only if
 <code class="sourceCode cpp">U</code> is a cv-unqualified object type
@@ -2946,33 +3229,33 @@ and removing any reference and then any top-level cv-qualifiers from
 </ul>
 <div id="example-5" class="example" data-num="1">
 <span>[ <em>Example <a href="#example-5">1</a>:</em> </span>
-<div class="sourceCode" id="cb27"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">struct</span> S <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>B<span class="op">&gt;</span> s1<span class="op">;</span>            <span class="co">// OK</span></span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span><span class="kw">const</span> B<span class="op">&amp;&gt;</span> s2<span class="op">;</span>     <span class="co">// OK</span></span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>D<span class="op">&gt;</span> s3<span class="op">;</span>            <span class="co">// error: D is not B</span></span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> X<span class="op">&gt;</span> <span class="kw">using</span> SX <span class="op">=</span> S<span class="op">&lt;</span>X<span class="op">&gt;;</span>  <span class="co">// OK, X is dependent</span></span>
-<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>SX<span class="op">&lt;</span>D<span class="op">&gt;</span> s4<span class="op">;</span>           <span class="co">// error: D is not B</span></span>
-<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> f<span class="op">(</span>T<span class="op">&amp;&amp;);</span></span>
-<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> g<span class="op">(</span>D d<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  f<span class="op">&lt;</span>B<span class="op">&amp;&gt;(</span>d<span class="op">);</span>         <span class="co">// OK, calls f&lt;B&amp;&gt;(B&amp;)</span></span>
-<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  f<span class="op">&lt;</span>D<span class="op">&amp;&gt;(</span>d<span class="op">);</span>         <span class="co">// error: D&amp; does not match the template parameter T</span></span>
-<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">struct</span> S <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>B<span class="op">&gt;</span> s1<span class="op">;</span>            <span class="co">// OK</span></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span><span class="kw">const</span> B<span class="op">&amp;&gt;</span> s2<span class="op">;</span>     <span class="co">// OK</span></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>D<span class="op">&gt;</span> s3<span class="op">;</span>            <span class="co">// error: D is not B</span></span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> X<span class="op">&gt;</span> <span class="kw">using</span> SX <span class="op">=</span> S<span class="op">&lt;</span>X<span class="op">&gt;;</span>  <span class="co">// OK, X is dependent</span></span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>SX<span class="op">&lt;</span>D<span class="op">&gt;</span> s4<span class="op">;</span>           <span class="co">// error: D is not B</span></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> f<span class="op">(</span>T<span class="op">&amp;&amp;);</span></span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> g<span class="op">(</span>D d<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>  f<span class="op">&lt;</span>B<span class="op">&amp;&gt;(</span>d<span class="op">);</span>         <span class="co">// OK, calls f&lt;B&amp;&gt;(B&amp;)</span></span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>  f<span class="op">&lt;</span>D<span class="op">&amp;&gt;(</span>d<span class="op">);</span>         <span class="co">// error: D&amp; does not match the template parameter T</span></span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
 </div>
 </blockquote>
 </div>
-<h2 data-number="3.6" id="temp.arg.template"><span class="header-section-number">3.6</span> <a href="https://eel.is/c++draft/temp.arg.template" title="13.4.4 Template template arguments">[temp.arg.template]</a><a href="#temp.arg.template" class="self-link"></a></h2>
+<h2 data-number="3.7" id="temp.arg.template"><span class="header-section-number">3.7</span> <a href="https://eel.is/c++draft/temp.arg.template" title="13.4.4 Template template arguments">[temp.arg.template]</a><a href="#temp.arg.template" class="self-link"></a></h2>
 <p>A template template argument with a bounded template parameter only
 matches a template template parameter that has the same bound. Change
 <span>13.4.4 Template template arguments <a href="https://eel.is/c++draft/temp.arg.template#4" title="13.4.4 Template template arguments, paragraph 4">[temp.arg.template]/4</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">4</a></span> A template
+<p><span class="marginalizedparent"><a href="#pnum-23" id="pnum-23" class="marginalized">4</a></span> A template
 <code class="sourceCode cpp"><em>template-argument</em></code>
 <code class="sourceCode cpp">A</code> matches a template template
 parameter <code class="sourceCode cpp">P</code> when
@@ -3000,21 +3283,61 @@ and for template template parameters, each of their corresponding
 template parameters matches, recursively. […]</p>
 <div id="example-6" class="example addu" data-num="1">
 <span>[ <em>Example <a href="#example-6">1</a>:</em> </span>
-<div class="sourceCode" id="cb28"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">struct</span> X <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">struct</span> Y <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">class</span> P<span class="op">&gt;</span> <span class="kw">struct</span> S <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">class</span> P<span class="op">&gt;</span> <span class="kw">struct</span> U <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>X<span class="op">&gt;</span> s1<span class="op">;</span>            <span class="co">// OK, equivalent bounds</span></span>
-<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>Y<span class="op">&gt;</span> s2<span class="op">;</span>            <span class="co">// OK, Y has no bound</span></span>
-<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>U<span class="op">&lt;</span>X<span class="op">&gt;</span> u1<span class="op">;</span>            <span class="co">// error: X has a bound, but the template parameter of P does not</span></span></code></pre></div>
+<div class="sourceCode" id="cb43"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">struct</span> X <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">struct</span> Y <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">class</span> P<span class="op">&gt;</span> <span class="kw">struct</span> S <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">class</span> P<span class="op">&gt;</span> <span class="kw">struct</span> U <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>X<span class="op">&gt;</span> s1<span class="op">;</span>            <span class="co">// OK, equivalent bounds</span></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>S<span class="op">&lt;</span>Y<span class="op">&gt;</span> s2<span class="op">;</span>            <span class="co">// OK, Y has no bound</span></span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>U<span class="op">&lt;</span>X<span class="op">&gt;</span> u1<span class="op">;</span>            <span class="co">// error: X has a bound, but the template parameter of P does not</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
 </blockquote>
 </div>
-<h2 data-number="3.7" id="temp.over.link"><span class="header-section-number">3.7</span> <a href="https://eel.is/c++draft/temp.over.link" title="13.7.7.2 Function template overloading">[temp.over.link]</a><a href="#temp.over.link" class="self-link"></a></h2>
+<h2 data-number="3.8" id="temp.variadic"><span class="header-section-number">3.8</span> <a href="https://eel.is/c++draft/temp.variadic" title="13.7.4 Variadic templates">[temp.variadic]</a><a href="#temp.variadic" class="self-link"></a></h2>
+<p>Change <span>13.7.4 Variadic templates <a href="https://eel.is/c++draft/temp.variadic#8" title="13.7.4 Variadic templates, paragraph 8">[temp.variadic]/8</a></span>
+so a bounded pack can name itself, unexpanded, in its own bound:</p>
+<div class="std wording">
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-24" id="pnum-24" class="marginalized">8</a></span> […] All of the packs expanded by a
+pack expansion shall have the same number of arguments specified. An
+appearance of a name of a pack that is not expanded is ill-formed<span class="addu">, except in the bound of that pack (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>)</span>.</p>
+</blockquote>
+</div>
+<h2 data-number="3.9" id="temp.spec.partial.match"><span class="header-section-number">3.9</span> <a href="https://eel.is/c++draft/temp.spec.partial.match" title="13.7.6.2 Matching of partial specializations">[temp.spec.partial.match]</a><a href="#temp.spec.partial.match" class="self-link"></a></h2>
+<p>A deduced template argument for a bounded template parameter of a
+partial specialization has to match its bound. Rebasing only happens in
+calls. Change <span>13.7.6.2 Matching of partial specializations <a href="https://eel.is/c++draft/temp.spec.partial.match#2" title="13.7.6.2 Matching of partial specializations, paragraph 2">[temp.spec.partial.match]/2</a></span>:</p>
+<div class="std wording">
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-25" id="pnum-25" class="marginalized">2</a></span> A partial specialization matches a
+given actual template argument list if the template arguments of the
+partial specialization can be deduced from the actual template argument
+list (<a href="https://eel.is/c++draft/temp.deduct" title="13.10.3 Template argument deduction">[temp.deduct]</a>), <span class="addu">the deduced template arguments match the template
+parameters of the partial specialization (<a href="https://eel.is/c++draft/temp.arg" title="13.4 Template arguments">[temp.arg]</a>),</span> and the deduced
+template arguments satisfy the associated constraints of the partial
+specialization, if any (<a href="https://eel.is/c++draft/temp.constr.decl" title="13.5.3 Constrained declarations">[temp.constr.decl]</a>).</p>
+<div id="example-7" class="example" data-num="1">
+<p><span>[ <em>Example <a href="#example-7">1</a>:</em> </span>[…]<span>
+— <em>end example</em> ]</span></p>
+</div>
+<div id="example-8" class="example addu" data-num="2">
+<span>[ <em>Example <a href="#example-8">2</a>:</em> </span>
+<div class="sourceCode" id="cb44"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">struct</span> S <span class="op">{</span> <span class="kw">static</span> <span class="kw">constexpr</span> <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">struct</span> S<span class="op">&lt;</span>T<span class="op">*&gt;</span> <span class="op">{</span> <span class="kw">static</span> <span class="kw">constexpr</span> <span class="dt">int</span> value <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>S<span class="op">&lt;</span>B<span class="op">*&gt;::</span>value <span class="op">==</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>S<span class="op">&lt;</span>D<span class="op">*&gt;::</span>value <span class="op">==</span> <span class="dv">0</span><span class="op">);</span>     <span class="co">// T is deduced as D, which does not match its bound B</span></span></code></pre></div>
+<span> — <em>end example</em> ]</span>
+</div>
+</blockquote>
+</div>
+<h2 data-number="3.10" id="temp.over.link"><span class="header-section-number">3.10</span> <a href="https://eel.is/c++draft/temp.over.link" title="13.7.7.2 Function template overloading">[temp.over.link]</a><a href="#temp.over.link" class="self-link"></a></h2>
 <p>Bounds are part of the template head, so they must match in
 redeclarations. Two template heads whose bounds differ are distinct,
 even when they accept the same template argument lists, because bounds
@@ -3022,7 +3345,7 @@ affect deduction. Change <span>13.7.7.2 Function template overloading <a href="h
 and /7:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-22" id="pnum-22" class="marginalized">6</a></span> Two
+<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">6</a></span> Two
 <code class="sourceCode cpp"><em>template-head</em></code>s are
 <em>equivalent</em> if their
 <code class="sourceCode cpp"><em>template-parameter-list</em></code>s
@@ -3058,20 +3381,20 @@ template parameters. Two
 template argument lists <span class="addu">and their corresponding
 template parameters either are both unbounded or have equivalent
 bounds</span>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-23" id="pnum-23" class="marginalized">7</a></span> If the validity or meaning of the
+<p><span class="marginalizedparent"><a href="#pnum-27" id="pnum-27" class="marginalized">7</a></span> If the validity or meaning of the
 program depends on whether two constructs are equivalent, and they are
 functionally equivalent but not equivalent, the program is ill-formed,
 no diagnostic required. Furthermore, if two declarations
 <code class="sourceCode cpp"><em>A</em></code> and
 <code class="sourceCode cpp"><em>B</em></code> of function templates</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-24" id="pnum-24" class="marginalized">(7.1)</a></span> introduce the same name,</li>
-<li><span class="marginalizedparent"><a href="#pnum-25" id="pnum-25" class="marginalized">(7.2)</a></span> have corresponding signatures (<a href="https://eel.is/c++draft/basic.scope.scope" title="6.4.1 General">[basic.scope.scope]</a>),</li>
-<li><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">(7.3)</a></span> would declare the same entity,
+<li><span class="marginalizedparent"><a href="#pnum-28" id="pnum-28" class="marginalized">(7.1)</a></span> introduce the same name,</li>
+<li><span class="marginalizedparent"><a href="#pnum-29" id="pnum-29" class="marginalized">(7.2)</a></span> have corresponding signatures (<a href="https://eel.is/c++draft/basic.scope.scope" title="6.4.1 General">[basic.scope.scope]</a>),</li>
+<li><span class="marginalizedparent"><a href="#pnum-30" id="pnum-30" class="marginalized">(7.3)</a></span> would declare the same entity,
 when considering <code class="sourceCode cpp"><em>A</em></code> and
 <code class="sourceCode cpp"><em>B</em></code> to correspond in that
 determination (<a href="https://eel.is/c++draft/basic.link" title="6.7 Program and linkage">[basic.link]</a>), and</li>
-<li><span class="marginalizedparent"><a href="#pnum-27" id="pnum-27" class="marginalized">(7.4)</a></span> <span class="rm"><del>accept and
+<li><span class="marginalizedparent"><a href="#pnum-31" id="pnum-31" class="marginalized">(7.4)</a></span> <span class="rm"><del>accept and
 are satisfied by the same set of template argument lists</del></span>
 <span class="addu">have functionally equivalent
 <code class="sourceCode cpp"><em>template-head</em></code>s</span>,</li>
@@ -3080,59 +3403,11 @@ are satisfied by the same set of template argument lists</del></span>
 required.</p>
 </blockquote>
 </div>
-<h2 data-number="3.8" id="temp.concept"><span class="header-section-number">3.8</span> <a href="https://eel.is/c++draft/temp.concept" title="13.7.9 Concept definitions">[temp.concept]</a><a href="#temp.concept" class="self-link"></a></h2>
-<p>Change <span>13.7.9 Concept definitions <a href="https://eel.is/c++draft/temp.concept#4" title="13.7.9 Concept definitions, paragraph 4">[temp.concept]/4</a></span>:</p>
-<div class="std wording">
-<blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-28" id="pnum-28" class="marginalized">4</a></span> A concept shall not have associated
-constraints (<a href="https://eel.is/c++draft/temp.constr.decl" title="13.5.3 Constrained declarations">[temp.constr.decl]</a>) <span class="addu">or a bounded template parameter (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>)</span>.</p>
-</blockquote>
-</div>
-<h2 data-number="3.9" id="temp.variadic"><span class="header-section-number">3.9</span> <a href="https://eel.is/c++draft/temp.variadic" title="13.7.4 Variadic templates">[temp.variadic]</a><a href="#temp.variadic" class="self-link"></a></h2>
-<p>Change <span>13.7.4 Variadic templates <a href="https://eel.is/c++draft/temp.variadic#8" title="13.7.4 Variadic templates, paragraph 8">[temp.variadic]/8</a></span>
-so a bounded pack can name itself, unexpanded, in its own bound:</p>
-<div class="std wording">
-<blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-29" id="pnum-29" class="marginalized">8</a></span> […] All of the packs expanded by a
-pack expansion shall have the same number of arguments specified. An
-appearance of a name of a pack that is not expanded is ill-formed<span class="addu">, except in the bound of that pack (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>)</span>.</p>
-</blockquote>
-</div>
-<h2 data-number="3.10" id="temp.spec.partial.match"><span class="header-section-number">3.10</span> <a href="https://eel.is/c++draft/temp.spec.partial.match" title="13.7.6.2 Matching of partial specializations">[temp.spec.partial.match]</a><a href="#temp.spec.partial.match" class="self-link"></a></h2>
-<p>A deduced template argument for a bounded template parameter of a
-partial specialization has to match its bound. Rebasing only happens in
-calls. Change <span>13.7.6.2 Matching of partial specializations <a href="https://eel.is/c++draft/temp.spec.partial.match#2" title="13.7.6.2 Matching of partial specializations, paragraph 2">[temp.spec.partial.match]/2</a></span>:</p>
-<div class="std wording">
-<blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-30" id="pnum-30" class="marginalized">2</a></span> A partial specialization matches a
-given actual template argument list if the template arguments of the
-partial specialization can be deduced from the actual template argument
-list (<a href="https://eel.is/c++draft/temp.deduct" title="13.10.3 Template argument deduction">[temp.deduct]</a>), <span class="addu">the deduced template arguments match the template
-parameters of the partial specialization (<a href="https://eel.is/c++draft/temp.arg" title="13.4 Template arguments">[temp.arg]</a>),</span> and the deduced
-template arguments satisfy the associated constraints of the partial
-specialization, if any (<a href="https://eel.is/c++draft/temp.constr.decl" title="13.5.3 Constrained declarations">[temp.constr.decl]</a>).</p>
-<div id="example-7" class="example" data-num="1">
-<p><span>[ <em>Example <a href="#example-7">1</a>:</em> </span>[…]<span>
-— <em>end example</em> ]</span></p>
-</div>
-<div id="example-8" class="example addu" data-num="2">
-<span>[ <em>Example <a href="#example-8">2</a>:</em> </span>
-<div class="sourceCode" id="cb29"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">struct</span> S <span class="op">{</span> <span class="kw">static</span> <span class="kw">constexpr</span> <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> <span class="op">};</span></span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">struct</span> S<span class="op">&lt;</span>T<span class="op">*&gt;</span> <span class="op">{</span> <span class="kw">static</span> <span class="kw">constexpr</span> <span class="dt">int</span> value <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>S<span class="op">&lt;</span>B<span class="op">*&gt;::</span>value <span class="op">==</span> <span class="dv">1</span><span class="op">);</span></span>
-<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>S<span class="op">&lt;</span>D<span class="op">*&gt;::</span>value <span class="op">==</span> <span class="dv">0</span><span class="op">);</span>     <span class="co">// T is deduced as D, which does not match its bound B</span></span></code></pre></div>
-<span> — <em>end example</em> ]</span>
-</div>
-</blockquote>
-</div>
 <h2 data-number="3.11" id="temp.func.order"><span class="header-section-number">3.11</span> <a href="https://eel.is/c++draft/temp.func.order" title="13.7.7.3 Partial ordering of function templates">[temp.func.order]</a><a href="#temp.func.order" class="self-link"></a></h2>
 <p>Change <span>13.7.7.3 Partial ordering of function templates <a href="https://eel.is/c++draft/temp.func.order#2" title="13.7.7.3 Partial ordering of function templates, paragraph 2">[temp.func.order]/2</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-31" id="pnum-31" class="marginalized">2</a></span> Partial ordering selects which of two
+<p><span class="marginalizedparent"><a href="#pnum-32" id="pnum-32" class="marginalized">2</a></span> Partial ordering selects which of two
 function templates is more specialized than the other by transforming
 each template in turn (see next paragraph) and performing template
 argument deduction using the function type. The deduction process
@@ -3144,29 +3419,49 @@ one exists)</del></span> <span class="addu">considers bounds and
 constraints</span> as determined below.</p>
 </blockquote>
 </div>
-<p>Bounds are not checked against synthesized types. Change
-<span>13.7.7.3 Partial ordering of function templates <a href="https://eel.is/c++draft/temp.func.order#3" title="13.7.7.3 Partial ordering of function templates, paragraph 3">[temp.func.order]/3</a></span>:</p>
+<p>For partial ordering, a bounded template parameter is replaced by its
+bound. Packs, and bounds that name their own parameter, are left alone;
+the tie-breakers in /8 handle those. Change <span>13.7.7.3 Partial
+ordering of function templates <a href="https://eel.is/c++draft/temp.func.order#3" title="13.7.7.3 Partial ordering of function templates, paragraph 3">[temp.func.order]/3</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-32" id="pnum-32" class="marginalized">3</a></span> To produce the transformed template,
-for each type, constant, type template, variable template, or concept
-template parameter (including template parameter packs (<a href="https://eel.is/c++draft/temp.variadic" title="13.7.4 Variadic templates">[temp.variadic]</a>) thereof)
+<p><span class="marginalizedparent"><a href="#pnum-33" id="pnum-33" class="marginalized">3</a></span> <span class="addu">For the purposes of
+partial ordering, the function type of a template is the function type
+in which every bounded type template parameter (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>) that is not a
+template parameter pack, and whose bound does not contain that template
+parameter, is replaced by its bound, repeatedly until no such template
+parameter remains.</span> To produce the transformed template, for each
+type, constant, type template, variable template, or concept template
+parameter (including template parameter packs (<a href="https://eel.is/c++draft/temp.variadic" title="13.7.4 Variadic templates">[temp.variadic]</a>) thereof)
 synthesize a unique type, value, class template, variable template, or
 concept, respectively, and substitute it for each occurrence of that
 parameter in the function type of the template. The type replacing a
 placeholder in the type of the value synthesized for a constant template
-parameter is a unique synthesized type. <span class="addu">Bounds (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>) are not checked
-against the synthesized types, and are not considered when performing
-deduction against the transformed template (<a href="https://eel.is/c++draft/temp.deduct.partial" title="13.10.3.5 Deducing template arguments during partial ordering">[temp.deduct.partial]</a>).</span></p>
+parameter is a unique synthesized type. <span class="addu">Bounds are
+not checked against the synthesized types, and are not otherwise
+considered when performing deduction against the transformed template
+(<a href="https://eel.is/c++draft/temp.deduct.partial" title="13.10.3.5 Deducing template arguments during partial ordering">[temp.deduct.partial]</a>).</span></p>
+<div id="example-9" class="example addu" data-num="1">
+<span>[ <em>Example <a href="#example-9">1</a>:</em> </span>
+<div class="sourceCode" id="cb45"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span> <span class="kw">struct</span> tuple <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">concept</span> C <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span>C T<span class="op">&gt;</span> <span class="dt">int</span> f<span class="op">(</span>T<span class="op">&amp;&amp;);</span>                                   <span class="co">// #1</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">,</span> <span class="kw">class</span> Tuple <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&gt;</span> <span class="dt">int</span> f<span class="op">(</span>Tuple<span class="op">&amp;&amp;);</span>  <span class="co">// #2, ordered as f(tuple&lt;Us...&gt;&amp;&amp;)</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> i <span class="op">=</span> f<span class="op">(</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;());</span>    <span class="co">// OK, calls #2</span></span></code></pre></div>
+<span> — <em>end example</em> ]</span>
+</div>
 </blockquote>
 </div>
-<p>Bounds are compared alongside constraints. A template is more
-specialized if it is at least as bounded and at least as constrained as
-the other, and strictly more of one. Change <span>13.7.7.3 Partial
-ordering of function templates <a href="https://eel.is/c++draft/temp.func.order#8" title="13.7.7.3 Partial ordering of function templates, paragraph 8">[temp.func.order]/8</a></span>:</p>
+<p>When neither template is more specialized after replacing bounded
+parameters as in /3, bounds are compared alongside constraints. A
+template is more specialized if it is at least as bounded and at least
+as constrained as the other, and strictly more of one. Change
+<span>13.7.7.3 Partial ordering of function templates <a href="https://eel.is/c++draft/temp.func.order#8" title="13.7.7.3 Partial ordering of function templates, paragraph 8">[temp.func.order]/8</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-33" id="pnum-33" class="marginalized">8</a></span> If deduction against the other
+<p><span class="marginalizedparent"><a href="#pnum-34" id="pnum-34" class="marginalized">8</a></span> If deduction against the other
 template succeeds for both transformed templates, <span class="addu">bounds and</span> constraints can be considered as
 follows<span class="addu">, where a template
 <code class="sourceCode cpp">F1</code> is <em>at least as bounded
@@ -3175,38 +3470,38 @@ bounded template parameter (<a href="https://eel.is/c++draft/temp.param" title="
 <code class="sourceCode cpp">F2</code> corresponds to a bounded template
 parameter of <code class="sourceCode cpp">F1</code></span>:</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-34" id="pnum-34" class="marginalized">(8.1)</a></span> If their
+<li><span class="marginalizedparent"><a href="#pnum-35" id="pnum-35" class="marginalized">(8.1)</a></span> If their
 <code class="sourceCode cpp"><em>template-parameter-list</em></code>s
 (possibly including
 <code class="sourceCode cpp"><em>template-parameter</em></code>s
 invented for an abbreviated function template (<a href="https://eel.is/c++draft/dcl.fct" title="9.3.4.6 Functions">[dcl.fct]</a>)) or function parameter lists
 differ in length, neither template is more specialized than the
 other.</li>
-<li><span class="marginalizedparent"><a href="#pnum-35" id="pnum-35" class="marginalized">(8.2)</a></span> Otherwise:
+<li><span class="marginalizedparent"><a href="#pnum-36" id="pnum-36" class="marginalized">(8.2)</a></span> Otherwise:
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-36" id="pnum-36" class="marginalized">(8.2.1)</a></span> If exactly one of the templates
+<li><span class="marginalizedparent"><a href="#pnum-37" id="pnum-37" class="marginalized">(8.2.1)</a></span> If exactly one of the templates
 was considered by overload resolution via a rewritten candidate with
 reversed order of parameters:
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-37" id="pnum-37" class="marginalized">(8.2.1.1)</a></span> If, for either template, some
+<li><span class="marginalizedparent"><a href="#pnum-38" id="pnum-38" class="marginalized">(8.2.1.1)</a></span> If, for either template, some
 of the template parameters are not deducible from their function
 parameters, neither template is more specialized than the other.</li>
-<li><span class="marginalizedparent"><a href="#pnum-38" id="pnum-38" class="marginalized">(8.2.1.2)</a></span> If there is either no
+<li><span class="marginalizedparent"><a href="#pnum-39" id="pnum-39" class="marginalized">(8.2.1.2)</a></span> If there is either no
 reordering or more than one reordering of the associated
 <code class="sourceCode cpp"><em>template-parameter-list</em></code>
 such that
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-39" id="pnum-39" class="marginalized">(8.2.1.2.1)</a></span> the corresponding
+<li><span class="marginalizedparent"><a href="#pnum-40" id="pnum-40" class="marginalized">(8.2.1.2.1)</a></span> the corresponding
 <code class="sourceCode cpp"><em>template-parameter</em></code>s of the
 <code class="sourceCode cpp"><em>template-parameter-list</em></code>s
 are equivalent and</li>
-<li><span class="marginalizedparent"><a href="#pnum-40" id="pnum-40" class="marginalized">(8.2.1.2.2)</a></span> the function parameters that
+<li><span class="marginalizedparent"><a href="#pnum-41" id="pnum-41" class="marginalized">(8.2.1.2.2)</a></span> the function parameters that
 positionally correspond between the two templates are of the same
 type,</li>
 </ul>
 neither template is more specialized than the other.</li>
 </ul></li>
-<li><span class="marginalizedparent"><a href="#pnum-41" id="pnum-41" class="marginalized">(8.2.2)</a></span> Otherwise, if the corresponding
+<li><span class="marginalizedparent"><a href="#pnum-42" id="pnum-42" class="marginalized">(8.2.2)</a></span> Otherwise, if the corresponding
 <code class="sourceCode cpp"><em>template-parameter</em></code>s of the
 <code class="sourceCode cpp"><em>template-parameter-list</em></code>s
 are not equivalent (<a href="https://eel.is/c++draft/temp.over.link" title="13.7.7.2 Function template overloading">[temp.over.link]</a>) or
@@ -3214,55 +3509,96 @@ if the function parameters that positionally correspond between the two
 templates are not of the same type, neither template is more specialized
 than the other.</li>
 </ul></li>
-<li><span class="marginalizedparent"><a href="#pnum-42" id="pnum-42" class="marginalized">(8.3)</a></span> Otherwise, if the context in which
+<li><span class="marginalizedparent"><a href="#pnum-43" id="pnum-43" class="marginalized">(8.3)</a></span> Otherwise, if the context in which
 the partial ordering is done is that of a call to a conversion function
 and the return types of the templates are not the same, then neither
 template is more specialized than the other.</li>
-<li><span class="marginalizedparent"><a href="#pnum-43" id="pnum-43" class="marginalized">(8.a)</a></span> <span class="addu">Otherwise, if
+<li><span class="marginalizedparent"><a href="#pnum-44" id="pnum-44" class="marginalized">(8.a)</a></span> <span class="addu">Otherwise, if
 two corresponding template parameters (after any reordering described
 above) both have bounds (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>) and those bounds are
 not equivalent, neither template is more specialized than the
 other.</span></li>
-<li><span class="marginalizedparent"><a href="#pnum-44" id="pnum-44" class="marginalized">(8.4)</a></span> Otherwise, if one template is
+<li><span class="marginalizedparent"><a href="#pnum-45" id="pnum-45" class="marginalized">(8.4)</a></span> Otherwise, if one template is
 <span class="rm"><del>more constrained than the other (<a href="https://eel.is/c++draft/temp.constr.order" title="13.5.5 Partial ordering by constraints">[temp.constr.order]</a>),
 the more constrained</del></span> <span class="addu">at least as bounded
 and at least as constrained (<a href="https://eel.is/c++draft/temp.constr.order" title="13.5.5 Partial ordering by constraints">[temp.constr.order]</a>)
 as the other, and the other is not both at least as bounded and at least
 as constrained as the first, the first</span> template is more
 specialized than the other.</li>
-<li><span class="marginalizedparent"><a href="#pnum-45" id="pnum-45" class="marginalized">(8.5)</a></span> Otherwise, neither template is
+<li><span class="marginalizedparent"><a href="#pnum-46" id="pnum-46" class="marginalized">(8.5)</a></span> Otherwise, neither template is
 more specialized than the other.</li>
 </ul>
-<div id="example-9" class="example" data-num="1">
-<p><span>[ <em>Example <a href="#example-9">1</a>:</em> </span>[…]<span>
-— <em>end example</em> ]</span></p>
+<div id="example-10" class="example" data-num="1">
+<p><span>[ <em>Example <a href="#example-10">1</a>:</em>
+</span>[…]<span> — <em>end example</em> ]</span></p>
 </div>
-<div id="example-10" class="example addu" data-num="2">
-<span>[ <em>Example <a href="#example-10">2</a>:</em> </span>
-<div class="sourceCode" id="cb30"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">constexpr</span> <span class="dt">int</span> f<span class="op">(</span>T<span class="op">&amp;&amp;)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">constexpr</span> <span class="dt">int</span> f<span class="op">(</span>T<span class="op">&amp;&amp;)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>f<span class="op">(</span>B<span class="op">())</span> <span class="op">==</span> <span class="dv">1</span><span class="op">);</span>     <span class="co">// both deduce T as B; the bounded template is more specialized</span></span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>f<span class="op">(</span>D<span class="op">())</span> <span class="op">==</span> <span class="dv">0</span><span class="op">);</span>     <span class="co">// the unbounded template binds D&amp;&amp; directly, which is a better conversion</span></span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">concept</span> C <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span>C T<span class="op">&gt;</span> <span class="kw">constexpr</span> <span class="dt">int</span> g<span class="op">(</span>T<span class="op">&amp;&amp;)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="kw">constexpr</span> <span class="dt">int</span> g<span class="op">(</span>T<span class="op">&amp;&amp;)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> x <span class="op">=</span> g<span class="op">(</span>B<span class="op">());</span>                 <span class="co">// error: ambiguous, one template is more constrained and the other is more bounded</span></span></code></pre></div>
+<div id="example-11" class="example addu" data-num="2">
+<span>[ <em>Example <a href="#example-11">2</a>:</em> </span>
+<div class="sourceCode" id="cb46"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span> <span class="kw">constexpr</span> <span class="dt">int</span> f<span class="op">(</span>Ts<span class="op">...)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> <span class="dt">int</span><span class="op">&gt;</span> <span class="kw">constexpr</span> <span class="dt">int</span> f<span class="op">(</span>Ts<span class="op">...)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>f<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">)</span> <span class="op">==</span> <span class="dv">1</span><span class="op">);</span>    <span class="co">// the bounded template is more bounded</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">concept</span> C <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span>C<span class="op">...</span> Ts<span class="op">&gt;</span> <span class="kw">constexpr</span> <span class="dt">int</span> g<span class="op">(</span>Ts<span class="op">...)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> <span class="dt">int</span><span class="op">&gt;</span> <span class="kw">constexpr</span> <span class="dt">int</span> g<span class="op">(</span>Ts<span class="op">...)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> x <span class="op">=</span> g<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">);</span>                <span class="co">// error: ambiguous, one template is more constrained and the other is more bounded</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
 </blockquote>
 </div>
-<h2 data-number="3.12" id="temp.deduct.general"><span class="header-section-number">3.12</span> <a href="https://eel.is/c++draft/temp.deduct.general" title="13.10.3.1 General">[temp.deduct.general]</a><a href="#temp.deduct.general" class="self-link"></a></h2>
+<h2 data-number="3.12" id="temp.concept"><span class="header-section-number">3.12</span> <a href="https://eel.is/c++draft/temp.concept" title="13.7.9 Concept definitions">[temp.concept]</a><a href="#temp.concept" class="self-link"></a></h2>
+<p>Change <span>13.7.9 Concept definitions <a href="https://eel.is/c++draft/temp.concept#4" title="13.7.9 Concept definitions, paragraph 4">[temp.concept]/4</a></span>:</p>
+<div class="std wording">
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-47" id="pnum-47" class="marginalized">4</a></span> A concept shall not have associated
+constraints (<a href="https://eel.is/c++draft/temp.constr.decl" title="13.5.3 Constrained declarations">[temp.constr.decl]</a>) <span class="addu">or a bounded template parameter (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>)</span>.</p>
+</blockquote>
+</div>
+<h2 data-number="3.13" id="temp.res.general"><span class="header-section-number">3.13</span> <a href="https://eel.is/c++draft/temp.res.general" title="13.8.1 General">[temp.res.general]</a><a href="#temp.res.general" class="self-link"></a></h2>
+<p>Add bounds to the type-only contexts in <span>13.8.1 General <a href="https://eel.is/c++draft/temp.res.general#4" title="13.8.1 General, paragraph 4">[temp.res.general]/4</a></span>,
+alongside default template arguments:</p>
+<div class="std wording">
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-48" id="pnum-48" class="marginalized">4</a></span> A <em>type-only context</em> is
+defined as follows: A qualified or unqualified name is said to be in a
+type-only context if it is the terminal name of</p>
+<ul>
+<li><span class="marginalizedparent"><a href="#pnum-49" id="pnum-49" class="marginalized">(4.1)</a></span> […]</li>
+<li><span class="marginalizedparent"><a href="#pnum-50" id="pnum-50" class="marginalized">(4.3)</a></span> a
+<code class="sourceCode cpp"><em>type-specifier</em></code> of a
+<ul>
+<li><span class="marginalizedparent"><a href="#pnum-51" id="pnum-51" class="marginalized">(4.3.1)</a></span>
+<code class="sourceCode cpp"><em>new-type-id</em></code>,</li>
+<li><span class="marginalizedparent"><a href="#pnum-52" id="pnum-52" class="marginalized">(4.3.2)</a></span>
+<code class="sourceCode cpp"><em>defining-type-id</em></code>,</li>
+<li><span class="marginalizedparent"><a href="#pnum-53" id="pnum-53" class="marginalized">(4.3.3)</a></span>
+<code class="sourceCode cpp"><em>conversion-type-id</em></code>,</li>
+<li><span class="marginalizedparent"><a href="#pnum-54" id="pnum-54" class="marginalized">(4.3.4)</a></span>
+<code class="sourceCode cpp"><em>trailing-return-type</em></code>,</li>
+<li><span class="marginalizedparent"><a href="#pnum-55" id="pnum-55" class="marginalized">(4.3.5)</a></span> default argument <span class="addu">or
+<code class="sourceCode cpp"><em>type-parameter-bound</em></code></span>
+of a <code class="sourceCode cpp"><em>type-parameter</em></code>,
+or</li>
+<li><span class="marginalizedparent"><a href="#pnum-56" id="pnum-56" class="marginalized">(4.3.6)</a></span>
+<code class="sourceCode cpp"><em>type-id</em></code> of a
+<code class="sourceCode cpp"><span class="kw">static_cast</span></code>,
+<code class="sourceCode cpp"><span class="kw">const_cast</span></code>,
+<code class="sourceCode cpp"><span class="kw">reinterpret_cast</span></code>,
+or
+<code class="sourceCode cpp"><span class="kw">dynamic_cast</span></code>,
+or</li>
+</ul></li>
+<li><span class="marginalizedparent"><a href="#pnum-57" id="pnum-57" class="marginalized">(4.4)</a></span> […]</li>
+</ul>
+</blockquote>
+</div>
+<h2 data-number="3.14" id="temp.deduct.general"><span class="header-section-number">3.14</span> <a href="https://eel.is/c++draft/temp.deduct.general" title="13.10.3.1 General">[temp.deduct.general]</a><a href="#temp.deduct.general" class="self-link"></a></h2>
 <p>Change <span>13.10.3.1 General <a href="https://eel.is/c++draft/temp.deduct.general#5" title="13.10.3.1 General, paragraph 5">[temp.deduct.general]/5</a></span>.
 The new text goes after the existing example and before the sentence
 starting “When all template arguments have been deduced”:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-46" id="pnum-46" class="marginalized">5</a></span> The resulting substituted and adjusted
+<p><span class="marginalizedparent"><a href="#pnum-58" id="pnum-58" class="marginalized">5</a></span> The resulting substituted and adjusted
 function type is used as the type of the function template for template
 argument deduction. If a template argument has not been deduced and its
 corresponding template parameter has a default argument, the template
@@ -3271,18 +3607,18 @@ for preceding template parameters into the default argument. If the
 substitution results in an invalid type, as described above, <span class="addu">or the resulting template argument does not match its
 template parameter (<a href="https://eel.is/c++draft/temp.arg" title="13.4 Template arguments">[temp.arg]</a>),</span> type deduction
 fails.</p>
-<div id="example-11" class="example" data-num="1">
-<span>[ <em>Example <a href="#example-11">1</a>:</em> </span>
-<div class="sourceCode" id="cb31"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">,</span> <span class="kw">class</span> U <span class="op">=</span> <span class="dt">double</span><span class="op">&gt;</span></span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">(</span>T t <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> U u <span class="op">=</span> <span class="dv">0</span><span class="op">);</span></span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> g<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  f<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="ch">&#39;c&#39;</span><span class="op">);</span>        <span class="co">// f&lt;int,char&gt;(1,&#39;c&#39;)</span></span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  f<span class="op">(</span><span class="dv">1</span><span class="op">);</span>             <span class="co">// f&lt;int,double&gt;(1,0)</span></span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>  f<span class="op">();</span>              <span class="co">// error: T cannot be deduced</span></span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  f<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;();</span>         <span class="co">// f&lt;int,double&gt;(0,0)</span></span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  f<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span><span class="dt">char</span><span class="op">&gt;();</span>    <span class="co">// f&lt;int,char&gt;(0,0)</span></span>
-<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div id="example-12" class="example" data-num="1">
+<span>[ <em>Example <a href="#example-12">1</a>:</em> </span>
+<div class="sourceCode" id="cb47"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> T<span class="op">,</span> <span class="kw">class</span> U <span class="op">=</span> <span class="dt">double</span><span class="op">&gt;</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">(</span>T t <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> U u <span class="op">=</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> g<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  f<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="ch">&#39;c&#39;</span><span class="op">);</span>        <span class="co">// f&lt;int,char&gt;(1,&#39;c&#39;)</span></span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>  f<span class="op">(</span><span class="dv">1</span><span class="op">);</span>             <span class="co">// f&lt;int,double&gt;(1,0)</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>  f<span class="op">();</span>              <span class="co">// error: T cannot be deduced</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>  f<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;();</span>         <span class="co">// f&lt;int,double&gt;(0,0)</span></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  f<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span><span class="dt">char</span><span class="op">&gt;();</span>    <span class="co">// f&lt;int,char&gt;(0,0)</span></span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
 <div class="addu">
@@ -3325,23 +3661,23 @@ type, type deduction fails. Otherwise, the template argument for
 argument deduced for a bounded type template parameter does not match
 that template parameter (<a href="https://eel.is/c++draft/temp.arg.type" title="13.4.2 Type template arguments">[temp.arg.type]</a>), type
 deduction fails.</p>
-<div id="example-12" class="example" data-num="2">
-<span>[ <em>Example <a href="#example-12">2</a>:</em> </span>
-<div class="sourceCode" id="cb32"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">=</span> <span class="dt">int</span><span class="op">,</span> <span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> std<span class="op">::</span>type_identity_t<span class="op">&lt;</span>T<span class="op">&gt;&gt;</span></span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> pick<span class="op">(</span>Ts<span class="op">...);</span></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>pick<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">,</span> <span class="ch">&#39;c&#39;</span><span class="op">);</span>      <span class="co">// calls pick&lt;int, int, int, int&gt;</span></span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> R <span class="op">:</span> std<span class="op">::</span>span<span class="op">&lt;</span><span class="kw">const</span> std<span class="op">::</span>ranges<span class="op">::</span>range_value_t<span class="op">&lt;</span>R<span class="op">&gt;&gt;&gt;</span></span>
-<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> j<span class="op">(</span>R<span class="op">);</span></span>
-<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> v<span class="op">;</span></span>
-<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>j<span class="op">(</span>v<span class="op">);</span>                   <span class="co">// calls j&lt;std::span&lt;const int&gt;&gt;</span></span>
-<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>j<span class="op">(</span><span class="dv">42</span><span class="op">);</span>                  <span class="co">// error: substituting int into the bound of R fails</span></span>
-<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> k<span class="op">(</span>T<span class="op">);</span></span>
-<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">(*</span>p<span class="op">)(</span>D<span class="op">)</span> <span class="op">=</span> k<span class="op">;</span>       <span class="co">// error: T is deduced as D, which does not match its bound B</span></span></code></pre></div>
+<div id="example-13" class="example" data-num="2">
+<span>[ <em>Example <a href="#example-13">2</a>:</em> </span>
+<div class="sourceCode" id="cb48"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">=</span> <span class="dt">int</span><span class="op">,</span> <span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> std<span class="op">::</span>type_identity_t<span class="op">&lt;</span>T<span class="op">&gt;&gt;</span></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> pick<span class="op">(</span>Ts<span class="op">...);</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>pick<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">,</span> <span class="ch">&#39;c&#39;</span><span class="op">);</span>      <span class="co">// calls pick&lt;int, int, int, int&gt;</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> R <span class="op">:</span> std<span class="op">::</span>span<span class="op">&lt;</span><span class="kw">const</span> std<span class="op">::</span>ranges<span class="op">::</span>range_value_t<span class="op">&lt;</span>R<span class="op">&gt;&gt;&gt;</span></span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">void</span> j<span class="op">(</span>R<span class="op">);</span></span>
+<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> v<span class="op">;</span></span>
+<span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a>j<span class="op">(</span>v<span class="op">);</span>                   <span class="co">// calls j&lt;std::span&lt;const int&gt;&gt;</span></span>
+<span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>j<span class="op">(</span><span class="dv">42</span><span class="op">);</span>                  <span class="co">// error: substituting int into the bound of R fails</span></span>
+<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> k<span class="op">(</span>T<span class="op">);</span></span>
+<span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">(*</span>p<span class="op">)(</span>D<span class="op">)</span> <span class="op">=</span> k<span class="op">;</span>       <span class="co">// error: T is deduced as D, which does not match its bound B</span></span></code></pre></div>
 <p><code class="sourceCode cpp">D<span class="op">&amp;</span></code>
 rebased onto <code class="sourceCode cpp">B</code> is
 <code class="sourceCode cpp">B<span class="op">&amp;</span></code>,
@@ -3363,12 +3699,12 @@ in bounds,</span> are replaced with the corresponding deduced or default
 argument values. […]</p>
 </blockquote>
 </div>
-<h2 data-number="3.13" id="temp.deduct.call"><span class="header-section-number">3.13</span> <a href="https://eel.is/c++draft/temp.deduct.call" title="13.10.3.2 Deducing template arguments from a function call">[temp.deduct.call]</a><a href="#temp.deduct.call" class="self-link"></a></h2>
+<h2 data-number="3.15" id="temp.deduct.call"><span class="header-section-number">3.15</span> <a href="https://eel.is/c++draft/temp.deduct.call" title="13.10.3.2 Deducing template arguments from a function call">[temp.deduct.call]</a><a href="#temp.deduct.call" class="self-link"></a></h2>
 <p>Change <span>13.10.3.2 Deducing template arguments from a function
 call <a href="https://eel.is/c++draft/temp.deduct.call#1" title="13.10.3.2 Deducing template arguments from a function call, paragraph 1">[temp.deduct.call]/1</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-47" id="pnum-47" class="marginalized">1</a></span> […] In the
+<p><span class="marginalizedparent"><a href="#pnum-59" id="pnum-59" class="marginalized">1</a></span> […] In the
 <code class="sourceCode cpp">P′<span class="op">[</span>N<span class="op">]</span></code>
 case, if <code class="sourceCode cpp">N</code> is a constant template
 parameter, <code class="sourceCode cpp">N</code> is deduced from the
@@ -3383,14 +3719,14 @@ non-deduced context (<a href="https://eel.is/c++draft/temp.deduct.type" title="1
 from a function call <a href="https://eel.is/c++draft/temp.deduct.call#3" title="13.10.3.2 Deducing template arguments from a function call, paragraph 3">[temp.deduct.call]/3</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-48" id="pnum-48" class="marginalized">3</a></span> If
+<p><span class="marginalizedparent"><a href="#pnum-60" id="pnum-60" class="marginalized">3</a></span> If
 <code class="sourceCode cpp">P</code> is a cv-qualified type, the
 top-level cv-qualifiers of <code class="sourceCode cpp">P</code>’s type
 are ignored for type deduction. If <code class="sourceCode cpp">P</code>
 is a reference type, the type referred to by
 <code class="sourceCode cpp">P</code> is used for type deduction.</p>
-<div id="example-13" class="example" data-num="1">
-<p><span>[ <em>Example <a href="#example-13">1</a>:</em>
+<div id="example-14" class="example" data-num="1">
+<p><span>[ <em>Example <a href="#example-14">1</a>:</em>
 </span>[…]<span> — <em>end example</em> ]</span></p>
 </div>
 <p>A <em>forwarding reference</em> is an rvalue reference to a
@@ -3401,12 +3737,12 @@ If <code class="sourceCode cpp">P</code> is a forwarding reference and
 the argument is an lvalue, the type “lvalue reference to
 <code class="sourceCode cpp">A</code>” is used in place of
 <code class="sourceCode cpp">A</code> for type deduction.</p>
-<div id="example-14" class="example" data-num="2">
-<p><span>[ <em>Example <a href="#example-14">2</a>:</em>
+<div id="example-15" class="example" data-num="2">
+<p><span>[ <em>Example <a href="#example-15">2</a>:</em>
 </span>[…]<span> — <em>end example</em> ]</span></p>
 </div>
 <div class="addu">
-<p><span class="marginalizedparent"><a href="#pnum-49" id="pnum-49" class="marginalized">3+</a></span> If removing any reference and then
+<p><span class="marginalizedparent"><a href="#pnum-61" id="pnum-61" class="marginalized">3+</a></span> If removing any reference and then
 any top-level cv-qualifiers from <code class="sourceCode cpp">P</code>
 yields a bounded type template parameter
 <code class="sourceCode cpp">T</code> (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>), let
@@ -3421,12 +3757,12 @@ deduced. If this substitution fails, or yields a non-dependent type that
 is not a cv-unqualified object type, type deduction fails.
 Otherwise:</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-50" id="pnum-50" class="marginalized">(3+.1)</a></span> If the argument is an initializer
+<li><span class="marginalizedparent"><a href="#pnum-62" id="pnum-62" class="marginalized">(3+.1)</a></span> If the argument is an initializer
 list, then if <code class="sourceCode cpp">U</code> is not dependent,
 <code class="sourceCode cpp">U</code> is used in place of
 <code class="sourceCode cpp">A</code>. Otherwise, the parameter is a
 non-deduced context.</li>
-<li><span class="marginalizedparent"><a href="#pnum-51" id="pnum-51" class="marginalized">(3+.2)</a></span> Otherwise, if
+<li><span class="marginalizedparent"><a href="#pnum-63" id="pnum-63" class="marginalized">(3+.2)</a></span> Otherwise, if
 <code class="sourceCode cpp">U</code> contains template parameters that
 participate in template argument deduction, template arguments are also
 deduced from <code class="sourceCode cpp">U</code> as described in <a href="https://eel.is/c++draft/temp.deduct.type" title="13.10.3.6 Deducing template arguments from a type">[temp.deduct.type]</a>.
@@ -3443,7 +3779,7 @@ the <code class="sourceCode cpp">A</code> used for this deduction can be
 a class derived from the deduced <code class="sourceCode cpp">A</code>,
 as described below. <code class="sourceCode cpp">T</code> itself is
 deduced from <code class="sourceCode cpp">A</code> as usual.</li>
-<li><span class="marginalizedparent"><a href="#pnum-52" id="pnum-52" class="marginalized">(3+.3)</a></span> Otherwise, if
+<li><span class="marginalizedparent"><a href="#pnum-64" id="pnum-64" class="marginalized">(3+.3)</a></span> Otherwise, if
 <code class="sourceCode cpp">U</code> is not dependent,
 <code class="sourceCode cpp">A</code> rebased onto
 <code class="sourceCode cpp">U</code> (<a href="https://eel.is/c++draft/temp.deduct.general" title="13.10.3.1 General">[temp.deduct.general]</a>) is used in place of
@@ -3458,45 +3794,45 @@ argument deduced for <code class="sourceCode cpp">T</code> before it is
 rebased onto its bound (<a href="https://eel.is/c++draft/temp.deduct.general" title="13.10.3.1 General">[temp.deduct.general]</a>). For any other
 <code class="sourceCode cpp">P</code>, it is formed from the template
 arguments after rebasing.</p>
-<div id="example-15" class="example" data-num="3">
-<span>[ <em>Example <a href="#example-15">3</a>:</em> </span>
-<div class="sourceCode" id="cb33"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> X <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>D d<span class="op">;</span></span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> f<span class="op">(</span>T<span class="op">&amp;&amp;);</span></span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>d<span class="op">);</span>                     <span class="co">// calls f&lt;B&amp;&gt;(B&amp;)</span></span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>D<span class="op">());</span>                   <span class="co">// calls f&lt;B&gt;(B&amp;&amp;)</span></span>
-<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span><span class="kw">static_cast</span><span class="op">&lt;</span><span class="kw">const</span> D<span class="op">&amp;&gt;(</span>d<span class="op">));</span> <span class="co">// calls f&lt;const B&amp;&gt;(const B&amp;)</span></span>
-<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>X<span class="op">());</span>                   <span class="co">// error: the candidate f&lt;B&gt;(B&amp;&amp;) is not viable</span></span>
-<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> g<span class="op">(</span>T<span class="op">);</span></span>
-<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>g<span class="op">(</span>d<span class="op">);</span>                     <span class="co">// calls g&lt;B&gt;(B), slicing d</span></span>
-<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> k<span class="op">(</span><span class="kw">const</span> T<span class="op">&amp;);</span></span>
-<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>k<span class="op">(</span>d<span class="op">);</span>                     <span class="co">// calls k&lt;B&gt;(const B&amp;)</span></span>
-<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> std<span class="op">::</span>string<span class="op">&gt;</span> <span class="dt">void</span> h<span class="op">(</span>T<span class="op">&amp;&amp;);</span></span>
-<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a>h<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="op">);</span>               <span class="co">// calls h&lt;std::string&gt;(std::string&amp;&amp;)</span></span>
-<span id="cb33-20"><a href="#cb33-20" aria-hidden="true" tabindex="-1"></a>h<span class="op">({</span><span class="ch">&#39;h&#39;</span><span class="op">,</span> <span class="ch">&#39;i&#39;</span><span class="op">});</span>            <span class="co">// calls h&lt;std::string&gt;(std::string&amp;&amp;)</span></span>
-<span id="cb33-21"><a href="#cb33-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-22"><a href="#cb33-22" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span> <span class="kw">struct</span> tuple <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb33-23"><a href="#cb33-23" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DT <span class="op">:</span> tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">char</span><span class="op">&gt;</span> <span class="op">{</span> <span class="op">};</span></span>
-<span id="cb33-24"><a href="#cb33-24" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> C <span class="op">{</span> <span class="kw">operator</span> tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;()</span> <span class="kw">const</span><span class="op">;</span> <span class="op">};</span></span>
-<span id="cb33-25"><a href="#cb33-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-26"><a href="#cb33-26" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">,</span> <span class="kw">class</span> Tuple <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&gt;</span> <span class="dt">void</span> m<span class="op">(</span>Tuple<span class="op">&amp;&amp;);</span></span>
-<span id="cb33-27"><a href="#cb33-27" aria-hidden="true" tabindex="-1"></a>m<span class="op">(</span>DT<span class="op">());</span>                  <span class="co">// OK, Us is int, char and Tuple is tuple&lt;int, char&gt;</span></span>
-<span id="cb33-28"><a href="#cb33-28" aria-hidden="true" tabindex="-1"></a>m<span class="op">(</span>C<span class="op">());</span>                   <span class="co">// error: Us cannot be deduced, because conversion functions are not considered</span></span>
-<span id="cb33-29"><a href="#cb33-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-30"><a href="#cb33-30" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">,</span> <span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> T<span class="op">&gt;</span> T sum<span class="op">(</span>Ts<span class="op">...);</span></span>
-<span id="cb33-31"><a href="#cb33-31" aria-hidden="true" tabindex="-1"></a>sum<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">);</span>             <span class="co">// calls sum&lt;int, int, int, int&gt;</span></span>
-<span id="cb33-32"><a href="#cb33-32" aria-hidden="true" tabindex="-1"></a>sum<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">);</span>              <span class="co">// error: T deduced as both int and double</span></span>
-<span id="cb33-33"><a href="#cb33-33" aria-hidden="true" tabindex="-1"></a>sum<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">);</span>      <span class="co">// calls sum&lt;double, double, double&gt;</span></span></code></pre></div>
+<div id="example-16" class="example" data-num="3">
+<span>[ <em>Example <a href="#example-16">3</a>:</em> </span>
+<div class="sourceCode" id="cb49"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> D <span class="op">:</span> B <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> X <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>D d<span class="op">;</span></span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> f<span class="op">(</span>T<span class="op">&amp;&amp;);</span></span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>d<span class="op">);</span>                     <span class="co">// calls f&lt;B&amp;&gt;(B&amp;)</span></span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>D<span class="op">());</span>                   <span class="co">// calls f&lt;B&gt;(B&amp;&amp;)</span></span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span><span class="kw">static_cast</span><span class="op">&lt;</span><span class="kw">const</span> D<span class="op">&amp;&gt;(</span>d<span class="op">));</span> <span class="co">// calls f&lt;const B&amp;&gt;(const B&amp;)</span></span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a>f<span class="op">(</span>X<span class="op">());</span>                   <span class="co">// error: the candidate f&lt;B&gt;(B&amp;&amp;) is not viable</span></span>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-12"><a href="#cb49-12" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> g<span class="op">(</span>T<span class="op">);</span></span>
+<span id="cb49-13"><a href="#cb49-13" aria-hidden="true" tabindex="-1"></a>g<span class="op">(</span>d<span class="op">);</span>                     <span class="co">// calls g&lt;B&gt;(B), slicing d</span></span>
+<span id="cb49-14"><a href="#cb49-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-15"><a href="#cb49-15" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> B<span class="op">&gt;</span> <span class="dt">void</span> k<span class="op">(</span><span class="kw">const</span> T<span class="op">&amp;);</span></span>
+<span id="cb49-16"><a href="#cb49-16" aria-hidden="true" tabindex="-1"></a>k<span class="op">(</span>d<span class="op">);</span>                     <span class="co">// calls k&lt;B&gt;(const B&amp;)</span></span>
+<span id="cb49-17"><a href="#cb49-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-18"><a href="#cb49-18" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T <span class="op">:</span> std<span class="op">::</span>string<span class="op">&gt;</span> <span class="dt">void</span> h<span class="op">(</span>T<span class="op">&amp;&amp;);</span></span>
+<span id="cb49-19"><a href="#cb49-19" aria-hidden="true" tabindex="-1"></a>h<span class="op">(</span><span class="st">&quot;hello&quot;</span><span class="op">);</span>               <span class="co">// calls h&lt;std::string&gt;(std::string&amp;&amp;)</span></span>
+<span id="cb49-20"><a href="#cb49-20" aria-hidden="true" tabindex="-1"></a>h<span class="op">({</span><span class="ch">&#39;h&#39;</span><span class="op">,</span> <span class="ch">&#39;i&#39;</span><span class="op">});</span>            <span class="co">// calls h&lt;std::string&gt;(std::string&amp;&amp;)</span></span>
+<span id="cb49-21"><a href="#cb49-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-22"><a href="#cb49-22" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span> <span class="kw">struct</span> tuple <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb49-23"><a href="#cb49-23" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DT <span class="op">:</span> tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">char</span><span class="op">&gt;</span> <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb49-24"><a href="#cb49-24" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> C <span class="op">{</span> <span class="kw">operator</span> tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;()</span> <span class="kw">const</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb49-25"><a href="#cb49-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-26"><a href="#cb49-26" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">,</span> <span class="kw">class</span> Tuple <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&gt;</span> <span class="dt">void</span> m<span class="op">(</span>Tuple<span class="op">&amp;&amp;);</span></span>
+<span id="cb49-27"><a href="#cb49-27" aria-hidden="true" tabindex="-1"></a>m<span class="op">(</span>DT<span class="op">());</span>                  <span class="co">// OK, Us is int, char and Tuple is tuple&lt;int, char&gt;</span></span>
+<span id="cb49-28"><a href="#cb49-28" aria-hidden="true" tabindex="-1"></a>m<span class="op">(</span>C<span class="op">());</span>                   <span class="co">// error: Us cannot be deduced, because conversion functions are not considered</span></span>
+<span id="cb49-29"><a href="#cb49-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-30"><a href="#cb49-30" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">,</span> <span class="kw">class</span><span class="op">...</span> Ts <span class="op">:</span> T<span class="op">&gt;</span> T sum<span class="op">(</span>Ts<span class="op">...);</span></span>
+<span id="cb49-31"><a href="#cb49-31" aria-hidden="true" tabindex="-1"></a>sum<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">);</span>             <span class="co">// calls sum&lt;int, int, int, int&gt;</span></span>
+<span id="cb49-32"><a href="#cb49-32" aria-hidden="true" tabindex="-1"></a>sum<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">);</span>              <span class="co">// error: T deduced as both int and double</span></span>
+<span id="cb49-33"><a href="#cb49-33" aria-hidden="true" tabindex="-1"></a>sum<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="dv">1</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">);</span>      <span class="co">// calls sum&lt;double, double, double&gt;</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
 </div>
-<p><span class="marginalizedparent"><a href="#pnum-53" id="pnum-53" class="marginalized">4</a></span> In general, the deduction process
+<p><span class="marginalizedparent"><a href="#pnum-65" id="pnum-65" class="marginalized">4</a></span> In general, the deduction process
 attempts to find template argument values that will make the deduced
 <code class="sourceCode cpp">A</code> identical to
 <code class="sourceCode cpp">A</code> (after the type
@@ -3508,7 +3844,7 @@ above). However, there are three cases that allow a difference: […]</p>
 function call <a href="https://eel.is/c++draft/temp.deduct.call#5" title="13.10.3.2 Deducing template arguments from a function call, paragraph 5">[temp.deduct.call]/5</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-54" id="pnum-54" class="marginalized">5</a></span> These alternatives are considered only
+<p><span class="marginalizedparent"><a href="#pnum-66" id="pnum-66" class="marginalized">5</a></span> These alternatives are considered only
 if type deduction would otherwise fail. If they yield more than one
 possible deduced <code class="sourceCode cpp">A</code>, the type
 deduction fails.</p>
@@ -3516,81 +3852,80 @@ deduction fails.</p>
 any of the function parameters of a function template, or is used only
 in a non-deduced context, its corresponding
 <code class="sourceCode cpp"><em>template-argument</em></code> cannot be
-deduced from a function call <span class="addu">(other than from a
-bound, as described above)</span> and the
-<code class="sourceCode cpp"><em>template-argument</em></code> must be
-explicitly specified.<span> — <em>end note</em> ]</span></span></p>
+deduced from a function call <span class="addu">(other than through a
+bound (<a href="https://eel.is/c++draft/temp.deduct.type" title="13.10.3.6 Deducing template arguments from a type">[temp.deduct.type]</a>))</span>
+and the <code class="sourceCode cpp"><em>template-argument</em></code>
+must be explicitly specified.<span> — <em>end note</em>
+]</span></span></p>
 </blockquote>
 </div>
-<h2 data-number="3.14" id="temp.res.general"><span class="header-section-number">3.14</span> <a href="https://eel.is/c++draft/temp.res.general" title="13.8.1 General">[temp.res.general]</a><a href="#temp.res.general" class="self-link"></a></h2>
-<p>Add bounds to the type-only contexts in <span>13.8.1 General <a href="https://eel.is/c++draft/temp.res.general#4" title="13.8.1 General, paragraph 4">[temp.res.general]/4</a></span>,
-alongside default template arguments:</p>
+<h2 data-number="3.16" id="temp.deduct.type"><span class="header-section-number">3.16</span> <a href="https://eel.is/c++draft/temp.deduct.type" title="13.10.3.6 Deducing template arguments from a type">[temp.deduct.type]</a><a href="#temp.deduct.type" class="self-link"></a></h2>
+<p>A bounded template parameter’s bound is deduced from whatever is
+deduced for the parameter, in every deduction context, not only in
+calls. Add a new paragraph after <span>13.10.3.6 Deducing template
+arguments from a type <a href="https://eel.is/c++draft/temp.deduct.type#2" title="13.10.3.6 Deducing template arguments from a type, paragraph 2">[temp.deduct.type]/2</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-55" id="pnum-55" class="marginalized">4</a></span> A <em>type-only context</em> is
-defined as follows: A qualified or unqualified name is said to be in a
-type-only context if it is the terminal name of</p>
-<ul>
-<li><span class="marginalizedparent"><a href="#pnum-56" id="pnum-56" class="marginalized">(4.1)</a></span> […]</li>
-<li><span class="marginalizedparent"><a href="#pnum-57" id="pnum-57" class="marginalized">(4.3)</a></span> a
-<code class="sourceCode cpp"><em>type-specifier</em></code> of a
-<ul>
-<li><span class="marginalizedparent"><a href="#pnum-58" id="pnum-58" class="marginalized">(4.3.1)</a></span>
-<code class="sourceCode cpp"><em>new-type-id</em></code>,</li>
-<li><span class="marginalizedparent"><a href="#pnum-59" id="pnum-59" class="marginalized">(4.3.2)</a></span>
-<code class="sourceCode cpp"><em>defining-type-id</em></code>,</li>
-<li><span class="marginalizedparent"><a href="#pnum-60" id="pnum-60" class="marginalized">(4.3.3)</a></span>
-<code class="sourceCode cpp"><em>conversion-type-id</em></code>,</li>
-<li><span class="marginalizedparent"><a href="#pnum-61" id="pnum-61" class="marginalized">(4.3.4)</a></span>
-<code class="sourceCode cpp"><em>trailing-return-type</em></code>,</li>
-<li><span class="marginalizedparent"><a href="#pnum-62" id="pnum-62" class="marginalized">(4.3.5)</a></span> default argument <span class="addu">or
-<code class="sourceCode cpp"><em>type-parameter-bound</em></code></span>
-of a <code class="sourceCode cpp"><em>type-parameter</em></code>,
-or</li>
-<li><span class="marginalizedparent"><a href="#pnum-63" id="pnum-63" class="marginalized">(4.3.6)</a></span>
-<code class="sourceCode cpp"><em>type-id</em></code> of a
-<code class="sourceCode cpp"><span class="kw">static_cast</span></code>,
-<code class="sourceCode cpp"><span class="kw">const_cast</span></code>,
-<code class="sourceCode cpp"><span class="kw">reinterpret_cast</span></code>,
-or
-<code class="sourceCode cpp"><span class="kw">dynamic_cast</span></code>,
-or</li>
-</ul></li>
-<li><span class="marginalizedparent"><a href="#pnum-64" id="pnum-64" class="marginalized">(4.4)</a></span> […]</li>
-</ul>
+<p><span class="marginalizedparent"><a href="#pnum-67" id="pnum-67" class="marginalized">2</a></span> In some cases, the deduction is done
+using a single set of types <code class="sourceCode cpp">P</code> and
+<code class="sourceCode cpp">A</code>, in other cases, there will be a
+set of corresponding types <code class="sourceCode cpp">P</code> and
+<code class="sourceCode cpp">A</code>. Type deduction is done
+independently for each
+<code class="sourceCode cpp">P<span class="op">/</span>A</code> pair,
+and the deduced template argument values are then combined. If type
+deduction cannot be done for any
+<code class="sourceCode cpp">P<span class="op">/</span>A</code> pair, or
+if for any pair the deduction leads to more than one possible set of
+deduced values, or if different pairs yield different deduced values, or
+if any template argument remains neither deduced nor explicitly
+specified, template argument deduction fails. The type of a type
+parameter is only deduced from an array bound if it is not otherwise
+deduced.</p>
+<div class="addu">
+<p><span class="marginalizedparent"><a href="#pnum-68" id="pnum-68" class="marginalized">2+</a></span> If a type
+<code class="sourceCode cpp">D</code> is deduced for a bounded type
+template parameter <code class="sourceCode cpp">T</code> (<a href="https://eel.is/c++draft/temp.param" title="13.2 Template parameters">[temp.param]</a>), and the bound of
+<code class="sourceCode cpp">T</code>, after substituting the
+explicitly-specified template arguments, contains template parameters
+that participate in template argument deduction, there is an additional
+<code class="sourceCode cpp">P<span class="op">/</span>A</code> pair.
+Its <code class="sourceCode cpp">P</code> is that bound, and its
+<code class="sourceCode cpp">A</code> is
+<code class="sourceCode cpp">D</code> with any reference and then any
+top-level cv-qualifiers removed. This does not apply during partial
+ordering (<a href="https://eel.is/c++draft/temp.deduct.partial" title="13.10.3.5 Deducing template arguments during partial ordering">[temp.deduct.partial]</a>),
+or when <code class="sourceCode cpp">D</code> is deduced from a function
+call for a function parameter whose type, after removing any reference
+and then any top-level cv-qualifiers, is
+<code class="sourceCode cpp">T</code> (<a href="https://eel.is/c++draft/temp.deduct.call" title="13.10.3.2 Deducing template arguments from a function call">[temp.deduct.call]</a>).</p>
+<div id="example-17" class="example" data-num="1">
+<span>[ <em>Example <a href="#example-17">1</a>:</em> </span>
+<div class="sourceCode" id="cb50"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Ts<span class="op">&gt;</span> <span class="kw">struct</span> tuple <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">&gt;</span> <span class="kw">struct</span> box <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> DT <span class="op">:</span> tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">char</span><span class="op">&gt;</span> <span class="op">{</span> <span class="op">};</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">,</span> <span class="kw">class</span> Tuple <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&gt;</span> <span class="dt">int</span> m<span class="op">(</span>Tuple<span class="op">&amp;&amp;);</span></span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">(*</span>p1<span class="op">)(</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">char</span><span class="op">&gt;&amp;&amp;)</span> <span class="op">=</span> <span class="op">&amp;</span>m<span class="op">;</span>     <span class="co">// OK, Tuple is tuple&lt;int, char&gt; and Us is int, char</span></span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">(*</span>p2<span class="op">)(</span>DT<span class="op">&amp;&amp;)</span> <span class="op">=</span> <span class="op">&amp;</span>m<span class="op">;</span>                   <span class="co">// error: DT does not match tuple&lt;Us...&gt;</span></span>
+<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Us<span class="op">,</span> <span class="kw">class</span> Tuple <span class="op">:</span> tuple<span class="op">&lt;</span>Us<span class="op">...&gt;&gt;</span> <span class="dt">int</span> n<span class="op">(</span>box<span class="op">&lt;</span>Tuple<span class="op">&gt;);</span></span>
+<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> i <span class="op">=</span> n<span class="op">(</span>box<span class="op">&lt;</span>tuple<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&gt;());</span>           <span class="co">// OK, Tuple is tuple&lt;int&gt; and Us is int</span></span>
+<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-12"><a href="#cb50-12" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span> T<span class="op">,</span> <span class="kw">class</span> U <span class="op">:</span> T<span class="op">,</span> <span class="kw">class</span> V <span class="op">:</span> U<span class="op">&gt;</span> T chain<span class="op">(</span>V<span class="op">);</span></span>
+<span id="cb50-13"><a href="#cb50-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> j <span class="op">=</span> chain<span class="op">(</span><span class="dv">1</span><span class="op">);</span>                       <span class="co">// OK, V, U, and T are all int</span></span></code></pre></div>
+<span> — <em>end example</em> ]</span>
+</div>
+</div>
 </blockquote>
 </div>
-<h2 data-number="3.15" id="over.match.class.deduct"><span class="header-section-number">3.15</span> <a href="https://eel.is/c++draft/over.match.class.deduct" title="12.2.2.9 Class template argument deduction">[over.match.class.deduct]</a><a href="#over.match.class.deduct" class="self-link"></a></h2>
-<p>When forming a deduction guide for an alias template, keep the alias
-template parameters that are used in the bounds of kept template
-parameters. Change <span>12.2.2.9 Class template argument deduction <a href="https://eel.is/c++draft/over.match.class.deduct#4" title="12.2.2.9 Class template argument deduction, paragraph 4">[over.match.class.deduct]/4</a></span>:</p>
-<div class="std wording">
-<blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-65" id="pnum-65" class="marginalized">4</a></span> […]</p>
-<ul>
-<li><span class="marginalizedparent"><a href="#pnum-66" id="pnum-66" class="marginalized">(4.2)</a></span> If
-<code class="sourceCode cpp">f</code> is a function template,
-<code class="sourceCode cpp">f<span class="ch">&#39;</span></code> is a
-function template whose template parameter list consists of all the
-template parameters of <code class="sourceCode cpp">A</code> (including
-their default template arguments <span class="addu">and bounds</span>)
-that appear in the above deductions or (recursively) in their default
-template arguments <span class="addu">or bounds</span>, followed by the
-template parameters of <code class="sourceCode cpp">f</code> that were
-not deduced (including their default template arguments <span class="addu">and bounds</span>), otherwise
-<code class="sourceCode cpp">f<span class="ch">&#39;</span></code> is
-not a function template.</li>
-</ul>
-<p>[…]</p>
-</blockquote>
-</div>
-<h2 data-number="3.16" id="cpp.predefined"><span class="header-section-number">3.16</span> <a href="https://eel.is/c++draft/cpp.predefined" title="15.12 Predefined macro names">[cpp.predefined]</a><a href="#cpp.predefined" class="self-link"></a></h2>
+<h2 data-number="3.17" id="cpp.predefined"><span class="header-section-number">3.17</span> <a href="https://eel.is/c++draft/cpp.predefined" title="15.12 Predefined macro names">[cpp.predefined]</a><a href="#cpp.predefined" class="self-link"></a></h2>
 <p>Add to the table in <span>15.12 Predefined macro names <a href="https://eel.is/c++draft/cpp.predefined" title="15.12 Predefined macro names">[cpp.predefined]</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<div class="sourceCode" id="cb34"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>  __cpp_template_parameters        202502L</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="va">+ __cpp_template_parameter_bounds  20XXXXL</span></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  __cpp_template_template_args     201611L</span></code></pre></div>
+<div class="sourceCode" id="cb51"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>  __cpp_template_parameters        202502L</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a><span class="va">+ __cpp_template_parameter_bounds  20XXXXL</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  __cpp_template_template_args     201611L</span></code></pre></div>
 </blockquote>
 </div>
 <h1 data-number="4" style="border-bottom:1px solid #cccccc" id="bibliography"><span class="header-section-number">4</span>

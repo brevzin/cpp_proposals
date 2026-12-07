@@ -479,6 +479,228 @@ auto f(R elems) -> void;
 
 Here, the call `f(std::vector{1, 2, 3})` initially deduces `R = std::vector<int>`, then it is coerced to `std::span<int const>` and that's the result of deduction. The resulting call still works. So here, `R` is always some specialization of `std::span` whose element is `const`, and taking by value is what we'd want. It can be invoked with a `vector` or `string` or any other contiguous/sized range, without extra instantiations.
 
+## Partial Ordering
+
+A bounded template parameter is always its bound (possibly cvref-qualified), so for partial ordering we treat it as its bound. `T&&` with `T : B` is ordered as `B&&`, and `Rhs&&` with `Rhs : tuple<Us...>` is ordered exactly as `tuple<Us...>&&` is today.
+
+That matters for `std::tuple`. Since C++23, it also has a constructor from any `tuple-like` type, and that constraint doesn't exclude other `tuple`s:
+
+::: std
+```cpp
+template <class... Ts>
+struct tuple {
+    // converting constructor, replacing the four overloads
+    template <class... Us, class Rhs : tuple<Us...>> requires /* ... */
+    tuple(Rhs&&);
+
+    template <$tuple-like$ UTuple> requires /* ... */
+    tuple(UTuple&&);
+};
+
+tuple<long> t = tuple<int>(1);
+```
+:::
+
+Both constructors are viable with identical conversions. Today, `tuple(tuple<Us...>&&)` is more specialized than `tuple(UTuple&&)`, so it wins. If partial ordering ignored the bound, `Rhs&&` and `UTuple&&` would each deduce from the other, and the call would be ambiguous. Ordering `Rhs&&` as `tuple<Us...>&&` gives the same answer as today. It also means that a bounded template is more specialized than an unbounded one, whether or not the unbounded one is constrained.
+
+Bounds that can't be replaced this way (a pack's bound, or a bound that names its own parameter) are compared alongside constraints instead. A template is more specialized than another if it is at least as bounded and at least as constrained, and either strictly more bounded or more constrained.
+
+## The Rules, By Example
+
+Here are the edges of the rules, one at a time ([checked here](ce:edges)). They all use:
+
+::: std
+```cpp
+struct B { };
+struct D : B { };
+struct X { };
+D d;
+```
+:::
+
+**`T` is always some `B`, never a `D`:**
+
+::: std
+```cpp
+template <class T : B> void f(T&&);
+
+f(d);                 // T = B&
+f(std::as_const(d));  // T = B const&
+f(D());               // T = B
+f(X());               // error: T = B, but X doesn't convert to B
+```
+:::
+
+**When the bound has nothing to deduce, anything that converts to it works:**
+
+::: std
+```cpp
+template <class T : std::string> void g(T&&);
+
+g("hi");          // T = std::string, "hi" is converted at the call
+g({'h', 'i'});    // T = std::string, the braced-init-list initializes the bound
+g(42);            // error: int doesn't convert to std::string
+```
+:::
+
+**By value or by `const&`, the cv-qualifiers and value category come from the parameter:**
+
+::: std
+```cpp
+template <class T : B> void by_value(T);
+template <class T : B> void by_cref(T const&);
+
+by_value(d);   // T = B (sliced, but only one instantiation)
+by_cref(d);    // T = B
+```
+:::
+
+**When the bound has something to deduce, derived classes work, but conversions don't:**
+
+::: std
+```cpp
+template <class... Ts> struct tuple { };
+struct DT : tuple<int, char> { };
+struct C { operator tuple<int>() const; };
+
+template <class... Us, class Tuple : tuple<Us...>> void h(Tuple&&);
+
+h(DT());   // Us = int, char, and Tuple = tuple<int, char>
+h(C());    // error: can't deduce Us, conversion functions aren't considered
+```
+:::
+
+This is the same rule that already applies to function parameters: a parameter whose type has template parameters to deduce doesn't consider conversions, and one whose type doesn't, does. `h` behaves just like `template <class... Us> void h(tuple<Us...>&&)` does today.
+
+**Explicit template arguments have to be some `B`, and can make conversions possible again:**
+
+::: std
+```cpp
+template <class T : B> void f(T&&);
+f<B&>(d);   // OK
+f<D&>(d);   // error: D& isn't some B
+
+template <class T, class... Ts : T> T sum(Ts...);
+
+sum(1, 2, 3);          // T = int
+sum(1, 2.5);           // error: T is deduced as both int and double
+sum<double>(1, 2.5);   // OK, the bound has nothing left to deduce, so 1 converts to double
+```
+:::
+
+**A pack's bound applies to each element:**
+
+::: std
+```cpp
+template <class... Ts : int> int add(Ts...);
+
+add(1, 2.5, 3);   // Ts = int, int, int
+```
+:::
+
+**A parameter can name itself in its bound, where it means what was deduced from the argument:**
+
+::: std
+```cpp
+template <class R : std::span<std::ranges::range_value_t<R> const>>
+void view(R);
+
+view(std::vector<int>());   // R = std::span<int const>
+view(std::string());        // R = std::span<char const>
+view(42);                   // error: range_value_t<int> isn't valid
+```
+:::
+
+It can only appear in a non-deduced context, so `template <class T : std::vector<T>>` is ill-formed.
+
+**Class templates and default template arguments don't convert:**
+
+::: std
+```cpp
+template <class T : B> struct S { };
+S<B const&> s1;   // OK
+S<D> s2;          // error: D isn't some B
+
+template <class T : int = long> void dflt();
+dflt();           // error: long isn't some int
+```
+:::
+
+**Only a parameter that is `T` itself (up to cv- and ref-qualifiers) converts:**
+
+::: std
+```cpp
+template <class T : B> void ptr(T*);
+ptr(&d);   // error: T would be B, but B* isn't D*
+
+template <class T> struct box { };
+template <class... Us, class Tuple : tuple<Us...>> void boxed(box<Tuple>);
+boxed(box<tuple<int, char>>());   // Us = int, char
+```
+:::
+
+**Outside of calls, the bound must match exactly, but is still deduced through:**
+
+::: std
+```cpp
+template <class... Us, class Tuple : tuple<Us...>> void m(Tuple&&);
+void (*p1)(tuple<int, char>&&) = &m;   // Us = int, char
+void (*p2)(DT&&) = &m;                 // error: DT isn't tuple<Us...>
+
+template <class T : B> void k(T);
+void (*p3)(B) = &k;   // OK
+void (*p4)(D) = &k;   // error: D isn't some B
+```
+:::
+
+That's the same as the four overloads would give.
+
+**For partial ordering, a bounded parameter is ordered as its bound:**
+
+::: std
+```cpp
+template <class T>     void po(T&&);   // #1
+template <class T : B> void po(T&&);   // #2
+
+po(B());   // #2, the conversions are the same, and po(B&&) is more specialized
+po(D());   // #1, binding D&& directly beats converting to B&&
+
+template <std::ranges::range R>  void print(R&&);   // #3
+template <class S : std::string> void print(S&&);   // #4
+
+std::string s;
+print(s);   // #4, just as a non-template print(std::string&) would be
+```
+:::
+
+**Bounds that can't be replaced that way are weighed against constraints:**
+
+::: std
+```cpp
+template <class T> concept Any = true;
+
+template <class... Ts>       void pk(Ts...);   // #5
+template <class... Ts : int> void pk(Ts...);   // #6
+pk(1, 2);   // #6, it's more bounded and just as constrained
+
+template <Any... Ts>         void q(Ts...);    // #7
+template <class... Ts : int> void q(Ts...);    // #8
+q(1, 2);    // error: ambiguous, #7 is more constrained and #8 is more bounded
+```
+:::
+
+**Partial specializations don't convert either:**
+
+::: std
+```cpp
+template <class T>     struct trait     { static constexpr int value = 0; };
+template <class T : B> struct trait<T*> { static constexpr int value = 1; };
+
+static_assert(trait<B*>::value == 1);
+static_assert(trait<D*>::value == 0);   // T = D doesn't match B, so the primary is used
+```
+:::
+
 ## Implementation Experience
 
 This is implemented in Barry's clang fork and is available on compiler explorer.
@@ -490,7 +712,9 @@ The wording calls the type after the `:` the *bound* of the template parameter. 
 
 Deduction from a function call handles two cases. If the bound has template parameters of its own left to deduce (as in `typename Tuple : tuple<Ts...>`), those are deduced from the argument as if the bound were the function parameter type, so the argument has to be the bound or a class derived from it. Otherwise (as in `typename T : std::string`), deduction uses the bound in place of the argument's type, and overload resolution decides whether the argument can be converted. This mirrors [temp.arg.explicit]{.sref}/7: implicit conversions are only considered for a function parameter whose type contains no template parameters that participate in deduction.
 
-In all other contexts (taking the address of a function template, matching a partial specialization, and so on), a deduced template argument has to match its bound as is.
+In all other contexts (taking the address of a function template, matching a partial specialization, and so on), a deduced template argument has to match its bound as is. The bound's own template parameters are still deduced from it, so `void (*p)(tuple<int, char>&&) = &m;` deduces `Us` as `int, char`, just as it would with the four overloads.
+
+For partial ordering, a bounded template parameter is treated as its bound. `Rhs&&` with `Rhs : tuple<Us...>` orders like `tuple<Us...>&&` does today, so it is more specialized than an unconstrained or constrained `T&&`. That includes the `tuple-like` constructor of `std::tuple`, which would otherwise make the converting constructors ambiguous.
 :::
 
 ## [basic.scope.pdecl]
@@ -526,6 +750,18 @@ Change [basic.lookup.general]{.sref}/2:
 A program point $P$ is said to *follow* any declaration in the same translation unit whose locus ([basic.scope.pdecl]) is before $P$[, except that a program point within the default template argument of a `$type-parameter$` that has a `$type-parameter-bound$` ([temp.param]) does not follow that `$type-parameter$`]{.addu}.
 
 [The declaration might appear in a scope that does not contain $P$.]{.note}
+
+[...]
+:::
+
+## [over.match.class.deduct]
+
+When forming a deduction guide for an alias template, keep the alias template parameters that are used in the bounds of kept template parameters. Change [over.match.class.deduct]{.sref}/4:
+
+::: {.std .wording}
+[4]{.pnum} [...]
+
+* [4.2]{.pnum} If `f` is a function template, `f'` is a function template whose template parameter list consists of all the template parameters of `A` (including their default template arguments [and bounds]{.addu}) that appear in the above deductions or (recursively) in their default template arguments [or bounds]{.addu}, followed by the template parameters of `f` that were not deduced (including their default template arguments [and bounds]{.addu}), otherwise `f'` is not a function template.
 
 [...]
 :::
@@ -594,7 +830,7 @@ Change [temp.param]{.sref}/5:
 Extend [temp.param]{.sref}/19 so that template parameters deduced through a bound count as deducible:
 
 ::: {.std .wording}
-[19]{.pnum} If a `$template-parameter$` of a class template, variable template, concept, or alias template has a default template argument, each subsequent `$template-parameter$` shall either have a default template argument supplied or declare a template parameter pack. If a `$template-parameter$` of a primary class template, primary variable template, concept, or alias template declares a template parameter pack, it shall be the last `$template-parameter$`. If a `$template-parameter$` of a function template declares a template parameter pack, it shall not be followed by another `$template-parameter$` unless that template parameter is deducible from the parameter-type-list ([dcl.fct]) of the function template or has a default argument ([temp.deduct]). A template parameter of a deduction guide template ([temp.deduct.guide]) that does not have a default argument shall be deducible from the parameter-type-list of the deduction guide template. [For the purposes of this paragraph, a template parameter is also deducible from the parameter-type-list if it appears in a deduced context ([temp.deduct.type]) of the bound of a type template parameter `T` and removing any reference and then any top-level cv-qualifiers from the type of a function parameter yields `T`.]{.addu}
+[19]{.pnum} If a `$template-parameter$` of a class template, variable template, concept, or alias template has a default template argument, each subsequent `$template-parameter$` shall either have a default template argument supplied or declare a template parameter pack. If a `$template-parameter$` of a primary class template, primary variable template, concept, or alias template declares a template parameter pack, it shall be the last `$template-parameter$`. If a `$template-parameter$` of a function template declares a template parameter pack, it shall not be followed by another `$template-parameter$` unless that template parameter is deducible from the parameter-type-list ([dcl.fct]) of the function template or has a default argument ([temp.deduct]). A template parameter of a deduction guide template ([temp.deduct.guide]) that does not have a default argument shall be deducible from the parameter-type-list of the deduction guide template. [For the purposes of this paragraph, a template parameter that appears in a deduced context ([temp.deduct.type]) of the bound of a type template parameter that is deducible from the parameter-type-list is also deducible from the parameter-type-list.]{.addu}
 
 ::: example
 [...]
@@ -679,33 +915,6 @@ U<X> u1;            // error: X has a bound, but the template parameter of P doe
 :::
 :::
 
-## [temp.over.link]
-
-Bounds are part of the template head, so they must match in redeclarations. Two template heads whose bounds differ are distinct, even when they accept the same template argument lists, because bounds affect deduction. Change [temp.over.link]{.sref}/6 and /7:
-
-::: {.std .wording}
-[6]{.pnum} Two `$template-head$`s are *equivalent* if their `$template-parameter-list$`s have the same length, corresponding `$template-parameter$`s are equivalent and are both declared with `$type-constraint$`s that are equivalent if either `$template-parameter$` is declared with a `$type-constraint$`, [corresponding `$template-parameter$`s are both declared with `$type-parameter-bound$`s whose bounds are equivalent if either `$template-parameter$` is declared with a `$type-parameter-bound$`,]{.addu} and if either `$template-head$` has a `$requires-clause$`, they both have `$requires-clause$`s and the corresponding `$constraint-expression$`s are equivalent. Two `$template-parameter$`s are *equivalent* under the following conditions: [...]
-
-When determining whether types or `$type-constraint$`s are equivalent, the rules above are used to compare expressions involving template parameters. Two `$template-head$`s are *functionally equivalent* if they accept and are satisfied by ([temp.constr.constr]) the same set of template argument lists [and their corresponding template parameters either are both unbounded or have equivalent bounds]{.addu}.
-
-[7]{.pnum} If the validity or meaning of the program depends on whether two constructs are equivalent, and they are functionally equivalent but not equivalent, the program is ill-formed, no diagnostic required. Furthermore, if two declarations `$A$` and `$B$` of function templates
-
-* [7.1]{.pnum} introduce the same name,
-* [7.2]{.pnum} have corresponding signatures ([basic.scope.scope]),
-* [7.3]{.pnum} would declare the same entity, when considering `$A$` and `$B$` to correspond in that determination ([basic.link]), and
-* [7.4]{.pnum} [accept and are satisfied by the same set of template argument lists]{.rm} [have functionally equivalent `$template-head$`s]{.addu},
-
-but do not correspond, the program is ill-formed, no diagnostic required.
-:::
-
-## [temp.concept]
-
-Change [temp.concept]{.sref}/4:
-
-::: {.std .wording}
-[4]{.pnum} A concept shall not have associated constraints ([temp.constr.decl]) [or a bounded template parameter ([temp.param])]{.addu}.
-:::
-
 ## [temp.variadic]
 
 Change [temp.variadic]{.sref}/8 so a bounded pack can name itself, unexpanded, in its own bound:
@@ -738,6 +947,25 @@ static_assert(S<D*>::value == 0);     // T is deduced as D, which does not match
 :::
 :::
 
+## [temp.over.link]
+
+Bounds are part of the template head, so they must match in redeclarations. Two template heads whose bounds differ are distinct, even when they accept the same template argument lists, because bounds affect deduction. Change [temp.over.link]{.sref}/6 and /7:
+
+::: {.std .wording}
+[6]{.pnum} Two `$template-head$`s are *equivalent* if their `$template-parameter-list$`s have the same length, corresponding `$template-parameter$`s are equivalent and are both declared with `$type-constraint$`s that are equivalent if either `$template-parameter$` is declared with a `$type-constraint$`, [corresponding `$template-parameter$`s are both declared with `$type-parameter-bound$`s whose bounds are equivalent if either `$template-parameter$` is declared with a `$type-parameter-bound$`,]{.addu} and if either `$template-head$` has a `$requires-clause$`, they both have `$requires-clause$`s and the corresponding `$constraint-expression$`s are equivalent. Two `$template-parameter$`s are *equivalent* under the following conditions: [...]
+
+When determining whether types or `$type-constraint$`s are equivalent, the rules above are used to compare expressions involving template parameters. Two `$template-head$`s are *functionally equivalent* if they accept and are satisfied by ([temp.constr.constr]) the same set of template argument lists [and their corresponding template parameters either are both unbounded or have equivalent bounds]{.addu}.
+
+[7]{.pnum} If the validity or meaning of the program depends on whether two constructs are equivalent, and they are functionally equivalent but not equivalent, the program is ill-formed, no diagnostic required. Furthermore, if two declarations `$A$` and `$B$` of function templates
+
+* [7.1]{.pnum} introduce the same name,
+* [7.2]{.pnum} have corresponding signatures ([basic.scope.scope]),
+* [7.3]{.pnum} would declare the same entity, when considering `$A$` and `$B$` to correspond in that determination ([basic.link]), and
+* [7.4]{.pnum} [accept and are satisfied by the same set of template argument lists]{.rm} [have functionally equivalent `$template-head$`s]{.addu},
+
+but do not correspond, the program is ill-formed, no diagnostic required.
+:::
+
 ## [temp.func.order]
 
 Change [temp.func.order]{.sref}/2:
@@ -746,13 +974,25 @@ Change [temp.func.order]{.sref}/2:
 [2]{.pnum} Partial ordering selects which of two function templates is more specialized than the other by transforming each template in turn (see next paragraph) and performing template argument deduction using the function type. The deduction process determines whether one of the templates is more specialized than the other. If so, the more specialized template is the one chosen by the partial ordering process. If both deductions succeed, the partial ordering [selects the more constrained template (if one exists)]{.rm} [considers bounds and constraints]{.addu} as determined below.
 :::
 
-Bounds are not checked against synthesized types. Change [temp.func.order]{.sref}/3:
+For partial ordering, a bounded template parameter is replaced by its bound. Packs, and bounds that name their own parameter, are left alone; the tie-breakers in /8 handle those. Change [temp.func.order]{.sref}/3:
 
 ::: {.std .wording}
-[3]{.pnum} To produce the transformed template, for each type, constant, type template, variable template, or concept template parameter (including template parameter packs ([temp.variadic]) thereof) synthesize a unique type, value, class template, variable template, or concept, respectively, and substitute it for each occurrence of that parameter in the function type of the template. The type replacing a placeholder in the type of the value synthesized for a constant template parameter is a unique synthesized type. [Bounds ([temp.param]) are not checked against the synthesized types, and are not considered when performing deduction against the transformed template ([temp.deduct.partial]).]{.addu}
+[3]{.pnum} [For the purposes of partial ordering, the function type of a template is the function type in which every bounded type template parameter ([temp.param]) that is not a template parameter pack, and whose bound does not contain that template parameter, is replaced by its bound, repeatedly until no such template parameter remains.]{.addu} To produce the transformed template, for each type, constant, type template, variable template, or concept template parameter (including template parameter packs ([temp.variadic]) thereof) synthesize a unique type, value, class template, variable template, or concept, respectively, and substitute it for each occurrence of that parameter in the function type of the template. The type replacing a placeholder in the type of the value synthesized for a constant template parameter is a unique synthesized type. [Bounds are not checked against the synthesized types, and are not otherwise considered when performing deduction against the transformed template ([temp.deduct.partial]).]{.addu}
+
+::: {.example .addu}
+```cpp
+template<class... Ts> struct tuple { };
+template<class T> concept C = true;
+
+template<C T> int f(T&&);                                   // #1
+template<class... Us, class Tuple : tuple<Us...>> int f(Tuple&&);  // #2, ordered as f(tuple<Us...>&&)
+
+int i = f(tuple<int>());    // OK, calls #2
+```
+:::
 :::
 
-Bounds are compared alongside constraints. A template is more specialized if it is at least as bounded and at least as constrained as the other, and strictly more of one. Change [temp.func.order]{.sref}/8:
+When neither template is more specialized after replacing bounded parameters as in /3, bounds are compared alongside constraints. A template is more specialized if it is at least as bounded and at least as constrained as the other, and strictly more of one. Change [temp.func.order]{.sref}/8:
 
 ::: {.std .wording}
 [8]{.pnum} If deduction against the other template succeeds for both transformed templates, [bounds and]{.addu} constraints can be considered as follows[, where a template `F1` is *at least as bounded as* a template `F2` if each bounded template parameter ([temp.param]) of `F2` corresponds to a bounded template parameter of `F1`]{.addu}:
@@ -778,21 +1018,42 @@ Bounds are compared alongside constraints. A template is more specialized if it 
 
 ::: {.example .addu}
 ```cpp
-struct B { };
-struct D : B { };
-
-template<class T> constexpr int f(T&&) { return 0; }
-template<class T : B> constexpr int f(T&&) { return 1; }
-
-static_assert(f(B()) == 1);     // both deduce T as B; the bounded template is more specialized
-static_assert(f(D()) == 0);     // the unbounded template binds D&& directly, which is a better conversion
+template<class... Ts> constexpr int f(Ts...) { return 0; }
+template<class... Ts : int> constexpr int f(Ts...) { return 1; }
+static_assert(f(1, 2) == 1);    // the bounded template is more bounded
 
 template<class T> concept C = true;
-template<C T> constexpr int g(T&&) { return 0; }
-template<class T : B> constexpr int g(T&&) { return 1; }
-int x = g(B());                 // error: ambiguous, one template is more constrained and the other is more bounded
+template<C... Ts> constexpr int g(Ts...) { return 0; }
+template<class... Ts : int> constexpr int g(Ts...) { return 1; }
+int x = g(1, 2);                // error: ambiguous, one template is more constrained and the other is more bounded
 ```
 :::
+:::
+
+## [temp.concept]
+
+Change [temp.concept]{.sref}/4:
+
+::: {.std .wording}
+[4]{.pnum} A concept shall not have associated constraints ([temp.constr.decl]) [or a bounded template parameter ([temp.param])]{.addu}.
+:::
+
+## [temp.res.general]
+
+Add bounds to the type-only contexts in [temp.res.general]{.sref}/4, alongside default template arguments:
+
+::: {.std .wording}
+[4]{.pnum} A *type-only context* is defined as follows: A qualified or unqualified name is said to be in a type-only context if it is the terminal name of
+
+* [4.1]{.pnum} [...]
+* [4.3]{.pnum} a `$type-specifier$` of a
+  * [4.3.1]{.pnum} `$new-type-id$`,
+  * [4.3.2]{.pnum} `$defining-type-id$`,
+  * [4.3.3]{.pnum} `$conversion-type-id$`,
+  * [4.3.4]{.pnum} `$trailing-return-type$`,
+  * [4.3.5]{.pnum} default argument [or `$type-parameter-bound$`]{.addu} of a `$type-parameter$`, or
+  * [4.3.6]{.pnum} `$type-id$` of a `static_cast`, `const_cast`, `reinterpret_cast`, or `dynamic_cast`, or
+* [4.4]{.pnum} [...]
 :::
 
 ## [temp.deduct.general]
@@ -930,37 +1191,37 @@ Update the note in [temp.deduct.call]{.sref}/5:
 ::: {.std .wording}
 [5]{.pnum} These alternatives are considered only if type deduction would otherwise fail. If they yield more than one possible deduced `A`, the type deduction fails.
 
-[If a template parameter is not used in any of the function parameters of a function template, or is used only in a non-deduced context, its corresponding `$template-argument$` cannot be deduced from a function call [(other than from a bound, as described above)]{.addu} and the `$template-argument$` must be explicitly specified.]{.note}
+[If a template parameter is not used in any of the function parameters of a function template, or is used only in a non-deduced context, its corresponding `$template-argument$` cannot be deduced from a function call [(other than through a bound ([temp.deduct.type]))]{.addu} and the `$template-argument$` must be explicitly specified.]{.note}
 :::
 
-## [temp.res.general]
+## [temp.deduct.type]
 
-Add bounds to the type-only contexts in [temp.res.general]{.sref}/4, alongside default template arguments:
+A bounded template parameter's bound is deduced from whatever is deduced for the parameter, in every deduction context, not only in calls. Add a new paragraph after [temp.deduct.type]{.sref}/2:
 
 ::: {.std .wording}
-[4]{.pnum} A *type-only context* is defined as follows: A qualified or unqualified name is said to be in a type-only context if it is the terminal name of
+[2]{.pnum} In some cases, the deduction is done using a single set of types `P` and `A`, in other cases, there will be a set of corresponding types `P` and `A`. Type deduction is done independently for each `P/A` pair, and the deduced template argument values are then combined. If type deduction cannot be done for any `P/A` pair, or if for any pair the deduction leads to more than one possible set of deduced values, or if different pairs yield different deduced values, or if any template argument remains neither deduced nor explicitly specified, template argument deduction fails. The type of a type parameter is only deduced from an array bound if it is not otherwise deduced.
 
-* [4.1]{.pnum} [...]
-* [4.3]{.pnum} a `$type-specifier$` of a
-  * [4.3.1]{.pnum} `$new-type-id$`,
-  * [4.3.2]{.pnum} `$defining-type-id$`,
-  * [4.3.3]{.pnum} `$conversion-type-id$`,
-  * [4.3.4]{.pnum} `$trailing-return-type$`,
-  * [4.3.5]{.pnum} default argument [or `$type-parameter-bound$`]{.addu} of a `$type-parameter$`, or
-  * [4.3.6]{.pnum} `$type-id$` of a `static_cast`, `const_cast`, `reinterpret_cast`, or `dynamic_cast`, or
-* [4.4]{.pnum} [...]
+::: addu
+[2+]{.pnum} If a type `D` is deduced for a bounded type template parameter `T` ([temp.param]), and the bound of `T`, after substituting the explicitly-specified template arguments, contains template parameters that participate in template argument deduction, there is an additional `P/A` pair. Its `P` is that bound, and its `A` is `D` with any reference and then any top-level cv-qualifiers removed. This does not apply during partial ordering ([temp.deduct.partial]), or when `D` is deduced from a function call for a function parameter whose type, after removing any reference and then any top-level cv-qualifiers, is `T` ([temp.deduct.call]).
+
+::: example
+```cpp
+template<class... Ts> struct tuple { };
+template<class T> struct box { };
+struct DT : tuple<int, char> { };
+
+template<class... Us, class Tuple : tuple<Us...>> int m(Tuple&&);
+int (*p1)(tuple<int, char>&&) = &m;     // OK, Tuple is tuple<int, char> and Us is int, char
+int (*p2)(DT&&) = &m;                   // error: DT does not match tuple<Us...>
+
+template<class... Us, class Tuple : tuple<Us...>> int n(box<Tuple>);
+int i = n(box<tuple<int>>());           // OK, Tuple is tuple<int> and Us is int
+
+template<class T, class U : T, class V : U> T chain(V);
+int j = chain(1);                       // OK, V, U, and T are all int
+```
 :::
-
-## [over.match.class.deduct]
-
-When forming a deduction guide for an alias template, keep the alias template parameters that are used in the bounds of kept template parameters. Change [over.match.class.deduct]{.sref}/4:
-
-::: {.std .wording}
-[4]{.pnum} [...]
-
-* [4.2]{.pnum} If `f` is a function template, `f'` is a function template whose template parameter list consists of all the template parameters of `A` (including their default template arguments [and bounds]{.addu}) that appear in the above deductions or (recursively) in their default template arguments [or bounds]{.addu}, followed by the template parameters of `f` that were not deduced (including their default template arguments [and bounds]{.addu}), otherwise `f'` is not a function template.
-
-[...]
+:::
 :::
 
 ## [cpp.predefined]
