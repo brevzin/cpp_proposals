@@ -588,7 +588,7 @@ Both syntaxes would provide declarations whose lifetime extends to the end of th
 
 Between these, we prefer the init-hoist approach (so named because it's kind of the opposite of an init-capture), since only one form of _init-statement_ even makes sense here. The downside is that we would need `auto&&` semantics here rather than `auto` semantics which lambda init-capture has. It's inconsistent, but with very strong motivation for the difference — since lambdas can actually escape but `do` expressions cannot.
 
-The proposed form [works](https://compiler-explorer.com/z/vMforYcGP).
+The proposed form [works](ce:ex1).
 
 ### What about Pattern Matching?
 
@@ -713,7 +713,7 @@ This could be parsed as a `do return` statement followed by a `while` loop (that
 
 Since `do` expressions are new, this does not change the meaning of any existing code. The only code that is affected is a `do`-`while` loop whose body is an unbraced `return` statement, written inside of a `do` expression. Such a loop is already pointless — its body runs exactly once — and it can still be written by adding braces: `do { return $value$; } while ($cond$);` Implementations can warn on a `do return` statement that is immediately followed by `while`, and our implementation does so.
 
-Also because we would unconditionally parse a statement as beginning with `do` as a `do`-`while` loop (other than inside of ` do` expression, as just describe), code like this would not work:
+Also because we would unconditionally parse a statement as beginning with `do` as a `do`-`while` loop (other than inside of a ` do` expression, as just described), code like this would not work:
 
 ::: std
 ```cpp
@@ -839,13 +839,13 @@ In such contexts, there is a much smaller difference between a statement-express
 
 But if we're going to add a new language feature, it seems better to allow it to be used in all expression contexts - we would just have to say what happens in this case. Especially since if we're adding a feature to subsume immediately invoked lambdas, it would be preferable to subsume _all_ immediately invoked lambdas, not just some or most.
 
-Nevertheless, during discussion in the Búzios in November 2026, we decided to restrict `do` expressions to only appear in block scopes. Such a restriction could be loosened in the future.
+Nevertheless, during discussion in Búzios in November 2026, we decided to restrict `do` expressions to only appear in block scopes. Such a restriction could be loosened in the future.
 
 ## Implementation Experience
 
-This is [implemented in clang](https://github.com/brevzin/llvm-project/commit/ca322b0267ba042db01b111e1380bc7352c2a57d) and can be seen on [compiler explorer](https://compiler-explorer.com/z/vMforYcGP). This example shows the combination of a `do` expression with an init-hoist and `TRY` macro with the correct lifetime semantics.
+This is [implemented in clang](https://github.com/brevzin/llvm-project/commit/ca322b0267ba042db01b111e1380bc7352c2a57d) and can be seen on [compiler explorer](ce:ex1). This example shows the combination of a `do` expression with an init-hoist and `TRY` macro with the correct lifetime semantics.
 
-[Here](https://compiler-explorer.com/z/4nnbGGxKn) is a more involved example showing a more complicated `TRY` macro illustrating that clang can still warn on dangling references in the right places.
+[Here](ce:ex2) is a more involved example showing a more complicated `TRY` macro illustrating that clang can still warn on dangling references in the right places.
 
 # Wording
 
@@ -1010,12 +1010,14 @@ A `co_return`, `co_await`, or `co_yield` statement or expression appearing in a 
 
 ::: example
 ```cpp
-auto a = do { do return 1; };           // OK, deduces int
-auto b = do -> long { do return 1; };   // OK, explicit type is long
-auto c = do {                           // error: inconsistent deduction
-    if (cond) do return 1;
-    do return 2.0;
-};
+void f() {
+    auto a = do { do return 1; };           // OK, deduces int
+    auto b = do -> long { do return 1; };   // OK, explicit type is long
+    auto c = do {                           // error: inconsistent deduction
+        if (cond) do return 1;
+        do return 2.0;
+    };
+}
 ```
 :::
 
@@ -1083,7 +1085,7 @@ $expression-statement$:
 ```
 The expression is a *discarded-value expression* ([expr.context]). All side effects from an expression statement are completed before the next statement is executed. An expression statement with the expression missing is called a *null statement*. [The `$expression$` shall not be a `$do-expression$`.]{.addu}
 
-[A statement beginning with the keyword `do` is always parsed as a `do`-`while` statement ([stmt.do]) or a `do return` statement ([stmt.do.return]). A `$do-expression$` used as a statement must be parenthesized.]{.note .addu}
+[A statement beginning with the keyword `do` is always parsed as a `do` statement ([stmt.do]) or a `do return` statement ([stmt.do.return]). A `$do-expression$` used as a statement must be parenthesized.]{.note .addu}
 :::
 
 Add to the grammar in [stmt.jump.general]{.sref}:

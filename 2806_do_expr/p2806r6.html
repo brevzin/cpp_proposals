@@ -3019,7 +3019,7 @@ very strong motivation for the difference — since lambdas can actually
 escape but
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expressions cannot.</p>
-<p>The proposed form <a href="https://compiler-explorer.com/z/vMforYcGP">works</a>.</p>
+<p>The proposed form <a href="https://brevzin.github.io/cpp_proposals/md/ce.html?f=2806_do_expr/examples/ex1">works</a>.</p>
 <h3 data-number="3.6.1" id="what-about-pattern-matching"><span class="header-section-number">3.6.1</span> What about Pattern
 Matching?<a href="#what-about-pattern-matching" class="self-link"></a></h3>
 <p>The primary motivation for having an init-hoist is largely around
@@ -3235,9 +3235,9 @@ our implementation does so.</p>
 <p>Also because we would unconditionally parse a statement as beginning
 with <code class="sourceCode cpp"><span class="cf">do</span></code> as a
 <code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
-loop (other than inside of
+loop (other than inside of a
 <code class="sourceCode cpp"><span class="cf">do</span></code>
-expression, as just describe), code like this would not work:</p>
+expression, as just described), code like this would not work:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb36"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> X<span class="op">{};</span> <span class="op">}.</span>foo<span class="op">();</span></span></code></pre></div>
@@ -3447,21 +3447,21 @@ say what happens in this case. Especially since if we’re adding a
 feature to subsume immediately invoked lambdas, it would be preferable
 to subsume <em>all</em> immediately invoked lambdas, not just some or
 most.</p>
-<p>Nevertheless, during discussion in the Búzios in November 2026, we
+<p>Nevertheless, during discussion in Búzios in November 2026, we
 decided to restrict
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expressions to only appear in block scopes. Such a restriction could be
 loosened in the future.</p>
 <h2 data-number="3.13" id="implementation-experience"><span class="header-section-number">3.13</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
 <p>This is <a href="https://github.com/brevzin/llvm-project/commit/ca322b0267ba042db01b111e1380bc7352c2a57d">implemented
-in clang</a> and can be seen on <a href="https://compiler-explorer.com/z/vMforYcGP">compiler explorer</a>.
-This example shows the combination of a
+in clang</a> and can be seen on <a href="https://brevzin.github.io/cpp_proposals/md/ce.html?f=2806_do_expr/examples/ex1">compiler
+explorer</a>. This example shows the combination of a
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression with an init-hoist and
 <code class="sourceCode cpp">TRY</code> macro with the correct lifetime
 semantics.</p>
-<p><a href="https://compiler-explorer.com/z/4nnbGGxKn">Here</a> is a
-more involved example showing a more complicated
+<p><a href="https://brevzin.github.io/cpp_proposals/md/ce.html?f=2806_do_expr/examples/ex2">Here</a>
+is a more involved example showing a more complicated
 <code class="sourceCode cpp">TRY</code> macro illustrating that clang
 can still warn on dangling references in the right places.</p>
 <h1 data-number="4" style="border-bottom:1px solid #cccccc" id="wording"><span class="header-section-number">4</span> Wording<a href="#wording" class="self-link"></a></h1>
@@ -3777,12 +3777,14 @@ to the same type; otherwise, the program is ill-formed.</li>
 </ul>
 <div id="example-4" class="example" data-num="4">
 <span>[ <em>Example <a href="#example-4">4</a>:</em> </span>
-<div class="sourceCode" id="cb47"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>           <span class="co">// OK, deduces int</span></span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">long</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>   <span class="co">// OK, explicit type is long</span></span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> c <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span>                           <span class="co">// error: inconsistent deduction</span></span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> <span class="fl">2.0</span><span class="op">;</span></span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb47"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>           <span class="co">// OK, deduces int</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">long</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>   <span class="co">// OK, explicit type is long</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> c <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span>                           <span class="co">// error: inconsistent deduction</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="fl">2.0</span><span class="op">;</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
 <p><span class="marginalizedparent"><a href="#pnum-28" id="pnum-28" class="marginalized">10</a></span> The type and value category of the
@@ -3933,8 +3935,8 @@ a <em>null statement</em>. <span class="addu">The
 <p><span id="note-8" class="note addu" data-num="1"><span>[ <em>Note <a href="#note-8">1</a>:</em> </span>A statement beginning with the keyword
 <code class="sourceCode cpp"><span class="cf">do</span></code> is always
 parsed as a
-<code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
-statement (<a href="https://eel.is/c++draft/stmt.do" title="8.6.3 The do statement">[stmt.do]</a>) or a
+<code class="sourceCode cpp"><span class="cf">do</span></code> statement
+(<a href="https://eel.is/c++draft/stmt.do" title="8.6.3 The do statement">[stmt.do]</a>) or a
 <code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement ([stmt.do.return]). A
 <code class="sourceCode cpp"><em>do-expression</em></code> used as a
