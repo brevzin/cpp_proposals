@@ -2,6 +2,7 @@
 #include <ranges>
 #include <span>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -42,7 +43,7 @@ static_assert(same<decltype(h(DT())), tuple<int, char>&&>);
 template <class A> concept can_h = requires (A a) { h(std::move(a)); };
 static_assert(not can_h<C>);
 
-// 5. explicit template arguments
+// 5. explicit template arguments (f is from section 1)
 template <class A> concept explicit_f = requires { f<A>(d); };
 static_assert(explicit_f<B&>);
 static_assert(not explicit_f<D&>);
@@ -56,11 +57,34 @@ static_assert(same<decltype(sum<double>(1, 2.5)), double>);     // T explicit: n
 template <class... Ts : int> constexpr int add(Ts... is) { return (is + ... + 0); }
 static_assert(add(1, 2.5, 3) == 6);  // 2.5 converts to int
 
-// 7. naming yourself in your bound
+// 7. in your own bound, you name the forwarding deduction
 template <class R : std::span<std::ranges::range_value_t<R> const>> R view(R);
 std::vector<int> v;
+std::string str;
 static_assert(same<decltype(view(v)), std::span<int const>>);
+static_assert(same<decltype(view(std::move(v))), std::span<int const>>);
 static_assert(same<decltype(view(std::string())), std::span<char const>>);
+static_assert(same<decltype(view("hello")), std::span<char const>>);
+int a[5];
+int const b[10] = {};
+static_assert(same<decltype(view(a)), std::span<int const>>);
+static_assert(same<decltype(view(b)), std::span<int const>>);
+std::span<int const> s = a;
+static_assert(same<decltype(view(s)), std::span<int const>>);
+static_assert(same<decltype(view(std::move(s))), std::span<int const>>);
+
+template <class R : std::span<std::ranges::range_value_t<R> const>> R both(R, R);
+static_assert(same<decltype(both(v, a)), std::span<int const>>);
+static_assert(same<decltype(both(a, b)), std::span<int const>>);
+template <class A, class B> concept can_both = requires (A& x, B& y) { both(x, y); };
+static_assert(not can_both<int[5], double[5]>);
+
+template <class S : std::conditional_t<std::is_lvalue_reference_v<S>,
+                                       std::string_view, std::string>>
+S text(S);
+static_assert(same<decltype(text(str)), std::string_view>);
+static_assert(same<decltype(text(std::move(str))), std::string>);
+
 template <class A> concept can_view = requires (A a) { view(a); };
 static_assert(not can_view<int>);
 
@@ -96,7 +120,6 @@ static_assert(po(B()) == 1);     // tie, bounded is more specialized
 static_assert(po(D()) == 0);     // T&& binds D exactly: better conversion
 template <std::ranges::range R> constexpr int pr(R&&) { return 0; }
 template <class S : std::string> constexpr int pr(S&&) { return 1; }
-std::string str;
 static_assert(pr(str) == 1);
 template <class... Ts> constexpr int pk(Ts...) { return 0; }
 template <class... Ts : int> constexpr int pk(Ts...) { return 1; }

@@ -468,7 +468,7 @@ auto f(std::span<T const> elems) -> void;
 ```
 :::
 
-But that function template is nearly useless, as not only can it not be called with a `std::vector<int>` or a `std::string`, it can't even be called with a `std::span<int>`. However, this proposal allows for a [way to write this](https://compiler-explorer.com/z/6zPjnq1PG):
+But that function template is nearly useless, as not only can it not be called with a `std::vector<int>` or a `std::string`, it can't even be called with a `std::span<int>`. However, this proposal allows for a [way to write this](ce:edges):
 
 ::: std
 ```cpp
@@ -477,7 +477,50 @@ auto f(R elems) -> void;
 ```
 :::
 
-Here, the call `f(std::vector{1, 2, 3})` initially deduces `R = std::vector<int>`, then it is coerced to `std::span<int const>` and that's the result of deduction. The resulting call still works. So here, `R` is always some specialization of `std::span` whose element is `const`, and taking by value is what we'd want. It can be invoked with a `vector` or `string` or any other contiguous/sized range, without extra instantiations.
+There are two quite different things we want here. We want to look at the argument as if we took it by forwarding reference, but we want to take the resulting `span` by value. Consider:
+
+::: std
+```cpp
+std::vector<int> v = {1, 2, 3};
+int const a[] = {4, 5};
+
+f(v);
+f(std::move(v));
+f(a);
+```
+:::
+
+If we just deduced `R` by value and then substituted it into its own bound, the first two calls would work but the third wouldn't. We'd deduce `int const*`, which isn't a range! We could change the parameter to `R&&`, but then we'd get different instantiations for an lvalue and an rvalue `span<int const>`. We don't want that either.
+
+Instead, within its own bound, `R` names what we would have deduced for an invented `X` had the parameter been `X&&`. We call this the *source type*. For the three calls above, that's `vector<int>&`, `vector<int>`, and `int const(&)[2]`, respectively. In all three cases the bound works out to `span<int const>`. And now we're just taking that `span` by value. One specialization.
+
+We do this independently for each argument, so we can also write:
+
+::: std
+```cpp
+template <class R : std::span<std::ranges::range_value_t<R> const>>
+auto both(R lhs, R rhs) -> void;
+
+both(v, a);             // OK, both give us span<int const>
+both(v, "hello");       // error: span<int const> vs span<char const>
+```
+:::
+
+It's the results of coercion that have to agree, not the source types. And we can actually use the value category of the argument to choose the bound:
+
+::: std
+```cpp
+template <class S : std::conditional_t<std::is_lvalue_reference_v<S>,
+                                       std::string_view, std::string>>
+auto text(S s) -> void;
+
+std::string str;
+text(str);              // takes a string_view by value
+text(std::move(str));   // takes a string by value
+```
+:::
+
+None of this changes how we deduce _other_ template parameters from a bound. In the homogeneous pack example above, we're still deducing `T` by value from each argument, so an `int` lvalue and an `int` rvalue agree.
 
 ## Partial Ordering
 
@@ -598,7 +641,7 @@ add(1, 2.5, 3);   // Ts = int, int, int
 ```
 :::
 
-**A parameter can name itself in its bound, where it means what was deduced from the argument:**
+**A parameter can name itself in its bound, where it means what a forwarding reference would deduce:**
 
 ::: std
 ```cpp
@@ -607,6 +650,7 @@ void view(R);
 
 view(std::vector<int>());   // R = std::span<int const>
 view(std::string());        // R = std::span<char const>
+view("hello");              // source is char const(&)[6], R = std::span<char const>
 view(42);                   // error: range_value_t<int> isn't valid
 ```
 :::
@@ -797,7 +841,7 @@ Add new paragraphs after [temp.param]{.sref}/10:
 :::
 
 ::: addu
-[a]{.pnum} A `$type-parameter$` with a `$type-parameter-bound$` declares a *bounded* type template parameter. The type denoted by the `$type-id$` of the `$type-parameter-bound$` is the *bound* of that template parameter. The bound shall be a cv-unqualified type that is not a reference type and, if it is not dependent, shall be an object type. If the template parameter appears in its own bound, each such appearance shall be in a non-deduced context ([temp.deduct.type]). If a bounded type template parameter is a template parameter pack `P`, no appearance of `P` in its bound shall be within a pack expansion, a `$pack-index-specifier$`, a `$pack-index-expression$`, or a `sizeof...` expression, and the bound of each element of `P` is obtained by substituting that element for `P` in the bound. The bound shall not otherwise contain an unexpanded pack.
+[a]{.pnum} A `$type-parameter$` with a `$type-parameter-bound$` declares a *bounded* type template parameter. The type denoted by the `$type-id$` of the `$type-parameter-bound$` is the *bound* of that template parameter. The bound shall be a cv-unqualified type that is not a reference type and, if it is not dependent, shall be an object type. If the template parameter appears in its own bound, each such appearance shall be in a non-deduced context ([temp.deduct.type]). If a bounded type template parameter is a template parameter pack `P`, no appearance of `P` in its bound shall be within a pack expansion, a `$pack-index-specifier$`, a `$pack-index-expression$`, or a `sizeof...` expression. In the bound of each element of `P`, the name of `P` designates that element. The bound shall not otherwise contain an unexpanded pack.
 
 ::: example
 ```cpp
@@ -1084,7 +1128,11 @@ For types `D` and `U`, the type *`D` rebased onto `U`* is:
 * if `D` is "`$cv$ C`", "lvalue reference to `$cv$ C`", or "rvalue reference to `$cv$ C`", where `C` is `U` or a class derived ([class.derived]) from `U`, "`$cv$ U`", "lvalue reference to `$cv$ U`", or "rvalue reference to `$cv$ U`", respectively;
 * otherwise, `U`.
 
-In the context of a function call, a template argument `D` deduced for a bounded type template parameter `T` ([temp.param]) is adjusted as follows before the template arguments for subsequent template parameters are determined. If `T` is a template parameter pack, each element of the deduced template argument pack is adjusted separately, as the template argument for the corresponding element of `T`. Let `U` be the bound of `T` after substituting the template arguments determined for preceding template parameters and `D` for `T`. If this substitution fails or `U` is not a cv-unqualified object type, type deduction fails. Otherwise, the template argument for `T` becomes `D` rebased onto `U`. In other contexts, if a template argument deduced for a bounded type template parameter does not match that template parameter ([temp.arg.type]), type deduction fails.
+In the context of a function call, each template argument `D` deduced for a bounded type template parameter `T` ([temp.param]) is adjusted as follows before the template arguments deduced for `T` are combined ([temp.deduct.type]) and before the template arguments for subsequent template parameters are determined. If `T` is a template parameter pack, each element of the deduced template argument pack is adjusted separately, as the template argument for the corresponding element of `T`.
+
+Let `S` be the source type for this deduction ([temp.deduct.call]), if any, and `D` otherwise. Let `U` be the bound of `T` after substituting the template arguments determined for preceding template parameters and `S` for `T`. If this substitution fails or `U` is not a cv-unqualified object type, type deduction fails. Otherwise, the adjusted template argument is `D` rebased onto `U`.
+
+Outside the context of a function call, if a template argument deduced for a bounded type template parameter does not match that template parameter ([temp.arg.type]), type deduction fails.
 
 ::: example
 ```cpp
@@ -1098,7 +1146,9 @@ pick(1, 2.5, 'c');      // calls pick<int, int, int, int>
 template<class R : std::span<const std::ranges::range_value_t<R>>>
   void j(R);
 std::vector<int> v;
-j(v);                   // calls j<std::span<const int>>
+j(v);                   // S is std::vector<int>&; calls j<std::span<const int>>
+const int a[5] = {};
+j(a);                   // S is const int(&)[5]; calls j<std::span<const int>>
 j(42);                  // error: substituting int into the bound of R fails
 
 template<class T : B> void k(T);
@@ -1142,7 +1192,11 @@ A *forwarding reference* is an rvalue reference to a cv-unqualified template par
 * [3+.2]{.pnum} Otherwise, if `U` contains template parameters that participate in template argument deduction, template arguments are also deduced from `U` as described in [temp.deduct.type]. For this, `U` is used as `P`, and `A` (as transformed above) with any reference and then any top-level cv-qualifiers removed is used as `A`. If `U` has the form `$simple-template-id$` or `typename`@~opt~@ `$splice-specialization-specifier$`, the `A` used for this deduction can be a class derived from the deduced `A`, as described below. `T` itself is deduced from `A` as usual.
 * [3+.3]{.pnum} Otherwise, if `U` is not dependent, `A` rebased onto `U` ([temp.deduct.general]) is used in place of `A`.
 
-When determining whether the deduced `A` is identical to `A` (see below), the deduced `A` for such a `P` is formed from the template argument deduced for `T` before it is rebased onto its bound ([temp.deduct.general]). For any other `P`, it is formed from the template arguments after rebasing.
+If `T` is deduced from such a `P` and an argument that has a type, let `B` be the type of the argument before the transformations described above. The *source type* for this deduction is "lvalue reference to `B`" if the argument is an lvalue and `B` otherwise.
+
+[In other words, the source type is the type that would be deduced for `X` if `P` were the forwarding reference `X&&`. It is used only when substituting for `T` in its own bound ([temp.deduct.general]).]{.note}
+
+When determining whether the deduced `A` is identical to `A` (see below), the deduced `A` for such a `P` is formed from the template argument deduced for `T` from this `P/A` pair before it is rebased onto its bound ([temp.deduct.general]). For any other `P`, it is formed from the template arguments after rebasing.
 
 ::: example
 ```cpp
@@ -1179,6 +1233,13 @@ template<class T, class... Ts : T> T sum(Ts...);
 sum(1, 2, 3);             // calls sum<int, int, int, int>
 sum(1, 2.5);              // error: T deduced as both int and double
 sum<double>(1, 2.5);      // calls sum<double, double, double>
+
+template<class R : std::span<const std::ranges::range_value_t<R>>>
+  void both(R, R);
+int a[3];
+const int b[5] = {};
+both(a, b);               // OK, both adjusted arguments are std::span<const int>
+both(a, "abc");           // error: std::span<const int> and std::span<const char> differ
 ```
 :::
 :::
@@ -1196,10 +1257,10 @@ Update the note in [temp.deduct.call]{.sref}/5:
 
 ## [temp.deduct.type]
 
-A bounded template parameter's bound is deduced from whatever is deduced for the parameter, in every deduction context, not only in calls. Add a new paragraph after [temp.deduct.type]{.sref}/2:
+Clarify when deductions are combined in [temp.deduct.type]{.sref}/2 and add a paragraph after it for deduction through bounds in contexts other than those covered by [temp.deduct.call]:
 
 ::: {.std .wording}
-[2]{.pnum} In some cases, the deduction is done using a single set of types `P` and `A`, in other cases, there will be a set of corresponding types `P` and `A`. Type deduction is done independently for each `P/A` pair, and the deduced template argument values are then combined. If type deduction cannot be done for any `P/A` pair, or if for any pair the deduction leads to more than one possible set of deduced values, or if different pairs yield different deduced values, or if any template argument remains neither deduced nor explicitly specified, template argument deduction fails. The type of a type parameter is only deduced from an array bound if it is not otherwise deduced.
+[2]{.pnum} In some cases, the deduction is done using a single set of types `P` and `A`, in other cases, there will be a set of corresponding types `P` and `A`. Type deduction is done independently for each `P/A` pair, and the deduced template argument values are then combined [after any adjustment for bounded type template parameters ([temp.deduct.general])]{.addu}. If type deduction cannot be done for any `P/A` pair, or if for any pair the deduction leads to more than one possible set of deduced values, or if different pairs yield different deduced values [after any such adjustment]{.addu}, or if any template argument remains neither deduced nor explicitly specified, template argument deduction fails. The type of a type parameter is only deduced from an array bound if it is not otherwise deduced.
 
 ::: addu
 [2+]{.pnum} If a type `D` is deduced for a bounded type template parameter `T` ([temp.param]), and the bound of `T`, after substituting the explicitly-specified template arguments, contains template parameters that participate in template argument deduction, there is an additional `P/A` pair. Its `P` is that bound, and its `A` is `D` with any reference and then any top-level cv-qualifiers removed. This does not apply during partial ordering ([temp.deduct.partial]), or when `D` is deduced from a function call for a function parameter whose type, after removing any reference and then any top-level cv-qualifiers, is `T` ([temp.deduct.call]).
