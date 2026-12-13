@@ -4,27 +4,6 @@
 #include <meta>
 #include <iostream>
 
-namespace std::meta {
-    consteval auto remove_rvalue_reference(info ty) -> info {
-        return is_rvalue_reference_type(ty)
-            ? remove_reference(ty)
-            : ty;
-    }
-
-    consteval auto current_function(access_context ctx = access_context::current()) -> info {
-        info scope = ctx.scope();
-        while (true) {
-            if (is_function(scope)) {
-                return scope;
-            }
-            if (is_namespace(scope)) {
-                throw "bad";
-            }
-            scope = parent_of(scope);
-        }
-    }
-}
-
 #define FWD(e) static_cast<decltype(e)&&>(e)
 
 template <class T> struct try_traits;
