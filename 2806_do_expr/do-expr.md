@@ -18,12 +18,11 @@ highlighting:
   keywords:
     cpp:
       - match
-      - do_return
 ---
 
 # Revision History {- .unlisted .collapsed}
 
-Since [@P2806R5], changed `do_return` back to `do return`. Restricted `do` expressions to appear only within function bodies after Búzios.
+Since [@P2806R5], changed `do_return` back to `do return`. Restricted `do` expressions to appear only at block scope after Búzios.
 
 Since [@P2806R4], rewrote prose, and removed the implicit last value option introduced in the previous revision.
 
@@ -120,11 +119,11 @@ The new `do return` statement has the same form as the `return` statement we hav
 
 While `do return $value$;` and `return $value$;` do look quite close together and mean fairly different things, the leading `do` we think should be sufficiently clear, and we think it is a good spelling for this statement.
 
-Since `do` and `return` are already keywords, this spelling does not require a new keyword. The tokens `do return` can already begin a `do`-`while` loop today, but an especially useless one (`do return; while (cond)` is just a strange way of writing `return;`). Within a `do` expression, we simply disambiguate in favor of a `do return` statement. No existing code changes meaning (see [grammar disambiguation](#grammar-disambiguation)).
+Since `do` and `return` are already keywords, this spelling does not require a new keyword. The tokens `do return` can already begin a `do`-`while` loop today, but an especially useless one (`do return; while (cond);` is just a strange way of writing `return;`). Within a `do` expression, we simply disambiguate in favor of a `do return` statement. No existing code changes meaning (see [grammar disambiguation](#grammar-disambiguation)).
 
 Other alternative spellings we've considered:
 
-* `do_return` (in previous revisions of this paper, which avoids any interaction with `do`-`while` loops, but requires a new keyword, breaking existing code that uses `do_return` as an identifier. Such code does exist and strikes us as very reasonable. For instance, when writing a compiler, one could handle various statements by calling all of your handles `do_$keyword$` — which can give you functions like `do_break`, `do_continue`, and `do_return`).
+* `do_return` (in previous revisions of this paper, which avoids any interaction with `do`-`while` loops, but requires a new keyword, breaking existing code that uses `do_return` as an identifier. Such code does exist and strikes us as very reasonable. For instance, when writing a compiler, one could handle various statements by naming all of your handlers `do_$keyword$` — which can give you functions like `do_break`, `do_continue`, and `do_return`).
 * `do_yield` (presented to EWG in Issaquah as the initial pre-publication draft of this proposal)
 * `do yield`
 * `do break` (similarly to `return`, we are breaking out of this expression, but is less likely to conflict since `break` is less likely to be used than `return` and also the corresponding `break $value$;` is invalid today)
@@ -710,11 +709,11 @@ do return $value$; while ($cond$);
 ```
 :::
 
-This could be parsed as a `do return` statement followed by an infinite loop (that would never be executed because we've already returned out of the expression) or as a `do`-`while` loop containing a single, unbraced, return statement. The rule we propose is simple: within a `do` expression (and not within a nested lambda or function body), a statement beginning with `do return` is a `do return` statement. Everywhere else, it is a `do`-`while` loop, as it is today.
+This could be parsed as a `do return` statement followed by a `while` loop (that would never be executed because we've already yielded out of the expression) or as a `do`-`while` loop containing a single, unbraced, return statement. The rule we propose is simple: within a `do` expression (and not within a nested lambda or function body), a statement beginning with `do return` is a `do return` statement. Everywhere else, it is a `do`-`while` loop, as it is today.
 
-Since `do` expressions are new, this does not change the meaning of any existing code. The only code that is affected is a `do`-`while` loop whose body is an unbraced `return` statement, written inside of a `do` expression. Such a loop is already pointless — its body runs exactly once — and it can still be written by adding braces: `do { return $value$; } while ($cond$);`  Implementations can warn on a `do return` statement that is immediately followed by `while`, and our implementation does so.
+Since `do` expressions are new, this does not change the meaning of any existing code. The only code that is affected is a `do`-`while` loop whose body is an unbraced `return` statement, written inside of a `do` expression. Such a loop is already pointless — its body runs exactly once — and it can still be written by adding braces: `do { return $value$; } while ($cond$);` Implementations can warn on a `do return` statement that is immediately followed by `while`, and our implementation does so.
 
-Also because we would unconditionally parse a statement as beginning with `do` as a `do`-`while` loop, code like this would not work:
+Also because we would unconditionally parse a statement as beginning with `do` as a `do`-`while` loop (other than inside of ` do` expression, as just describe), code like this would not work:
 
 ::: std
 ```cpp
@@ -840,9 +839,7 @@ In such contexts, there is a much smaller difference between a statement-express
 
 But if we're going to add a new language feature, it seems better to allow it to be used in all expression contexts - we would just have to say what happens in this case. Especially since if we're adding a feature to subsume immediately invoked lambdas, it would be preferable to subsume _all_ immediately invoked lambdas, not just some or most.
 
-We can think of a `do` expression as simply behaving like an immediately invoked lambda in such contexts. Not in the sense of allowing `return` statements (there's still no enclosing function to return out of), but the sense that any local variables declared would exist in a function stack. But this is probably more of a compiler implementation detail rather than a language design detail.
-
-In short: `do` expressions should be usable in any expression context.
+Nevertheless, during discussion in the Búzios in November 2026, we decided to restrict `do` expressions to only appear in block scopes. Such a restriction could be loosened in the future.
 
 ## Implementation Experience
 
@@ -955,7 +952,7 @@ int a = do { do return 1; };                       // error: namespace scope
 struct S {
     static constexpr int b = do { do return 2; };  // error: class scope
     int c = do { do return 3; };                   // error: class scope
-    int d = []{ return do { do_return 4; }; }();   // OK
+    int d = []{ return do { do return 4; }; }();   // OK
     S() : c(do { do return 5; }) { }               // error: function parameter scope
 };
 
@@ -1150,7 +1147,7 @@ Add a new subclause [stmt.do.return] "The `do return` statement" after [stmt.ret
 ::: addu
 **The `do return` statement [stmt.do.return]**
 
-[1]{.pnum} A `$statement$` that begins with the tokens `do return` is a `do return` statement if it appears within the `$compound-statement$` of a `$do-expression$` ([expr.prim.dp]) and not within an intervening `$lambda-expression$` or function body. The innermost such `$do-expression$` is the `do return` statement's *associated* `$do-expression$`. Otherwise, such a `$statement$` is a `do` statement ([stmt.do]).
+[1]{.pnum} A `$statement$` that begins with the tokens `do return` is a `do return` statement if it appears within the `$compound-statement$` of a `$do-expression$` ([expr.prim.do]) and not within an intervening `$lambda-expression$` or function body. The innermost such `$do-expression$` is the `do return` statement's *associated* `$do-expression$`. Otherwise, such a `$statement$` is a `do` statement ([stmt.do]).
 
 ::: example
 ```cpp
@@ -1164,7 +1161,7 @@ int g(int a) {
             do return b;        // error: do statement without while
         };
         do return a; while(a);  // OK, do return statement followed by a while statement
-    }
+    };
 }
 ```
 :::

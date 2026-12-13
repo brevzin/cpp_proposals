@@ -1945,12 +1945,11 @@ Experience</a></li>
 History<a href="#revision-history" class="self-link"></a></h1>
 </summary>
 <p>Since <span class="citation" data-cites="P2806R5"><a href="https://wg21.link/p2806r5">[P2806R5]</a></span>, changed
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
-back to
+<code class="sourceCode cpp">do_return</code> back to
 <code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>.
 Restricted
 <code class="sourceCode cpp"><span class="cf">do</span></code>
-expressions to appear only within function bodies after Búzios.</p>
+expressions to appear only at block scope after Búzios.</p>
 <p>Since <span class="citation" data-cites="P2806R4"><a href="https://wg21.link/p2806r4">[P2806R4]</a></span>, rewrote prose,
 and removed the implicit last value option introduced in the previous
 revision.</p>
@@ -1965,8 +1964,8 @@ expressions)</a></span></span>.</p>
 <p>Since <span class="citation" data-cites="P2806R1"><a href="https://wg21.link/p2806r1">[P2806R1]</a></span>, switched syntax
 from
 <code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
-to <code class="sourceCode cpp"><span class="kw">do_return</span></code>
-to avoid ambiguity. Added section on <a href="#lifetime">lifetime</a>.</p>
+to <code class="sourceCode cpp">do_return</code> to avoid ambiguity.
+Added section on <a href="#lifetime">lifetime</a>.</p>
 <p>Since <span class="citation" data-cites="P2806R0"><a href="https://wg21.link/p2806r0">[P2806R0]</a></span>, some more
 discussion about implicit last value vs explicit return, reflection, and
 a grammar fix to the still-incomplete wording.</p>
@@ -2136,7 +2135,7 @@ tokens
 can already begin a
 <code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
 loop today, but an especially useless one
-(<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span><span class="op">;</span> <span class="cf">while</span> <span class="op">(</span>cond<span class="op">)</span></code>
+(<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span><span class="op">;</span> <span class="cf">while</span> <span class="op">(</span>cond<span class="op">);</span></code>
 is just a strange way of writing
 <code class="sourceCode cpp"><span class="cf">return</span><span class="op">;</span></code>).
 Within a <code class="sourceCode cpp"><span class="cf">do</span></code>
@@ -2145,18 +2144,18 @@ expression, we simply disambiguate in favor of a
 statement. No existing code changes meaning (see <a href="#grammar-disambiguation">grammar disambiguation</a>).</p>
 <p>Other alternative spellings we’ve considered:</p>
 <ul>
-<li><code class="sourceCode cpp"><span class="kw">do_return</span></code>
-(in previous revisions of this paper, which avoids any interaction with
+<li><code class="sourceCode cpp">do_return</code> (in previous revisions
+of this paper, which avoids any interaction with
 <code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
 loops, but requires a new keyword, breaking existing code that uses
-<code class="sourceCode cpp"><span class="kw">do_return</span></code> as
-an identifier. Such code does exist and strikes us as very reasonable.
-For instance, when writing a compiler, one could handle various
-statements by calling all of your handles
-<code class="sourceCode cpp">do_<em>keyword</em></code> — which can give
-you functions like <code class="sourceCode cpp">do_break</code>,
+<code class="sourceCode cpp">do_return</code> as an identifier. Such
+code does exist and strikes us as very reasonable. For instance, when
+writing a compiler, one could handle various statements by naming all of
+your handlers <code class="sourceCode cpp">do_<em>keyword</em></code>
+— which can give you functions like
+<code class="sourceCode cpp">do_break</code>,
 <code class="sourceCode cpp">do_continue</code>, and
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>).</li>
+<code class="sourceCode cpp">do_return</code>).</li>
 <li><code class="sourceCode cpp">do_yield</code> (presented to EWG in
 Issaquah as the initial pre-publication draft of this proposal)</li>
 <li><code class="sourceCode cpp"><span class="cf">do</span> yield</code></li>
@@ -3201,8 +3200,10 @@ statement:</p>
 </div>
 <p>This could be parsed as a
 <code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
-statement followed by an infinite loop (that would never be executed
-because we’ve already returned out of the expression) or as a
+statement followed by a
+<code class="sourceCode cpp"><span class="cf">while</span></code> loop
+(that would never be executed because we’ve already yielded out of the
+expression) or as a
 <code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
 loop containing a single, unbraced, return statement. The rule we
 propose is simple: within a
@@ -3234,7 +3235,9 @@ our implementation does so.</p>
 <p>Also because we would unconditionally parse a statement as beginning
 with <code class="sourceCode cpp"><span class="cf">do</span></code> as a
 <code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
-loop, code like this would not work:</p>
+loop (other than inside of
+<code class="sourceCode cpp"><span class="cf">do</span></code>
+expression, as just describe), code like this would not work:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb36"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> X<span class="op">{};</span> <span class="op">}.</span>foo<span class="op">();</span></span></code></pre></div>
@@ -3444,18 +3447,11 @@ say what happens in this case. Especially since if we’re adding a
 feature to subsume immediately invoked lambdas, it would be preferable
 to subsume <em>all</em> immediately invoked lambdas, not just some or
 most.</p>
-<p>We can think of a
+<p>Nevertheless, during discussion in the Búzios in November 2026, we
+decided to restrict
 <code class="sourceCode cpp"><span class="cf">do</span></code>
-expression as simply behaving like an immediately invoked lambda in such
-contexts. Not in the sense of allowing
-<code class="sourceCode cpp"><span class="cf">return</span></code>
-statements (there’s still no enclosing function to return out of), but
-the sense that any local variables declared would exist in a function
-stack. But this is probably more of a compiler implementation detail
-rather than a language design detail.</p>
-<p>In short:
-<code class="sourceCode cpp"><span class="cf">do</span></code>
-expressions should be usable in any expression context.</p>
+expressions to only appear in block scopes. Such a restriction could be
+loosened in the future.</p>
 <h2 data-number="3.13" id="implementation-experience"><span class="header-section-number">3.13</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
 <p>This is <a href="https://github.com/brevzin/llvm-project/commit/ca322b0267ba042db01b111e1380bc7352c2a57d">implemented
 in clang</a> and can be seen on <a href="https://compiler-explorer.com/z/vMforYcGP">compiler explorer</a>.
@@ -3623,7 +3619,7 @@ block scope (<a href="https://eel.is/c++draft/basic.scope.block" title="6.4.3 Bl
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> S <span class="op">{</span></span>
 <span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">static</span> <span class="kw">constexpr</span> <span class="dt">int</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">;</span> <span class="op">};</span>  <span class="co">// error: class scope</span></span>
 <span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> c <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">3</span><span class="op">;</span> <span class="op">};</span>                   <span class="co">// error: class scope</span></span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> d <span class="op">=</span> <span class="op">[]{</span> <span class="cf">return</span> <span class="cf">do</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="dv">4</span><span class="op">;</span> <span class="op">};</span> <span class="op">}();</span>   <span class="co">// OK</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> d <span class="op">=</span> <span class="op">[]{</span> <span class="cf">return</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">4</span><span class="op">;</span> <span class="op">};</span> <span class="op">}();</span>   <span class="co">// OK</span></span>
 <span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    S<span class="op">()</span> <span class="op">:</span> c<span class="op">(</span><span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">5</span><span class="op">;</span> <span class="op">})</span> <span class="op">{</span> <span class="op">}</span>               <span class="co">// error: function parameter scope</span></span>
 <span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
 <span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a></span>
@@ -4085,7 +4081,7 @@ is a
 statement if it appears within the
 <code class="sourceCode cpp"><em>compound-statement</em></code> of a
 <code class="sourceCode cpp"><em>do-expression</em></code>
-([expr.prim.dp]) and not within an intervening
+([expr.prim.do]) and not within an intervening
 <code class="sourceCode cpp"><em>lambda-expression</em></code> or
 function body. The innermost such
 <code class="sourceCode cpp"><em>do-expression</em></code> is the
@@ -4107,7 +4103,7 @@ such a <code class="sourceCode cpp"><em>statement</em></code> is a
 <span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">do</span> <span class="cf">return</span> b<span class="op">;</span>        <span class="co">// error: do statement without while</span></span>
 <span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">};</span></span>
 <span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> a<span class="op">;</span> <span class="cf">while</span><span class="op">(</span>a<span class="op">);</span>  <span class="co">// OK, do return statement followed by a while statement</span></span>
-<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
 <span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
