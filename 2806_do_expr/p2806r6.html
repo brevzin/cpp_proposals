@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-11-20" />
+  <meta name="dcterms.date" content="2026-12-13" />
   <title>`do` expressions</title>
   <style>
 
@@ -1859,7 +1859,7 @@ expressions</h1>
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-11-20</td>
+    <td>2026-12-13</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
@@ -1897,8 +1897,8 @@ expressions</h1>
 <li><a href="#proposal-details" id="toc-proposal-details"><span class="toc-section-number">3</span> Proposal Details</a>
 <ul>
 <li><a href="#scope" id="toc-scope"><span class="toc-section-number">3.1</span> Scope</a></li>
-<li><a href="#do_return-statement" id="toc-do_return-statement"><span class="toc-section-number">3.2</span>
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<li><a href="#do-return-statement" id="toc-do-return-statement"><span class="toc-section-number">3.2</span>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement</a></li>
 <li><a href="#type-and-value-category" id="toc-type-and-value-category"><span class="toc-section-number">3.3</span> Type and Value Category</a></li>
 <li><a href="#copy-elision" id="toc-copy-elision"><span class="toc-section-number">3.4</span> Copy Elision</a></li>
@@ -1931,7 +1931,7 @@ Experience</a></li>
 </ul></li>
 <li><a href="#wording" id="toc-wording"><span class="toc-section-number">4</span> Wording</a>
 <ul>
-<li><a href="#lex-intro" id="toc-lex-intro"><span class="toc-section-number">4.1</span> Lex / Intro</a></li>
+<li><a href="#intro" id="toc-intro"><span class="toc-section-number">4.1</span> Intro</a></li>
 <li><a href="#expressions" id="toc-expressions"><span class="toc-section-number">4.2</span> Expressions</a></li>
 <li><a href="#statements" id="toc-statements"><span class="toc-section-number">4.3</span> Statements</a></li>
 <li><a href="#feature-test-macro" id="toc-feature-test-macro"><span class="toc-section-number">4.4</span> Feature-Test Macro</a></li>
@@ -1947,7 +1947,10 @@ History<a href="#revision-history" class="self-link"></a></h1>
 <p>Since <span class="citation" data-cites="P2806R5"><a href="https://wg21.link/p2806r5">[P2806R5]</a></span>, changed
 <code class="sourceCode cpp"><span class="kw">do_return</span></code>
 back to
-<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>.</p>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>.
+Restricted
+<code class="sourceCode cpp"><span class="cf">do</span></code>
+expressions to appear only within function bodies after Búzios.</p>
 <p>Since <span class="citation" data-cites="P2806R4"><a href="https://wg21.link/p2806r4">[P2806R4]</a></span>, rewrote prose,
 and removed the implicit last value option introduced in the previous
 revision.</p>
@@ -1974,7 +1977,7 @@ a grammar fix to the still-incomplete wording.</p>
 expression. In its simplest form:</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> x <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> x <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">};</span></span></code></pre></div>
 </blockquote>
 </div>
 <p>A <code class="sourceCode cpp"><span class="cf">do</span></code>
@@ -1982,9 +1985,9 @@ expression consists of a sequence of statements, but is still, itself,
 an expression (and thus has a value and a type). It is similar to an
 immediately invoked lambda with a capture of
 <code class="sourceCode cpp"><span class="op">[&amp;]</span></code>,
-except using the
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
-keyword to produce a value instead of
+except using a
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+statement to produce a value instead of
 <code class="sourceCode cpp"><span class="cf">return</span></code>.</p>
 <h1 data-number="2" style="border-bottom:1px solid #cccccc" id="introduction"><span class="header-section-number">2</span>
 Introduction<a href="#introduction" class="self-link"></a></h1>
@@ -2033,7 +2036,7 @@ Do Expression
 <div class="sourceCode" id="cb3"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> x <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    S1<span class="op">;</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    S2<span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">do_return</span> E<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> E<span class="op">;</span></span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 </td>
 </tr>
@@ -2099,38 +2102,61 @@ expression does introduce a new block scope - as the braces might
 suggest. But it does <em>not</em> introduce a new function scope. There
 is no new stack frame. Which is what allows external control flow to
 work (see below).</p>
-<h2 data-number="3.2" id="do_return-statement"><span class="header-section-number">3.2</span>
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
-statement<a href="#do_return-statement" class="self-link"></a></h2>
+<h2 data-number="3.2" id="do-return-statement"><span class="header-section-number">3.2</span>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+statement<a href="#do-return-statement" class="self-link"></a></h2>
 <p>The new
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement has the same form as the
 <code class="sourceCode cpp"><span class="cf">return</span></code>
 statement we have today:
-<code class="sourceCode cpp"><span class="kw">do_return</span> <em>expr-or-braced-init-list</em><sub>opt</sub><span class="op">;</span></code>.
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span> <em>expr-or-braced-init-list</em><sub>opt</sub><span class="op">;</span></code>.
 Its behavior corresponds closely to that of
 <code class="sourceCode cpp"><span class="cf">return</span></code>, in
 unsurprising ways -
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 yields from a
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression in the same way that
 <code class="sourceCode cpp"><span class="cf">return</span></code>
 returns from a function.</p>
 <p>While
-<code class="sourceCode cpp"><span class="kw">do_return</span> <em>value</em><span class="op">;</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span> <em>value</em><span class="op">;</span></code>
 and
 <code class="sourceCode cpp"><span class="cf">return</span> <em>value</em><span class="op">;</span></code>
 do look quite close together and mean fairly different things, the
 leading <code class="sourceCode cpp"><span class="cf">do</span></code>
 we think should be sufficiently clear, and we think it is a good
 spelling for this statement.</p>
+<p>Since <code class="sourceCode cpp"><span class="cf">do</span></code>
+and <code class="sourceCode cpp"><span class="cf">return</span></code>
+are already keywords, this spelling does not require a new keyword. The
+tokens
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+can already begin a
+<code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
+loop today, but an especially useless one
+(<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span><span class="op">;</span> <span class="cf">while</span> <span class="op">(</span>cond<span class="op">)</span></code>
+is just a strange way of writing
+<code class="sourceCode cpp"><span class="cf">return</span><span class="op">;</span></code>).
+Within a <code class="sourceCode cpp"><span class="cf">do</span></code>
+expression, we simply disambiguate in favor of a
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+statement. No existing code changes meaning (see <a href="#grammar-disambiguation">grammar disambiguation</a>).</p>
 <p>Other alternative spellings we’ve considered:</p>
 <ul>
-<li><code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
-(in the previous revision of this paper, which has an ambiguity with
-<code class="sourceCode cpp"><span class="cf">do</span> <span class="op">...</span> <span class="cf">while</span></code>
-loops)</li>
+<li><code class="sourceCode cpp"><span class="kw">do_return</span></code>
+(in previous revisions of this paper, which avoids any interaction with
+<code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
+loops, but requires a new keyword, breaking existing code that uses
+<code class="sourceCode cpp"><span class="kw">do_return</span></code> as
+an identifier. Such code does exist and strikes us as very reasonable.
+For instance, when writing a compiler, one could handle various
+statements by calling all of your handles
+<code class="sourceCode cpp">do_<em>keyword</em></code> — which can give
+you functions like <code class="sourceCode cpp">do_break</code>,
+<code class="sourceCode cpp">do_continue</code>, and
+<code class="sourceCode cpp"><span class="kw">do_return</span></code>).</li>
 <li><code class="sourceCode cpp">do_yield</code> (presented to EWG in
 Issaquah as the initial pre-publication draft of this proposal)</li>
 <li><code class="sourceCode cpp"><span class="cf">do</span> yield</code></li>
@@ -2151,11 +2177,11 @@ is invalid today)</li>
 </ul>
 <h2 data-number="3.3" id="type-and-value-category"><span class="header-section-number">3.3</span> Type and Value Category<a href="#type-and-value-category" class="self-link"></a></h2>
 <p>The expression
-<code class="sourceCode cpp"><span class="cf">do</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">}</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">}</span></code>
 is a prvalue of type
 <code class="sourceCode cpp"><span class="dt">int</span></code>. We
 deduce the type from all of the (non-discarded)
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statements, in the same way that
 <code class="sourceCode cpp"><span class="kw">auto</span></code> return
 type deduction works for functions and lambdas.</p>
@@ -2164,23 +2190,23 @@ type deduction works for functions and lambdas.</p>
 provided to override this:</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb5"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">long</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">long</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
 <p>If no (non-discarded)
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement appears in the body of the
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression, or every (non-discarded)
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement is of the form
-<code class="sourceCode cpp"><span class="kw">do_return</span><span class="op">;</span></code>,
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span><span class="op">;</span></code>,
 then the expression is a prvalue of type
 <code class="sourceCode cpp"><span class="dt">void</span></code>.</p>
 <p>Falling off the end of a
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression behaves like an implicit
-<code class="sourceCode cpp"><span class="kw">do_return</span><span class="op">;</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span><span class="op">;</span></code>
 - if this is incompatible with the type of the
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression, the expression is ill-formed. This is the one key difference
@@ -2229,7 +2255,7 @@ each arm has type
 none of the
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expressions have a
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement.</p>
 <p>Yes, this requires an extra
 <code class="sourceCode cpp"><span class="cf">do</span></code> for each
@@ -2291,7 +2317,7 @@ This example just works.</p>
 <p>All the rules for initializing from
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression, and the way the expression that appears in a
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement is treated, are the same as what the rules are for
 <code class="sourceCode cpp"><span class="cf">return</span></code>.</p>
 <p>Implicit move applies, for variables declared within the body of the
@@ -2304,7 +2330,7 @@ implicitly moved:</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>std<span class="op">::</span>string s <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>string r <span class="op">=</span> <span class="st">&quot;hello&quot;</span><span class="op">;</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    r <span class="op">+=</span> <span class="st">&quot;world&quot;</span><span class="op">;</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">do_return</span> r<span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> r<span class="op">;</span></span>
 <span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p>Note that automatic storage variables declared within the function
 that the <code class="sourceCode cpp"><span class="cf">do</span></code>
@@ -2364,9 +2390,9 @@ control flow graph of the
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression and consider each one of the six escaping kinds described
 above. All (non-discarded)
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statements (including the implicit
-<code class="sourceCode cpp"><span class="kw">do_return</span><span class="op">;</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span><span class="op">;</span></code>
 introduced by falling off the end, if the implementation cannot prove
 that it does not happen) need to either have the same type (if no
 <code class="sourceCode cpp"><em>trailing-return-type</em></code>) or be
@@ -2386,9 +2412,9 @@ Discussion
 <td>
 <div class="sourceCode" id="cb11"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">;</span></span>
 <span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 </td>
@@ -2401,9 +2427,9 @@ off the end.
 <td>
 <div class="sourceCode" id="cb12"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="fl">2.0</span><span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="fl">2.0</span><span class="op">;</span></span>
 <span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 </td>
@@ -2424,10 +2450,10 @@ etc.
 <td>
 <div class="sourceCode" id="cb13"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> c <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">do_return</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">;</span></span>
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 </td>
 <td>
@@ -2442,15 +2468,15 @@ it is not important that a yielding
 <td>
 <div class="sourceCode" id="cb14"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> d <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 </td>
 <td>
 Ill-formed: There are two yielding control paths here: the
-<code class="sourceCode cpp"><span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></code>
 and the implicit
-<code class="sourceCode cpp"><span class="kw">do_return</span><span class="op">;</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span><span class="op">;</span></code>
 from falling off the end, those types are incompatible. The equivalent
 in functions and coroutines would be undefined behavior if
 <code class="sourceCode cpp"><em>cond</em></code> is
@@ -2461,21 +2487,21 @@ in functions and coroutines would be undefined behavior if
 <td>
 <div class="sourceCode" id="cb15"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> e <span class="op">=</span> <span class="op">(</span><span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span><span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span><span class="op">;</span></span>
 <span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="op">},</span> <span class="dv">1</span><span class="op">);</span></span></code></pre></div>
 </td>
 <td>
 OK: As above, there are two yielding control paths here, but both the
 explicit and the implicit ones are
-<code class="sourceCode cpp"><span class="kw">do_return</span><span class="op">;</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span><span class="op">;</span></code>
 which are compatible.
 </tr>
 <tr>
 <td>
 <div class="sourceCode" id="cb16"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> f <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">throw</span> <span class="dv">2</span><span class="op">;</span></span>
@@ -2491,7 +2517,7 @@ only one yielding path.
 <div class="sourceCode" id="cb17"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> outer<span class="op">()</span> <span class="op">{</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> g <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>            <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">3</span><span class="op">;</span></span>
@@ -2508,7 +2534,7 @@ end.
 <td>
 <div class="sourceCode" id="cb18"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> h <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>abort<span class="op">();</span></span>
@@ -2533,9 +2559,9 @@ below.
 <span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> func<span class="op">(</span>Color c<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>string_view name <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">switch</span> <span class="op">(</span>c<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Red<span class="op">:</span>   <span class="kw">do_return</span> <span class="st">&quot;Red&quot;</span><span class="bu">sv</span><span class="op">;</span></span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Green<span class="op">:</span> <span class="kw">do_return</span> <span class="st">&quot;Green&quot;</span><span class="bu">sv</span><span class="op">;</span></span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Blue<span class="op">:</span>  <span class="kw">do_return</span> <span class="st">&quot;Blue&quot;</span><span class="bu">sv</span><span class="op">;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Red<span class="op">:</span>   <span class="cf">do</span> <span class="cf">return</span> <span class="st">&quot;Red&quot;</span><span class="bu">sv</span><span class="op">;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Green<span class="op">:</span> <span class="cf">do</span> <span class="cf">return</span> <span class="st">&quot;Green&quot;</span><span class="bu">sv</span><span class="op">;</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Blue<span class="op">:</span>  <span class="cf">do</span> <span class="cf">return</span> <span class="st">&quot;Blue&quot;</span><span class="bu">sv</span><span class="op">;</span></span>
 <span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
 <span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
@@ -2567,11 +2593,11 @@ value or some other kind of control flow (like an exception, etc).
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">for</span> <span class="op">(</span><em>something</em><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>                    <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>                <span class="op">}</span></span>
 <span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
 <span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>            <span class="kw">do_return</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">do</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">;</span></span>
 <span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">};</span></span>
 <span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
@@ -2584,13 +2610,13 @@ escapes the
 expression and breaks from the outer loop. Otherwise, we have two
 yielding statements which both yield
 <code class="sourceCode cpp"><span class="dt">int</span></code>. If the
-<code class="sourceCode cpp"><span class="kw">do_return</span> <span class="dv">2</span><span class="op">;</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">;</span></code>
 statement did not exist, this would be ill-formed unless the compiler
 could prove that the loop itself did not terminate.</p>
 If the loop were
 <code class="sourceCode cpp"><span class="cf">for</span> <span class="op">(;;)</span></code>,
 then the lack of
-<code class="sourceCode cpp"><span class="kw">do_return</span> <span class="dv">2</span><span class="op">;</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">;</span></code>
 would be fine - but anything more complicated than that would require
 some kind of final yield (or
 <code class="sourceCode cpp"><span class="cf">throw</span></code>, etc.)
@@ -2601,7 +2627,7 @@ some kind of final yield (or
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression and considers all yielding statements (<em>including</em> the
 implicit
-<code class="sourceCode cpp"><span class="kw">do_return</span><span class="op">;</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span><span class="op">;</span></code>
 on falling off the end, if the implementation considers that to be a
 possible path) in order to determine correctness of the
 statement-expression. The kinds of control flow that escape the
@@ -2636,13 +2662,13 @@ escapes control flow, for sure, but today this is just an attribute:</p>
 <blockquote>
 <div class="sourceCode" id="cb21"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> i <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><em>cond</em><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">5</span><span class="op">;</span></span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>abort<span class="op">();</span></span>
 <span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">// we know control flow never gets here, so we should not need to</span></span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">// insert an implicit &quot;do_return;&quot;</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">// insert an implicit &quot;do return;&quot;</span></span>
 <span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 </blockquote>
 </div>
@@ -2698,7 +2724,7 @@ great reason to ignore that rule.</p>
 where maybe other control paths (guarded with an
 <code class="sourceCode cpp"><span class="cf">if</span> <span class="kw">constexpr</span></code>)
 actually had
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statements in them. So it needs to be allowed.</p>
 <p>It does lead to an interesting question: what is
 <code class="sourceCode cpp"><span class="kw">decltype</span><span class="op">(</span><span class="cf">do</span> <span class="op">{</span> <span class="cf">return</span><span class="op">;</span> <span class="op">})</span></code>?
@@ -2772,7 +2798,7 @@ are:</p>
 <span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">goto</span> done<span class="op">;</span></span>
 <span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>                <span class="op">}</span></span>
 <span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>                <span class="kw">do_return</span> <em>value</em><span class="op">;</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>                <span class="cf">do</span> <span class="cf">return</span> <em>value</em><span class="op">;</span></span>
 <span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>            <span class="op">};</span></span>
 <span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
@@ -2833,10 +2859,10 @@ expression destroyed?</p>
 <blockquote>
 <div class="sourceCode" id="cb25"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> i <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>lock_guard _<span class="op">(</span>mtx<span class="op">);</span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> get<span class="op">(</span><span class="dv">0</span><span class="op">);</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> get<span class="op">(</span><span class="dv">0</span><span class="op">);</span></span>
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="op">+</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>lock_guard _<span class="op">(</span>mtx<span class="op">);</span></span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> get<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> get<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
 <span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span></code></pre></div>
 </blockquote>
 </div>
@@ -2875,7 +2901,7 @@ case decaying is irrelevant, so we just return everything by value):</p>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span><span class="cf">if</span><span class="pp"> </span><span class="op">(</span><span class="kw">not</span><span class="pp"> </span>__r<span class="op">)</span><span class="pp"> </span><span class="op">{</span><span class="pp">                              </span><span class="op">\</span></span>
 <span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="pp">        </span><span class="cf">return</span><span class="pp"> </span>std<span class="op">::</span>unexpected<span class="op">(</span>__r<span class="op">.</span>error<span class="op">());</span><span class="pp">    </span><span class="op">\</span></span>
 <span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span><span class="op">}</span><span class="pp">                                           </span><span class="op">\</span></span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span><span class="kw">do_return</span><span class="pp"> </span><span class="op">*</span>__r<span class="op">;</span><span class="pp">                             </span><span class="op">\</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="pp">    </span><span class="cf">do</span><span class="pp"> </span><span class="cf">return</span><span class="pp"> </span><span class="op">*</span>__r<span class="op">;</span><span class="pp">                             </span><span class="op">\</span></span>
 <span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> do_something<span class="op">()</span> <span class="op">-&gt;</span> std<span class="op">::</span>expected<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> std<span class="op">::</span>string<span class="op">&gt;</span> <span class="op">{</span></span>
@@ -2901,7 +2927,7 @@ the explicit return type for clarity, this evaluates as:</p>
 <span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="kw">not</span> __r<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> std<span class="op">::</span>unexpected<span class="op">(</span>__r<span class="op">.</span>error<span class="op">());</span></span>
 <span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="op">*</span>__r<span class="op">;</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="op">*</span>__r<span class="op">;</span></span>
 <span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">});</span></span>
 <span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> value<span class="op">;</span></span>
 <span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
@@ -2958,13 +2984,13 @@ looks like this:</p>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="kw">not</span> __r<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> std<span class="op">::</span>unexpected<span class="op">(</span>__r<span class="op">.</span>error<span class="op">());</span></span>
 <span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">do_return</span> <span class="op">*</span>FWD<span class="op">(</span>__r<span class="op">);</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> <span class="op">*</span>FWD<span class="op">(</span>__r<span class="op">);</span></span>
 <span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
 <td><div class="sourceCode" id="cb30"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span> <span class="op">(</span><span class="kw">auto</span><span class="op">&amp;&amp;</span> __r <span class="op">=</span> expr<span class="op">;)</span> <span class="op">-&gt;</span> <span class="kw">decltype</span><span class="op">(</span><span class="kw">auto</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="kw">not</span> __r<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> std<span class="op">::</span>unexpected<span class="op">(</span>__r<span class="op">.</span>error<span class="op">());</span></span>
 <span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">do_return</span> <span class="op">*</span>FWD<span class="op">(</span>__r<span class="op">);</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> <span class="op">*</span>FWD<span class="op">(</span>__r<span class="op">);</span></span>
 <span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
 </tr>
 </tbody>
@@ -3027,14 +3053,14 @@ solve both problems that wouldn’t need such a feature:</p>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="kw">not</span> __r<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> std<span class="op">::</span>unexpected<span class="op">(</span>__r<span class="op">.</span>error<span class="op">());</span></span>
 <span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">do_return</span> <span class="op">*</span>FWD<span class="op">(</span>__r<span class="op">);</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> <span class="op">*</span>FWD<span class="op">(</span>__r<span class="op">);</span></span>
 <span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
 <td><div class="sourceCode" id="cb32"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>expr <span class="kw">match</span> <span class="op">-&gt;</span> <span class="kw">decltype</span><span class="op">(</span><span class="kw">auto</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="kw">auto</span><span class="op">&amp;&amp;</span> __r <span class="op">=&gt;</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="kw">decltype</span><span class="op">(</span><span class="kw">auto</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="kw">not</span> __r<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> std<span class="op">::</span>unexpected<span class="op">(</span>__r<span class="op">.</span>error<span class="op">());</span></span>
 <span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="op">*</span>FWD<span class="op">(</span>__r<span class="op">);</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="op">*</span>FWD<span class="op">(</span>__r<span class="op">);</span></span>
 <span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
 </tr>
@@ -3070,7 +3096,7 @@ Extension<a href="#conditional-lifetime-extension" class="self-link"></a></h3>
 <span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>    T <span class="kw">const</span><span class="op">&amp;</span> r2 <span class="op">=</span> <span class="op">[]()</span> <span class="op">-&gt;</span> T <span class="kw">const</span><span class="op">&amp;</span> <span class="op">{</span> <span class="cf">return</span> prvalue<span class="op">();</span> <span class="op">}();</span></span>
 <span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">// lifetime extension??</span></span>
-<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>    T <span class="kw">const</span><span class="op">&amp;</span> r3 <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> T <span class="kw">const</span><span class="op">&amp;</span> <span class="op">{</span> <span class="kw">do_return</span> prvalue<span class="op">();</span> <span class="op">};</span></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>    T <span class="kw">const</span><span class="op">&amp;</span> r3 <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> T <span class="kw">const</span><span class="op">&amp;</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> prvalue<span class="op">();</span> <span class="op">};</span></span>
 <span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
@@ -3096,18 +3122,18 @@ complicated:</p>
 <span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> g<span class="op">(</span><span class="dt">bool</span> c<span class="op">)</span> <span class="op">-&gt;</span> <span class="dt">void</span> <span class="op">{</span></span>
 <span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    T <span class="kw">const</span><span class="op">&amp;</span> r4 <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> T <span class="kw">const</span><span class="op">&amp;</span> <span class="op">{</span></span>
 <span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>c<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>            <span class="kw">do_return</span> lvalue<span class="op">();</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">do</span> <span class="cf">return</span> lvalue<span class="op">();</span></span>
 <span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>            <span class="kw">do_return</span> prvalue<span class="op">();</span></span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">do</span> <span class="cf">return</span> prvalue<span class="op">();</span></span>
 <span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
 <span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>    T <span class="kw">const</span><span class="op">&amp;</span> r5 <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> T <span class="kw">const</span><span class="op">&amp;</span> <span class="op">{</span></span>
 <span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>c<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>            <span class="kw">do_return</span> lvalue<span class="op">();</span></span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">do</span> <span class="cf">return</span> lvalue<span class="op">();</span></span>
 <span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
 <span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>            T x <span class="op">=</span> prvalue<span class="op">();</span></span>
-<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>            <span class="kw">do_return</span> x<span class="op">;</span></span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">do</span> <span class="cf">return</span> x<span class="op">;</span></span>
 <span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
 <span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
@@ -3157,38 +3183,61 @@ we disambiguate in favor of the
 loop. If somebody really, for some reason, wants to write a
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression statement, they can parenthesize it:
-<code class="sourceCode cpp"><span class="op">(</span><span class="cf">do</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">});</span></code>.
+<code class="sourceCode cpp"><span class="op">(</span><span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">});</span></code>.
 A statement that begins with a
 <code class="sourceCode cpp"><span class="op">(</span></code> has to
 then be an expression, so we’re now in an expression-only context.</p>
-<p>A previous iteration of the paper used
+<p>We also have to disambiguate between a
 <code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
-(with a space), which would lead to an ambiguity in the following in the
-context of a
-<code class="sourceCode cpp"><span class="cf">do</span></code>
-expression:</p>
+statement and a
+<code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
+loop whose body is an unbraced
+<code class="sourceCode cpp"><span class="cf">return</span></code>
+statement:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb35"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span> <span class="cf">return</span> <em>value</em><span class="op">;</span> <span class="cf">while</span> <span class="op">(</span><em>cond</em><span class="op">);</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>This could have been parsed as a
+<p>This could be parsed as a
 <code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement followed by an infinite loop (that would never be executed
 because we’ve already returned out of the expression) or as a
 <code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
-loop containing a single, unbraced, return statement. If we use the
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
-spelling, there’s no such ambiguity, since the above can only be a
-<code class="sourceCode cpp"><span class="cf">do</span> <span class="op">...</span> <span class="cf">while</span></code>
-loop.</p>
+loop containing a single, unbraced, return statement. The rule we
+propose is simple: within a
+<code class="sourceCode cpp"><span class="cf">do</span></code>
+expression (and not within a nested lambda or function body), a
+statement beginning with
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+is a
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+statement. Everywhere else, it is a
+<code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
+loop, as it is today.</p>
+<p>Since <code class="sourceCode cpp"><span class="cf">do</span></code>
+expressions are new, this does not change the meaning of any existing
+code. The only code that is affected is a
+<code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
+loop whose body is an unbraced
+<code class="sourceCode cpp"><span class="cf">return</span></code>
+statement, written inside of a
+<code class="sourceCode cpp"><span class="cf">do</span></code>
+expression. Such a loop is already pointless — its body runs exactly
+once — and it can still be written by adding braces:
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="op">{</span> <span class="cf">return</span> <em>value</em><span class="op">;</span> <span class="op">}</span> <span class="cf">while</span> <span class="op">(</span><em>cond</em><span class="op">);</span></code>
+Implementations can warn on a
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+statement that is immediately followed by
+<code class="sourceCode cpp"><span class="cf">while</span></code>, and
+our implementation does so.</p>
 <p>Also because we would unconditionally parse a statement as beginning
 with <code class="sourceCode cpp"><span class="cf">do</span></code> as a
 <code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
 loop, code like this would not work:</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb36"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span> <span class="op">{</span> <span class="kw">do_return</span> X<span class="op">{};</span> <span class="op">}.</span>foo<span class="op">();</span></span></code></pre></div>
+<div class="sourceCode" id="cb36"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> X<span class="op">{};</span> <span class="op">}.</span>foo<span class="op">();</span></span></code></pre></div>
 </blockquote>
 </div>
 <p>Such code would also have to be parenthesized to disambiguate, which
@@ -3236,7 +3285,7 @@ explicit return:</p>
 <span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="kw">not</span> r<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> std<span class="op">::</span>unexpected<span class="op">(</span>r<span class="op">.</span>error<span class="op">());</span></span>
 <span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="op">*</span>r<span class="op">;</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="op">*</span>r<span class="op">;</span></span>
 <span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
 <span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> j <span class="op">*</span> j<span class="op">;</span></span>
@@ -3255,7 +3304,7 @@ to extend the language to support
 expressions, so that at the very least the first example above could be
 made easier - which would add more complexity to the design.</p>
 <p>Which is to say — the
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement is still a valuable and necessary addition, given that we do
 not have <code class="sourceCode cpp"><span class="cf">if</span></code>
 or loop expressions, and we are unlikely to add them.</p>
@@ -3263,7 +3312,7 @@ or loop expressions, and we are unlikely to add them.</p>
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expressions, we don’t actually need early return, so paying the
 syntactic cost might seem unnecessary. Which is why <span class="citation" data-cites="P2806R4"><a href="https://wg21.link/p2806r4">[P2806R4]</a></span> proposed both
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 and implicit last value.</p>
 <p>On the other hand, as you can tell from the above example,
 <code class="sourceCode cpp"><span class="cf">do</span></code>
@@ -3275,7 +3324,7 @@ And once you have at least one statement, you’re likely formatting your
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression across multiple lines. Once you do that though, is there
 really any syntactic/visual noise benefit of being able to avoid the
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>?
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>?
 It’s already on its own line. Making that line shorter doesn’t seem like
 it has any value at all. Regardless of any other issues with this idea
 (such as inconsistency with lambdas, wherein being able to omit
@@ -3284,7 +3333,7 @@ actually does seem quite valuable). As such, this proposal now proposes
 that the only way to produce a value from a
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression is through the
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement.</p>
 <p>Note that Rust also allows both (you can label a block expression and
 then <code class="sourceCode cpp"><span class="cf">break</span></code>
@@ -3320,9 +3369,9 @@ for decades, which look very similar to what we’re proposing here:</p>
 <td><div class="sourceCode" id="cb40"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> foo<span class="op">();</span></span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>y <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> y<span class="op">;</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> y<span class="op">;</span></span>
 <span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="op">-</span>y<span class="op">;</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="op">-</span>y<span class="op">;</span></span>
 <span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
 </tr>
@@ -3420,32 +3469,7 @@ more involved example showing a more complicated
 <code class="sourceCode cpp">TRY</code> macro illustrating that clang
 can still warn on dangling references in the right places.</p>
 <h1 data-number="4" style="border-bottom:1px solid #cccccc" id="wording"><span class="header-section-number">4</span> Wording<a href="#wording" class="self-link"></a></h1>
-<h2 data-number="4.1" id="lex-intro"><span class="header-section-number">4.1</span> Lex / Intro<a href="#lex-intro" class="self-link"></a></h2>
-<p>Add the keyword
-<code class="sourceCode cpp"><span class="kw">do_return</span></code> to
-the table of keywords in <span>5.12 Keywords <a href="https://eel.is/c++draft/lex.key" title="5.12 Keywords">[lex.key]</a></span>:</p>
-<div class="std">
-<blockquote>
-<div class="sourceCode" id="cb42"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>  constinit</span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  const_cast</span>
-<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  continue</span>
-<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  contract_assert</span>
-<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  co_await</span>
-<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  co_return</span>
-<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  co_yield</span>
-<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>  decltype</span>
-<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>  default</span>
-<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>  delete</span>
-<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>  do</span>
-<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a><span class="va">+ do_return</span></span>
-<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>  double</span>
-<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>  dynamic_cast</span>
-<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>  else</span>
-<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a>  enum</span>
-<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a>  explicit</span>
-<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a>  export</span></code></pre></div>
-</blockquote>
-</div>
+<h2 data-number="4.1" id="intro"><span class="header-section-number">4.1</span> Intro<a href="#intro" class="self-link"></a></h2>
 <p>Add a note to <span>6.10.1 Sequential execution <a href="https://eel.is/c++draft/intro.execution" title="6.10.1 Sequential execution">[intro.execution]</a></span>:</p>
 <div class="std">
 <blockquote>
@@ -3496,16 +3520,16 @@ note</em> ]</span></p>
 grammar in <span>7.5.1 Grammar <a href="https://eel.is/c++draft/expr.prim.grammar" title="7.5.1 Grammar">[expr.prim.grammar]</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<div class="sourceCode" id="cb43"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><em>primary-expression</em>:</span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <em>literal</em></span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  this</span>
-<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  ( <em>expression</em> )</span>
-<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <em>id-expression</em></span>
-<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>  <em>lambda-expression</em></span>
-<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  <em>fold-expression</em></span>
-<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  <em>requires-expression</em></span>
-<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <em>splice-expression</em></span>
-<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a><span class="va">+ <em>do-expression</em></span></span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><em>primary-expression</em>:</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <em>literal</em></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  this</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>  ( <em>expression</em> )</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>  <em>id-expression</em></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>  <em>lambda-expression</em></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>  <em>fold-expression</em></span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>  <em>requires-expression</em></span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>  <em>splice-expression</em></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a><span class="va">+ <em>do-expression</em></span></span></code></pre></div>
 </blockquote>
 </div>
 <p>Extend the rule for move-eligible expressions in <span>7.5.5.2
@@ -3526,7 +3550,7 @@ parenthesized) operand of a
 <code class="sourceCode cpp"><span class="cf">return</span></code> (<a href="https://eel.is/c++draft/stmt.return" title="8.8.4 The return statement">[stmt.return]</a>) <span class="rm"><del>or</del></span> <span class="addu">,</span>
 <code class="sourceCode cpp"><span class="cf">co_return</span></code>
 (<a href="https://eel.is/c++draft/stmt.return.coroutine" title="8.8.5 The co_return statement">[stmt.return.coroutine]</a>)<span class="addu">, or
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 ([stmt.do.return])</span> statement, or of a
 <code class="sourceCode cpp"><em>throw-expression</em></code> (<a href="https://eel.is/c++draft/expr.throw" title="7.6.18 Throwing an exception">[expr.throw]</a>), and</li>
 <li><span class="marginalizedparent"><a href="#pnum-13" id="pnum-13" class="marginalized">(15.3)</a></span> each intervening scope between
@@ -3537,7 +3561,7 @@ the block scope of a
 <code class="sourceCode cpp"><em>try-block</em></code> or
 <code class="sourceCode cpp"><em>function-try-block</em></code><span class="addu">, and</span></li>
 <li><span class="marginalizedparent"><a href="#pnum-14" id="pnum-14" class="marginalized">(15.4)</a></span> <span class="addu">for a
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement, the entity belongs to the block scope of the
 <code class="sourceCode cpp"><em>compound-statement</em></code> of its
 associated <code class="sourceCode cpp"><em>do-expression</em></code>
@@ -3555,7 +3579,7 @@ requirements <a href="https://eel.is/c++draft/expr.prim.req.nested" title="7.5.8
 <p><span class="marginalizedparent"><a href="#pnum-15" id="pnum-15" class="marginalized">1</a></span> A <em>do-expression</em> provides a
 way to combine multiple statements into a single expression without
 introducing a new function scope. A
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement ([stmt.do.return]) produces the result of the
 <code class="sourceCode cpp"><em>do-expression</em></code>. Other jump
 statements can transfer control out of a
@@ -3563,33 +3587,59 @@ statements can transfer control out of a
 producing a value.</p>
 <div id="example-1" class="example" data-num="1">
 <span>[ <em>Example <a href="#example-1">1</a>:</em> </span>
-<div class="sourceCode" id="cb44"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> f<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> half <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
-<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">%</span> <span class="dv">2</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span>              <span class="co">// returns from f</span></span>
-<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> i <span class="op">/</span> <span class="dv">2</span><span class="op">;</span>            <span class="co">// produces the value of the do-expression</span></span>
-<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
-<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> half<span class="op">;</span></span>
-<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>f<span class="op">(</span><span class="dv">5</span><span class="op">)</span> <span class="op">==</span> <span class="op">-</span><span class="dv">1</span><span class="op">);</span></span>
-<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>f<span class="op">(</span><span class="dv">4</span><span class="op">)</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb43"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> f<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> half <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">%</span> <span class="dv">2</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span>              <span class="co">// returns from f</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> i <span class="op">/</span> <span class="dv">2</span><span class="op">;</span>            <span class="co">// produces the value of the do-expression</span></span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> half<span class="op">;</span></span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>f<span class="op">(</span><span class="dv">5</span><span class="op">)</span> <span class="op">==</span> <span class="op">-</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>f<span class="op">(</span><span class="dv">4</span><span class="op">)</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
-<div class="sourceCode" id="cb45"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><em>do-expression</em>:</span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>    do <em>init-hoist-introducer</em><sub>opt</sub> <em>trailing-return-type</em><sub>opt</sub> <em>compound-statement</em></span>
-<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><em>init-hoist-introducer</em>:</span>
-<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    [ <em>init-hoist-list</em> ]</span>
-<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><em>init-hoist-list</em>:</span>
-<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>    <em>init-hoist</em></span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>    <em>init-hoist-list</em> , <em>init-hoist</em></span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a><em>init-hoist</em>:</span>
-<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>    <em>identifier</em> <em>initializer</em></span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-16" id="pnum-16" class="marginalized">2</a></span> The
+<div class="sourceCode" id="cb44"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><em>do-expression</em>:</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>    do <em>init-hoist-introducer</em><sub>opt</sub> <em>trailing-return-type</em><sub>opt</sub> <em>compound-statement</em></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><em>init-hoist-introducer</em>:</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>    [ <em>init-hoist-list</em> ]</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><em>init-hoist-list</em>:</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>    <em>init-hoist</em></span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>    <em>init-hoist-list</em> , <em>init-hoist</em></span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a><em>init-hoist</em>:</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>    <em>identifier</em> <em>initializer</em></span></code></pre></div>
+<p><span class="marginalizedparent"><a href="#pnum-16" id="pnum-16" class="marginalized">2</a></span> The innermost enclosing scope of a
+<code class="sourceCode cpp"><em>do-expression</em></code> shall be a
+block scope (<a href="https://eel.is/c++draft/basic.scope.block" title="6.4.3 Block scope">[basic.scope.block]</a>).</p>
+<div id="example-2" class="example" data-num="2">
+<span>[ <em>Example <a href="#example-2">2</a>:</em> </span>
+<div class="sourceCode" id="cb45"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>                       <span class="co">// error: namespace scope</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> S <span class="op">{</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">static</span> <span class="kw">constexpr</span> <span class="dt">int</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">2</span><span class="op">;</span> <span class="op">};</span>  <span class="co">// error: class scope</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> c <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">3</span><span class="op">;</span> <span class="op">};</span>                   <span class="co">// error: class scope</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> d <span class="op">=</span> <span class="op">[]{</span> <span class="cf">return</span> <span class="cf">do</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="dv">4</span><span class="op">;</span> <span class="op">};</span> <span class="op">}();</span>   <span class="co">// OK</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    S<span class="op">()</span> <span class="op">:</span> c<span class="op">(</span><span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">5</span><span class="op">;</span> <span class="op">})</span> <span class="op">{</span> <span class="op">}</span>               <span class="co">// error: function parameter scope</span></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">(</span><span class="dt">int</span> e <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">6</span><span class="op">;</span> <span class="op">});</span>               <span class="co">// error: function parameter scope</span></span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> g<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> h <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">7</span><span class="op">;</span> <span class="op">};</span>                   <span class="co">// OK</span></span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">static</span> <span class="dt">int</span> i <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">8</span><span class="op">;</span> <span class="op">};</span>            <span class="co">// OK</span></span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> L <span class="op">{</span></span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> j <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">9</span><span class="op">;</span> <span class="op">};</span>               <span class="co">// error: class scope</span></span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> k <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> m <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">10</span><span class="op">;</span> <span class="op">})</span> <span class="op">{</span> <span class="op">};</span> <span class="co">// error: function parameter scope</span></span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span> — <em>end example</em> ]</span>
+</div>
+<p><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">3</a></span> The
 <code class="sourceCode cpp"><em>init-hoist-introducer</em></code>, if
 any, of a <code class="sourceCode cpp"><em>do-expression</em></code>
 allows declarations to be introduced within an expression. A
@@ -3611,7 +3661,7 @@ variables declared by the
 initialized in order before the
 <code class="sourceCode cpp"><em>compound-statement</em></code> is
 executed.</p>
-<p><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">3</a></span> The constituent expressions of the
+<p><span class="marginalizedparent"><a href="#pnum-18" id="pnum-18" class="marginalized">4</a></span> The constituent expressions of the
 <code class="sourceCode cpp"><em>initializer</em></code> of an
 <code class="sourceCode cpp"><em>init-hoist</em></code> are part of the
 full-expression (<a href="https://eel.is/c++draft/intro.execution" title="6.10.1 Sequential execution">[intro.execution]</a>) that contains
@@ -3620,8 +3670,8 @@ during the initialization of such a variable is destroyed at the end of
 that full-expression (<a href="https://eel.is/c++draft/class.temporary" title="6.8.7 Temporary objects">[class.temporary]</a>), not at the end
 of the <code class="sourceCode cpp"><em>do-expression</em></code>.<span>
 — <em>end note</em> ]</span></span></p>
-<p><span class="marginalizedparent"><a href="#pnum-18" id="pnum-18" class="marginalized">4</a></span> A
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<p><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">5</a></span> A
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement ([stmt.do.return]) whose associated
 <code class="sourceCode cpp"><em>do-expression</em></code> has an
 <code class="sourceCode cpp"><em>init-hoist-introducer</em></code> does
@@ -3639,10 +3689,10 @@ to it (<a href="https://eel.is/c++draft/class.temporary" title="6.8.7 Temporary 
 destroyed at the end of the full-expression that contains the
 <code class="sourceCode cpp"><em>do-expression</em></code>.<span> —
 <em>end note</em> ]</span></span></p>
-<div id="example-2" class="example" data-num="2">
-<span>[ <em>Example <a href="#example-2">2</a>:</em> </span>
+<div id="example-3" class="example" data-num="3">
+<span>[ <em>Example <a href="#example-3">3</a>:</em> </span>
 <div class="sourceCode" id="cb46"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> f<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">do</span> <span class="op">[</span>x <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> y <span class="op">=</span> <span class="dv">2</span><span class="op">]</span> <span class="op">{</span> <span class="kw">do_return</span> x <span class="op">+</span> y<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">do</span> <span class="op">[</span>x <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> y <span class="op">=</span> <span class="dv">2</span><span class="op">]</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> x <span class="op">+</span> y<span class="op">;</span> <span class="op">};</span></span>
 <span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>f<span class="op">()</span> <span class="op">==</span> <span class="dv">3</span><span class="op">);</span> <span class="co">// OK</span></span>
 <span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a></span>
@@ -3650,16 +3700,16 @@ destroyed at the end of the full-expression that contains the
 <span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> <span class="kw">const</span><span class="op">*</span> ptr<span class="op">(</span><span class="dt">int</span> <span class="kw">const</span><span class="op">&amp;</span> r<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="op">&amp;</span>r<span class="op">;</span> <span class="op">}</span></span>
 <span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> h<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">do</span> <span class="op">[</span>p <span class="op">=</span> ptr<span class="op">(</span>id<span class="op">(</span><span class="dv">42</span><span class="op">))]</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="op">*</span>p<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">do</span> <span class="op">[</span>p <span class="op">=</span> ptr<span class="op">(</span>id<span class="op">(</span><span class="dv">42</span><span class="op">))]</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="op">*</span>p<span class="op">;</span> <span class="op">};</span></span>
 <span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>h<span class="op">()</span> <span class="op">==</span> <span class="dv">42</span><span class="op">);</span> <span class="co">// OK, no dangling</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
-<p><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">5</a></span> The
+<p><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">6</a></span> The
 <code class="sourceCode cpp"><em>compound-statement</em></code> of a
 <code class="sourceCode cpp"><em>do-expression</em></code> is a
 control-flow-limited statement (<a href="https://eel.is/c++draft/stmt.label" title="8.2 Label">[stmt.label]</a>).</p>
-<p><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">6</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">7</a></span> A
 <code class="sourceCode cpp"><span class="cf">return</span></code>
 statement (<a href="https://eel.is/c++draft/stmt.return" title="8.8.4 The return statement">[stmt.return]</a>) appearing in a
 <code class="sourceCode cpp"><em>do-expression</em></code> transfers
@@ -3675,7 +3725,7 @@ coroutine that lexically contains the
 <code class="sourceCode cpp"><em>do-expression</em></code> is
 transparent to the enclosing function or coroutine.<span> — <em>end
 note</em> ]</span></span></p>
-<p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">7</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-22" id="pnum-22" class="marginalized">8</a></span> A
 <code class="sourceCode cpp"><span class="cf">break</span></code> or
 <code class="sourceCode cpp"><span class="cf">continue</span></code>
 statement appearing in a
@@ -3690,17 +3740,6 @@ statement that contains the
 statement cannot be used to exit a
 <code class="sourceCode cpp"><em>do-expression</em></code> itself.<span>
 — <em>end note</em> ]</span></span></p>
-<p><span class="marginalizedparent"><a href="#pnum-22" id="pnum-22" class="marginalized">8</a></span> A
-<code class="sourceCode cpp"><em>do-expression</em></code> that is not
-within a function shall not contain a
-<code class="sourceCode cpp"><span class="cf">return</span></code>
-statement, a
-<code class="sourceCode cpp"><span class="cf">co_return</span></code>
-statement, a
-<code class="sourceCode cpp"><span class="cf">co_await</span></code>
-expression, or a
-<code class="sourceCode cpp"><span class="cf">co_yield</span></code>
-expression.</p>
 <p><span class="marginalizedparent"><a href="#pnum-23" id="pnum-23" class="marginalized">9</a></span> The type
 <code class="sourceCode cpp"><em>DO-TYPE</em></code> of a
 <code class="sourceCode cpp"><em>do-expression</em></code> is determined
@@ -3715,16 +3754,16 @@ specified by that
 <li><span class="marginalizedparent"><a href="#pnum-25" id="pnum-25" class="marginalized">(9.2)</a></span> Otherwise,
 <code class="sourceCode cpp"><em>DO-TYPE</em></code> is deduced from the
 non-discarded
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statements associated with the
 <code class="sourceCode cpp"><em>do-expression</em></code>:
 <ul>
 <li><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">(9.2.1)</a></span> If there is no non-discarded
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement associated with the
 <code class="sourceCode cpp"><em>do-expression</em></code>, or every
 non-discarded
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement associated with the
 <code class="sourceCode cpp"><em>do-expression</em></code> has no
 operand, <code class="sourceCode cpp"><em>DO-TYPE</em></code> is
@@ -3734,19 +3773,19 @@ operand, <code class="sourceCode cpp"><em>DO-TYPE</em></code> is
 from a
 <code class="sourceCode cpp"><span class="cf">return</span></code>
 statement using the rules in <a href="https://eel.is/c++draft/dcl.spec.auto.general" title="9.2.9.7.1 General">[dcl.spec.auto.general]</a>. All non-discarded
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statements associated with the
 <code class="sourceCode cpp"><em>do-expression</em></code> shall deduce
 to the same type; otherwise, the program is ill-formed.</li>
 </ul></li>
 </ul>
-<div id="example-3" class="example" data-num="3">
-<span>[ <em>Example <a href="#example-3">3</a>:</em> </span>
-<div class="sourceCode" id="cb47"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>           <span class="co">// OK, deduces int</span></span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">long</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>   <span class="co">// OK, explicit type is long</span></span>
+<div id="example-4" class="example" data-num="4">
+<span>[ <em>Example <a href="#example-4">4</a>:</em> </span>
+<div class="sourceCode" id="cb47"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>           <span class="co">// OK, deduces int</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">long</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>   <span class="co">// OK, explicit type is long</span></span>
 <span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> c <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span>                           <span class="co">// error: inconsistent deduction</span></span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">do_return</span> <span class="fl">2.0</span><span class="op">;</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> <span class="fl">2.0</span><span class="op">;</span></span>
 <span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
@@ -3777,7 +3816,7 @@ not
 the program is ill-formed. <span id="note-6" class="note" data-num="5"><span>[ <em>Note <a href="#note-6">5</a>:</em>
 </span>Control flows off the end if there exists any path through the
 compound statement that does not terminate with a
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement, a
 <code class="sourceCode cpp"><span class="cf">throw</span></code>
 expression, a call to a
@@ -3785,26 +3824,26 @@ expression, a call to a
 function, or a jump statement that exits the
 <code class="sourceCode cpp"><em>do-expression</em></code>.<span> —
 <em>end note</em> ]</span></span></p>
-<div id="example-4" class="example" data-num="4">
-<span>[ <em>Example <a href="#example-4">4</a>:</em> </span>
+<div id="example-5" class="example" data-num="5">
+<span>[ <em>Example <a href="#example-5">5</a>:</em> </span>
 <div class="sourceCode" id="cb48"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="kw">extern</span> <span class="dt">bool</span> cond<span class="op">;</span></span>
 <span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">()</span> <span class="op">{</span></span>
 <span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span>                       <span class="co">// error: control may flow off the end</span></span>
-<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
 <span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span>                       <span class="co">// OK, all paths yield or exit</span></span>
-<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> <span class="dv">2</span><span class="op">;</span></span>
 <span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
 <span id="cb48-11"><a href="#cb48-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb48-12"><a href="#cb48-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> c <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span>                       <span class="co">// OK, return exits the do-expression</span></span>
-<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb48-13"><a href="#cb48-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb48-14"><a href="#cb48-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
 <span id="cb48-15"><a href="#cb48-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
 <span id="cb48-16"><a href="#cb48-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb48-17"><a href="#cb48-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span><span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">void</span> <span class="op">{</span>                       <span class="co">// OK, void type allows flow off the end</span></span>
-<span id="cb48-18"><a href="#cb48-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="kw">do_return</span><span class="op">;</span></span>
+<span id="cb48-18"><a href="#cb48-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cond<span class="op">)</span> <span class="cf">do</span> <span class="cf">return</span><span class="op">;</span></span>
 <span id="cb48-19"><a href="#cb48-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">});</span></span>
 <span id="cb48-20"><a href="#cb48-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
@@ -3814,29 +3853,19 @@ reference or prvalue result object of a
 <code class="sourceCode cpp"><em>do-expression</em></code> is sequenced
 before the destruction of temporaries at the end of the full-expression
 established by the operand of the executed
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement, which, in turn, is sequenced before the destruction of local
 variables (<a href="https://eel.is/c++draft/stmt.jump" title="8.8 Jump statements">[stmt.jump]</a>) whose scope is exited by
 the
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement. <span id="note-7" class="note" data-num="6"><span>[ <em>Note
 <a href="#note-7">6</a>:</em> </span>A copy or move operation associated
 with a
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement can be elided or converted to a move operation the same as for
 a <code class="sourceCode cpp"><span class="cf">return</span></code>
 statement (<a href="https://eel.is/c++draft/class.copy.elision" title="11.9.6 Copy/move elision">[class.copy.elision]</a>).<span> —
 <em>end note</em> ]</span></span></p>
-<p><span class="marginalizedparent"><a href="#pnum-34" id="pnum-34" class="marginalized">13</a></span> A
-<code class="sourceCode cpp"><em>do-expression</em></code> can appear in
-any context where an expression is permitted, including at namespace
-scope. <span id="note-8" class="note" data-num="7"><span>[ <em>Note <a href="#note-8">7</a>:</em> </span>At namespace scope or in a default
-member initializer, there is no enclosing function, so
-<code class="sourceCode cpp"><span class="cf">return</span></code>,
-<code class="sourceCode cpp"><span class="cf">break</span></code>,
-<code class="sourceCode cpp"><span class="cf">continue</span></code>,
-and coroutine statements/expressions cannot be used.<span> — <em>end
-note</em> ]</span></span></p>
 </div>
 </blockquote>
 </div>
@@ -3847,16 +3876,16 @@ note</em> ]</span></span></p>
 to the enclosing statement:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-35" id="pnum-35" class="marginalized">3</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-34" id="pnum-34" class="marginalized">3</a></span> A
 <code class="sourceCode cpp"><em>statement</em></code>
 <code class="sourceCode cpp">S1</code> encloses a
 <code class="sourceCode cpp"><em>statement</em></code>
 <code class="sourceCode cpp">S2</code> if</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-36" id="pnum-36" class="marginalized">(3.1)</a></span>
+<li><span class="marginalizedparent"><a href="#pnum-35" id="pnum-35" class="marginalized">(3.1)</a></span>
 <code class="sourceCode cpp">S2</code> is a substatement of
 <code class="sourceCode cpp">S1</code>,</li>
-<li><span class="marginalizedparent"><a href="#pnum-37" id="pnum-37" class="marginalized">(3.2)</a></span>
+<li><span class="marginalizedparent"><a href="#pnum-36" id="pnum-36" class="marginalized">(3.2)</a></span>
 <code class="sourceCode cpp">S1</code> is a
 <code class="sourceCode cpp"><em>selection-statement</em></code>,
 <code class="sourceCode cpp"><em>iteration-statement</em></code>, or
@@ -3864,19 +3893,19 @@ to the enclosing statement:</p>
 <code class="sourceCode cpp">S2</code> is the
 <code class="sourceCode cpp"><em>init-statement</em></code> of
 <code class="sourceCode cpp">S1</code>,</li>
-<li><span class="marginalizedparent"><a href="#pnum-38" id="pnum-38" class="marginalized">(3.3)</a></span>
+<li><span class="marginalizedparent"><a href="#pnum-37" id="pnum-37" class="marginalized">(3.3)</a></span>
 <code class="sourceCode cpp">S1</code> is a
 <code class="sourceCode cpp"><em>try-block</em></code> and
 <code class="sourceCode cpp">S2</code> is its
 <code class="sourceCode cpp"><em>compound-statement</em></code> or any
 of the <code class="sourceCode cpp"><em>compound-statement</em></code>s
 of its <code class="sourceCode cpp"><em>handler</em></code>s, <span class="rm"><del>or</del></span></li>
-<li><span class="marginalizedparent"><a href="#pnum-39" id="pnum-39" class="marginalized">(3.4)</a></span>
+<li><span class="marginalizedparent"><a href="#pnum-38" id="pnum-38" class="marginalized">(3.4)</a></span>
 <code class="sourceCode cpp">S1</code> encloses a statement
 <code class="sourceCode cpp">S3</code> and
 <code class="sourceCode cpp">S3</code> encloses
 <code class="sourceCode cpp">S2</code><span class="rm"><del>.</del></span> <span class="addu">, or</span></li>
-<li><span class="marginalizedparent"><a href="#pnum-40" id="pnum-40" class="marginalized">(3.5)</a></span> <span class="addu"><code class="sourceCode cpp">S2</code> is the
+<li><span class="marginalizedparent"><a href="#pnum-39" id="pnum-39" class="marginalized">(3.5)</a></span> <span class="addu"><code class="sourceCode cpp">S2</code> is the
 <code class="sourceCode cpp"><em>compound-statement</em></code> of a
 <code class="sourceCode cpp"><em>do-expression</em></code>
 <code class="sourceCode cpp">E</code> ([expr.prim.do]),
@@ -3895,7 +3924,7 @@ a <code class="sourceCode cpp"><em>do-expression</em></code> from a
 loop:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-41" id="pnum-41" class="marginalized">1</a></span> Expression statements have the
+<p><span class="marginalizedparent"><a href="#pnum-40" id="pnum-40" class="marginalized">1</a></span> Expression statements have the
 form</p>
 <div class="sourceCode" id="cb49"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><em>expression-statement</em>:</span>
 <span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <em>expression</em><sub>opt</sub>;</span></code></pre></div>
@@ -3905,11 +3934,13 @@ executed. An expression statement with the expression missing is called
 a <em>null statement</em>. <span class="addu">The
 <code class="sourceCode cpp"><em>expression</em></code> shall not be a
 <code class="sourceCode cpp"><em>do-expression</em></code>.</span></p>
-<p><span id="note-9" class="note addu" data-num="1"><span>[ <em>Note <a href="#note-9">1</a>:</em> </span>A statement beginning with the keyword
+<p><span id="note-8" class="note addu" data-num="1"><span>[ <em>Note <a href="#note-8">1</a>:</em> </span>A statement beginning with the keyword
 <code class="sourceCode cpp"><span class="cf">do</span></code> is always
 parsed as a
 <code class="sourceCode cpp"><span class="cf">do</span></code>-<code class="sourceCode cpp"><span class="cf">while</span></code>
-statement (<a href="https://eel.is/c++draft/stmt.do" title="8.6.3 The do statement">[stmt.do]</a>). A
+statement (<a href="https://eel.is/c++draft/stmt.do" title="8.6.3 The do statement">[stmt.do]</a>) or a
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+statement ([stmt.do.return]). A
 <code class="sourceCode cpp"><em>do-expression</em></code> used as a
 statement must be parenthesized.<span> — <em>end note</em>
 ]</span></span></p>
@@ -3918,16 +3949,16 @@ statement must be parenthesized.<span> — <em>end note</em>
 <p>Add to the grammar in <span>8.8.1 General <a href="https://eel.is/c++draft/stmt.jump.general" title="8.8.1 General">[stmt.jump.general]</a></span>:</p>
 <div class="std">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-42" id="pnum-42" class="marginalized">1</a></span> Jump statements unconditionally
+<p><span class="marginalizedparent"><a href="#pnum-41" id="pnum-41" class="marginalized">1</a></span> Jump statements unconditionally
 transfer control.</p>
 <div class="sourceCode" id="cb50"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><em>jump-statement</em>:</span>
 <span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>    break ;</span>
 <span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>    continue ;</span>
 <span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>    return <em>expr-or-braced-init-list</em><sub>opt</sub> ;</span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a><span class="va">+   do_return <em>expr-or-braced-init-list</em><sub>opt</sub> ;</span></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a><span class="va">+   do return <em>expr-or-braced-init-list</em><sub>opt</sub> ;</span></span>
 <span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>    <em>coroutine-return-statement</em></span>
 <span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>    goto <em>identifier</em> ;</span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-43" id="pnum-43" class="marginalized">2</a></span> […]</p>
+<p><span class="marginalizedparent"><a href="#pnum-42" id="pnum-42" class="marginalized">2</a></span> […]</p>
 </blockquote>
 </div>
 <p>Change <span>8.8.2 The break statement <a href="https://eel.is/c++draft/stmt.break" title="8.8.2 The break statement">[stmt.break]</a></span> to prohibit
@@ -3935,7 +3966,7 @@ its use in <code class="sourceCode cpp"><em>do-expression</em></code>s
 in confusing places:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-44" id="pnum-44" class="marginalized">1</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-43" id="pnum-43" class="marginalized">1</a></span> A
 <code class="sourceCode cpp"><span class="cf">break</span></code>
 statement shall be enclosed by (<a href="https://eel.is/c++draft/stmt.pre" title="8.1 Preamble">[stmt.pre]</a>) an
 <code class="sourceCode cpp"><em>iteration-statement</em></code> (<a href="https://eel.is/c++draft/stmt.iter" title="8.6 Iteration statements">[stmt.iter]</a>), an
@@ -3947,34 +3978,34 @@ statement causes termination of the innermost such enclosing statement;
 control passes to the statement following the terminated statement, if
 any.</p>
 <div class="addu">
-<p><span class="marginalizedparent"><a href="#pnum-45" id="pnum-45" class="marginalized">2</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-44" id="pnum-44" class="marginalized">2</a></span> A
 <code class="sourceCode cpp"><span class="cf">break</span></code>
 statement shall not appear in a
 <code class="sourceCode cpp"><em>do-expression</em></code>
 ([expr.prim.do]) that is a subexpression of:</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-46" id="pnum-46" class="marginalized">(2.1)</a></span> the
+<li><span class="marginalizedparent"><a href="#pnum-45" id="pnum-45" class="marginalized">(2.1)</a></span> the
 <code class="sourceCode cpp"><em>init-statement</em></code>,
 <code class="sourceCode cpp"><em>condition</em></code>, or
 <code class="sourceCode cpp"><em>expression</em></code> of a
 <code class="sourceCode cpp"><span class="cf">for</span></code>
 statement (<a href="https://eel.is/c++draft/stmt.for" title="8.6.4 The for statement">[stmt.for]</a>),</li>
-<li><span class="marginalizedparent"><a href="#pnum-47" id="pnum-47" class="marginalized">(2.2)</a></span> the
+<li><span class="marginalizedparent"><a href="#pnum-46" id="pnum-46" class="marginalized">(2.2)</a></span> the
 <code class="sourceCode cpp"><em>condition</em></code> of a
 <code class="sourceCode cpp"><span class="cf">while</span></code>
 statement (<a href="https://eel.is/c++draft/stmt.while" title="8.6.2 The while statement">[stmt.while]</a>),</li>
-<li><span class="marginalizedparent"><a href="#pnum-48" id="pnum-48" class="marginalized">(2.3)</a></span> the
+<li><span class="marginalizedparent"><a href="#pnum-47" id="pnum-47" class="marginalized">(2.3)</a></span> the
 <code class="sourceCode cpp"><em>init-statement</em></code>,
 <code class="sourceCode cpp"><em>for-range-declaration</em></code>, or
 <code class="sourceCode cpp"><em>for-range-initializer</em></code> of a
 range-based
 <code class="sourceCode cpp"><span class="cf">for</span></code>
 statement (<a href="https://eel.is/c++draft/stmt.ranged" title="8.6.5 The range-based for statement">[stmt.ranged]</a>),</li>
-<li><span class="marginalizedparent"><a href="#pnum-49" id="pnum-49" class="marginalized">(2.4)</a></span> the
+<li><span class="marginalizedparent"><a href="#pnum-48" id="pnum-48" class="marginalized">(2.4)</a></span> the
 <code class="sourceCode cpp"><em>expression</em></code> of a
 <code class="sourceCode cpp"><span class="cf">do</span></code> statement
 (<a href="https://eel.is/c++draft/stmt.do" title="8.6.3 The do statement">[stmt.do]</a>), or</li>
-<li><span class="marginalizedparent"><a href="#pnum-50" id="pnum-50" class="marginalized">(2.5)</a></span> the
+<li><span class="marginalizedparent"><a href="#pnum-49" id="pnum-49" class="marginalized">(2.5)</a></span> the
 <code class="sourceCode cpp"><em>init-statement</em></code> or
 <code class="sourceCode cpp"><em>condition</em></code> of a
 <code class="sourceCode cpp"><span class="cf">switch</span></code>
@@ -3994,36 +4025,36 @@ statement is also within the same
 similarly:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-51" id="pnum-51" class="marginalized">1</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-50" id="pnum-50" class="marginalized">1</a></span> A
 <code class="sourceCode cpp"><span class="cf">continue</span></code>
 statement shall be enclosed by (<a href="https://eel.is/c++draft/stmt.pre" title="8.1 Preamble">[stmt.pre]</a>) an
 <code class="sourceCode cpp"><em>iteration-statement</em></code> (<a href="https://eel.is/c++draft/stmt.iter" title="8.6 Iteration statements">[stmt.iter]</a>) or an
 <code class="sourceCode cpp"><em>expansion-statement</em></code> (<a href="https://eel.is/c++draft/stmt.expand" title="8.7 Expansion statements">[stmt.expand]</a>). […]</p>
 <div class="addu">
-<p><span class="marginalizedparent"><a href="#pnum-52" id="pnum-52" class="marginalized">2</a></span> A
+<p><span class="marginalizedparent"><a href="#pnum-51" id="pnum-51" class="marginalized">2</a></span> A
 <code class="sourceCode cpp"><span class="cf">continue</span></code>
 statement shall not appear in a
 <code class="sourceCode cpp"><em>do-expression</em></code>
 ([expr.prim.do]) that is a subexpression of:</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-53" id="pnum-53" class="marginalized">(2.1)</a></span> the
+<li><span class="marginalizedparent"><a href="#pnum-52" id="pnum-52" class="marginalized">(2.1)</a></span> the
 <code class="sourceCode cpp"><em>init-statement</em></code>,
 <code class="sourceCode cpp"><em>condition</em></code>, or
 <code class="sourceCode cpp"><em>expression</em></code> of a
 <code class="sourceCode cpp"><span class="cf">for</span></code>
 statement (<a href="https://eel.is/c++draft/stmt.for" title="8.6.4 The for statement">[stmt.for]</a>),</li>
-<li><span class="marginalizedparent"><a href="#pnum-54" id="pnum-54" class="marginalized">(2.2)</a></span> the
+<li><span class="marginalizedparent"><a href="#pnum-53" id="pnum-53" class="marginalized">(2.2)</a></span> the
 <code class="sourceCode cpp"><em>condition</em></code> of a
 <code class="sourceCode cpp"><span class="cf">while</span></code>
 statement (<a href="https://eel.is/c++draft/stmt.while" title="8.6.2 The while statement">[stmt.while]</a>),</li>
-<li><span class="marginalizedparent"><a href="#pnum-55" id="pnum-55" class="marginalized">(2.3)</a></span> the
+<li><span class="marginalizedparent"><a href="#pnum-54" id="pnum-54" class="marginalized">(2.3)</a></span> the
 <code class="sourceCode cpp"><em>init-statement</em></code>,
 <code class="sourceCode cpp"><em>for-range-declaration</em></code>, or
 <code class="sourceCode cpp"><em>for-range-initializer</em></code> of a
 range-based
 <code class="sourceCode cpp"><span class="cf">for</span></code>
 statement (<a href="https://eel.is/c++draft/stmt.ranged" title="8.6.5 The range-based for statement">[stmt.ranged]</a>), or</li>
-<li><span class="marginalizedparent"><a href="#pnum-56" id="pnum-56" class="marginalized">(2.4)</a></span> the
+<li><span class="marginalizedparent"><a href="#pnum-55" id="pnum-55" class="marginalized">(2.4)</a></span> the
 <code class="sourceCode cpp"><em>expression</em></code> of a
 <code class="sourceCode cpp"><span class="cf">do</span></code> statement
 (<a href="https://eel.is/c++draft/stmt.do" title="8.6.3 The do statement">[stmt.do]</a>)</li>
@@ -4037,77 +4068,94 @@ statement is also within the same
 </blockquote>
 </div>
 <p>Add a new subclause [stmt.do.return] “The
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement” after <span>8.8.5 The co_return statement <a href="https://eel.is/c++draft/stmt.return.coroutine" title="8.8.5 The co_return statement">[stmt.return.coroutine]</a></span>:</p>
 <div class="std wording">
 <blockquote>
 <div class="addu">
 <p><strong>The
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement [stmt.do.return]</strong></p>
-<p><span class="marginalizedparent"><a href="#pnum-57" id="pnum-57" class="marginalized">1</a></span> A
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
-statement shall appear only within the
+<p><span class="marginalizedparent"><a href="#pnum-56" id="pnum-56" class="marginalized">1</a></span> A
+<code class="sourceCode cpp"><em>statement</em></code> that begins with
+the tokens
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+is a
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
+statement if it appears within the
 <code class="sourceCode cpp"><em>compound-statement</em></code> of a
 <code class="sourceCode cpp"><em>do-expression</em></code>
-([expr.prim.do]), and not within an intervening
+([expr.prim.dp]) and not within an intervening
 <code class="sourceCode cpp"><em>lambda-expression</em></code> or
 function body. The innermost such
 <code class="sourceCode cpp"><em>do-expression</em></code> is the
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement’s <em>associated</em>
-<code class="sourceCode cpp"><em>do-expression</em></code>.</p>
-<div id="example-5" class="example" data-num="1">
-<span>[ <em>Example <a href="#example-5">1</a>:</em> </span>
-<div class="sourceCode" id="cb51"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> f<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">do</span> <span class="op">{</span></span>
-<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> g <span class="op">=</span> <span class="op">[]()</span> <span class="op">{</span></span>
-<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>            <span class="kw">do_return</span> <span class="dv">1</span><span class="op">;</span>        <span class="co">// error: crosses lambda boundary</span></span>
-<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">};</span></span>
-<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">do_return</span> <span class="dv">2</span><span class="op">;</span>            <span class="co">// OK</span></span>
-<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">};</span></span>
-<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<code class="sourceCode cpp"><em>do-expression</em></code>. Otherwise,
+such a <code class="sourceCode cpp"><em>statement</em></code> is a
+<code class="sourceCode cpp"><span class="cf">do</span></code> statement
+(<a href="https://eel.is/c++draft/stmt.do" title="8.6.3 The do statement">[stmt.do]</a>).</p>
+<div id="example-6" class="example" data-num="1">
+<span>[ <em>Example <a href="#example-6">1</a>:</em> </span>
+<div class="sourceCode" id="cb51"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> f<span class="op">(</span><span class="dt">int</span> a<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> a<span class="op">;</span> <span class="cf">while</span><span class="op">(</span>a<span class="op">);</span>      <span class="co">// OK, do statement whose substatement is a return statement</span></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> g<span class="op">(</span><span class="dt">int</span> a<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="cf">do</span> <span class="op">{</span></span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> h <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> b<span class="op">){</span></span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">do</span> <span class="cf">return</span> b<span class="op">;</span>        <span class="co">// error: do statement without while</span></span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">};</span></span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> a<span class="op">;</span> <span class="cf">while</span><span class="op">(</span>a<span class="op">);</span>  <span class="co">// OK, do return statement followed by a while statement</span></span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
-<p><span class="marginalizedparent"><a href="#pnum-58" id="pnum-58" class="marginalized">2</a></span> The
+<p><span class="marginalizedparent"><a href="#pnum-57" id="pnum-57" class="marginalized">2</a></span> The
 <code class="sourceCode cpp"><em>expr-or-braced-init-list</em></code> of
-a <code class="sourceCode cpp"><span class="kw">do_return</span></code>
+a
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement is called its operand. A
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement with no operand shall be used only if its associated
 <code class="sourceCode cpp"><em>do-expression</em></code> has type
 <code class="sourceCode cpp"><em>cv</em> <span class="dt">void</span></code>.
-A <code class="sourceCode cpp"><span class="kw">do_return</span></code>
+A
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement with an operand of type
 <code class="sourceCode cpp"><span class="dt">void</span></code> shall
 be used only if its associated
 <code class="sourceCode cpp"><em>do-expression</em></code> has type
 <code class="sourceCode cpp"><em>cv</em> <span class="dt">void</span></code>.
-A <code class="sourceCode cpp"><span class="kw">do_return</span></code>
+A
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement with any other operand shall be used only if its associated
 <code class="sourceCode cpp"><em>do-expression</em></code> has type
 other than
 <code class="sourceCode cpp"><em>cv</em> <span class="dt">void</span></code>;
 the
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement initializes the returned reference or prvalue result object of
 its associated
 <code class="sourceCode cpp"><em>do-expression</em></code> by
 copy-initialization (<a href="https://eel.is/c++draft/dcl.init" title="9.5 Initializers">[dcl.init]</a>) from the operand.</p>
-<p><span class="marginalizedparent"><a href="#pnum-59" id="pnum-59" class="marginalized">3</a></span> A
-<code class="sourceCode cpp"><span class="kw">do_return</span></code>
+<p><span class="marginalizedparent"><a href="#pnum-58" id="pnum-58" class="marginalized">3</a></span> A
+<code class="sourceCode cpp"><span class="cf">do</span> <span class="cf">return</span></code>
 statement that binds</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-60" id="pnum-60" class="marginalized">(3.1)</a></span> a returned reference or</li>
-<li><span class="marginalizedparent"><a href="#pnum-61" id="pnum-61" class="marginalized">(3.2)</a></span> a constituent reference (<a href="https://eel.is/c++draft/intro.object" title="6.8.2 Object model">[intro.object]</a>) of a returned object</li>
+<li><span class="marginalizedparent"><a href="#pnum-59" id="pnum-59" class="marginalized">(3.1)</a></span> a returned reference or</li>
+<li><span class="marginalizedparent"><a href="#pnum-60" id="pnum-60" class="marginalized">(3.2)</a></span> a constituent reference (<a href="https://eel.is/c++draft/intro.object" title="6.8.2 Object model">[intro.object]</a>) of a returned object</li>
 </ul>
 <p>to a temporary expression (<a href="https://eel.is/c++draft/class.temporary" title="6.8.7 Temporary objects">[class.temporary]</a>) is
 ill-formed.</p>
-<div id="example-6" class="example" data-num="2">
-<span>[ <em>Example <a href="#example-6">2</a>:</em> </span>
+<div id="example-7" class="example" data-num="2">
+<span>[ <em>Example <a href="#example-7">2</a>:</em> </span>
 <div class="sourceCode" id="cb52"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">&amp;</span> f<span class="op">();</span></span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="kw">const</span><span class="op">&amp;</span> <span class="op">{</span> <span class="kw">do_return</span> f<span class="op">();</span> <span class="op">};</span>     <span class="co">// OK</span></span>
-<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="kw">const</span><span class="op">&amp;</span> <span class="op">{</span> <span class="kw">do_return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">};</span>      <span class="co">// error: binds reference to temporary</span></span></code></pre></div>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> g<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="kw">const</span><span class="op">&amp;</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> f<span class="op">();</span> <span class="op">};</span>     <span class="co">// OK</span></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="kw">const</span><span class="op">&amp;</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">42</span><span class="op">;</span> <span class="op">};</span>      <span class="co">// error: binds reference to temporary</span></span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
 </div>

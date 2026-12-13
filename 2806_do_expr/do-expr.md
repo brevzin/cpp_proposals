@@ -23,7 +23,7 @@ highlighting:
 
 # Revision History {- .unlisted .collapsed}
 
-Since [@P2806R5], changed `do_return` back to `do return`.
+Since [@P2806R5], changed `do_return` back to `do return`. Restricted `do` expressions to appear only within function bodies after Búzios.
 
 Since [@P2806R4], rewrote prose, and removed the implicit last value option introduced in the previous revision.
 
@@ -41,11 +41,11 @@ We propose the addition of a new kind of expression, called a `do` expression. I
 
 ::: std
 ```cpp
-int x = do { do_return 42; };
+int x = do { do return 42; };
 ```
 :::
 
-A `do` expression consists of a sequence of statements, but is still, itself, an expression (and thus has a value and a type). It is similar to an immediately invoked lambda with a capture of `[&]`, except using the `do_return` keyword to produce a value instead of `return`.
+A `do` expression consists of a sequence of statements, but is still, itself, an expression (and thus has a value and a type). It is similar to an immediately invoked lambda with a capture of `[&]`, except using a `do return` statement to produce a value instead of `return`.
 
 # Introduction
 
@@ -74,7 +74,7 @@ auto x = [&]{
 auto x = do {
     S1;
     S2;
-    do_return E;
+    do return E;
 };
 ```
 </td>
@@ -114,15 +114,17 @@ There are a lot of interesting rules that we need to discuss about a `do` expres
 
 A `do` expression does introduce a new block scope - as the braces might suggest. But it does _not_ introduce a new function scope. There is no new stack frame. Which is what allows external control flow to work (see below).
 
-## `do_return` statement
+## `do return` statement
 
-The new `do_return` statement has the same form as the `return` statement we have today: `do_return $expr-or-braced-init-list$@~opt~@;`. Its behavior corresponds closely to that of `return`, in unsurprising ways - `do_return` yields from a `do` expression in the same way that `return` returns from a function.
+The new `do return` statement has the same form as the `return` statement we have today: `do return $expr-or-braced-init-list$@~opt~@;`. Its behavior corresponds closely to that of `return`, in unsurprising ways - `do return` yields from a `do` expression in the same way that `return` returns from a function.
 
-While `do_return $value$;` and `return $value$;` do look quite close together and mean fairly different things, the leading `do` we think should be sufficiently clear, and we think it is a good spelling for this statement.
+While `do return $value$;` and `return $value$;` do look quite close together and mean fairly different things, the leading `do` we think should be sufficiently clear, and we think it is a good spelling for this statement.
+
+Since `do` and `return` are already keywords, this spelling does not require a new keyword. The tokens `do return` can already begin a `do`-`while` loop today, but an especially useless one (`do return; while (cond)` is just a strange way of writing `return;`). Within a `do` expression, we simply disambiguate in favor of a `do return` statement. No existing code changes meaning (see [grammar disambiguation](#grammar-disambiguation)).
 
 Other alternative spellings we've considered:
 
-* `do return` (in the previous revision of this paper, which has an ambiguity with `do ... while` loops)
+* `do_return` (in previous revisions of this paper, which avoids any interaction with `do`-`while` loops, but requires a new keyword, breaking existing code that uses `do_return` as an identifier. Such code does exist and strikes us as very reasonable. For instance, when writing a compiler, one could handle various statements by calling all of your handles `do_$keyword$` — which can give you functions like `do_break`, `do_continue`, and `do_return`).
 * `do_yield` (presented to EWG in Issaquah as the initial pre-publication draft of this proposal)
 * `do yield`
 * `do break` (similarly to `return`, we are breaking out of this expression, but is less likely to conflict since `break` is less likely to be used than `return` and also the corresponding `break $value$;` is invalid today)
@@ -131,19 +133,19 @@ Other alternative spellings we've considered:
 
 ## Type and Value Category
 
-The expression `do { do_return 42; }` is a prvalue of type `int`. We deduce the type from all of the (non-discarded) `do_return` statements, in the same way that `auto` return type deduction works for functions and lambdas.
+The expression `do { do return 42; }` is a prvalue of type `int`. We deduce the type from all of the (non-discarded) `do return` statements, in the same way that `auto` return type deduction works for functions and lambdas.
 
 An explicit `$trailing-return-type$` can be provided to override this:
 
 ::: std
 ```cpp
-do -> long { do_return 42; }
+do -> long { do return 42; }
 ```
 :::
 
-If no (non-discarded) `do_return` statement appears in the body of the `do` expression, or every (non-discarded) `do_return` statement is of the form `do_return;`, then the expression is a prvalue of type `void`.
+If no (non-discarded) `do return` statement appears in the body of the `do` expression, or every (non-discarded) `do return` statement is of the form `do return;`, then the expression is a prvalue of type `void`.
 
-Falling off the end of a `do` expression behaves like an implicit `do_return;` - if this is incompatible with the type of the `do` expression, the expression is ill-formed. This is the one key difference with functions: this case is not undefined behavior. This will be discussed in more detail later.
+Falling off the end of a `do` expression behaves like an implicit `do return;` - if this is incompatible with the type of the `do` expression, the expression is ill-formed. This is the one key difference with functions: this case is not undefined behavior. This will be discussed in more detail later.
 
 This makes the pattern matching cases [@P2688R4] work pretty naturally:
 
@@ -167,7 +169,7 @@ x match {
 ```
 :::
 
-Here, the whole `match` expression has type `void` because each arm has type `void` because none of the `do` expressions have a `do_return` statement.
+Here, the whole `match` expression has type `void` because each arm has type `void` because none of the `do` expressions have a `do return` statement.
 
 Yes, this requires an extra `do` for each arm, but it means we have a language that's much easier to explain because it's consistent - `do { cout << "don't care"; }` is a `void` expression in _any_ context. We don't have a `$compound-statement$` that happens to be a `void` expression just in this one spot.
 
@@ -197,7 +199,7 @@ Here, the existing pattern matching cannot support a `$braced-init-list$` becaus
 
 ## Copy Elision
 
-All the rules for initializing from `do` expression, and the way the expression that appears in a `do_return` statement is treated, are the same as what the rules are for `return`.
+All the rules for initializing from `do` expression, and the way the expression that appears in a `do return` statement is treated, are the same as what the rules are for `return`.
 
 Implicit move applies, for variables declared within the body of the `do` expression. In the following example, `r` is an unparenthesized `$id-expression$` that names an automatic storage variable declared within the statement, so it's implicitly moved:
 
@@ -205,7 +207,7 @@ Implicit move applies, for variables declared within the body of the `do` expres
 std::string s = do {
     std::string r = "hello";
     r += "world";
-    do_return r;
+    do return r;
 };
 ```
 
@@ -229,7 +231,7 @@ For a `do` expression, we have two different directions where we can escape (in 
 
 Additionally, for point (4) while we could simply (for consistency) propagate the same rules for falling-off-the-end as functions, then lambdas (C++11), then coroutines (C++20), we would like to consider not introducing another case for undefined behavior here. We would prefer that if an implementation cannot prove that control doesn't fall off the end of a function, that the user simply provide more information themselves (e.g. in the form of a call to `std::unreachable()`, which worst-case just adds clarity to the situation explicitly).
 
-That is, the rule we propose is that the implementation form a control flow graph of the `do` expression and consider each one of the six escaping kinds described above. All (non-discarded) `do_return` statements (including the implicit `do_return;` introduced by falling off the end, if the implementation cannot prove that it does not happen) need to either have the same type (if no `$trailing-return-type$`) or be compatible with the provided return type (if provided). Anything else is ill-formed.
+That is, the rule we propose is that the implementation form a control flow graph of the `do` expression and consider each one of the six escaping kinds described above. All (non-discarded) `do return` statements (including the implicit `do return;` introduced by falling off the end, if the implementation cannot prove that it does not happen) need to either have the same type (if no `$trailing-return-type$`) or be compatible with the provided return type (if provided). Anything else is ill-formed.
 
 Let's go through some examples.
 
@@ -239,9 +241,9 @@ Let's go through some examples.
 ```cpp
 auto a = do {
     if ($cond$) {
-        do_return 1;
+        do return 1;
     } else {
-        do_return 2;
+        do return 2;
     }
 };
 ```
@@ -250,9 +252,9 @@ auto a = do {
 ```cpp
 auto b = do {
     if ($cond$) {
-        do_return 1;
+        do return 1;
     } else {
-        do_return 2.0;
+        do return 2.0;
     }
 };
 ```
@@ -261,10 +263,10 @@ auto b = do {
 ```cpp
 auto c = do {
     if ($cond$) {
-        do_return 1;
+        do return 1;
     }
 
-    do_return 2;
+    do return 2;
 };
 ```
 </td><td>OK: Similar to `a`, all yielding control paths yield the same type. There is no falling off the end here, it is not important that a yielding `if` has an `else`.</td></tr>
@@ -272,25 +274,25 @@ auto c = do {
 ```cpp
 auto d = do {
     if ($cond$) {
-        do_return 1;
+        do return 1;
     }
 };
 ```
-</td><td>Ill-formed: There are two yielding control paths here: the `do_return 1;` and the implicit `do_return;` from falling off the end, those types are incompatible. The equivalent in functions and coroutines would be undefined behavior if `$cond$` is `false`.</td></tr>
+</td><td>Ill-formed: There are two yielding control paths here: the `do return 1;` and the implicit `do return;` from falling off the end, those types are incompatible. The equivalent in functions and coroutines would be undefined behavior if `$cond$` is `false`.</td></tr>
 <tr><td>
 ```cpp
 int e = (do {
     if ($cond$) {
-        do_return;
+        do return;
     }
 }, 1);
 ```
-</td><td>OK: As above, there are two yielding control paths here, but both the explicit and the implicit ones are `do_return;` which are compatible.</tr>
+</td><td>OK: As above, there are two yielding control paths here, but both the explicit and the implicit ones are `do return;` which are compatible.</tr>
 <tr><td>
 ```cpp
 int f = do {
     if ($cond$) {
-        do_return 1;
+        do return 1;
     }
 
     throw 2;
@@ -302,7 +304,7 @@ int f = do {
 int outer() {
     int g = do {
         if ($cond$) {
-            do_return 1;
+            do return 1;
         }
 
         return 3;
@@ -314,7 +316,7 @@ int outer() {
 ```cpp
 int h = do {
     if ($cond$) {
-        do_return 1;
+        do return 1;
     }
 
     std::abort();
@@ -332,9 +334,9 @@ enum Color {
 void func(Color c) {
     std::string_view name = do {
         switch (c) {
-        case Red:   do_return "Red"sv;
-        case Green: do_return "Green"sv;
-        case Blue:  do_return "Blue"sv;
+        case Red:   do return "Red"sv;
+        case Green: do return "Green"sv;
+        case Blue:  do return "Blue"sv;
         }
     };
 }
@@ -351,21 +353,21 @@ void func() {
 
             for ($something$) {
                 if ($cond$) {
-                    do_return 1;
+                    do return 1;
                 }
             }
 
-            do_return 2;
+            do return 2;
         };
     }
 }
 ```
-</td><td>OK: The first `break` escapes the `do` expression and breaks from the outer loop. Otherwise, we have two yielding statements which both yield `int`. If the `do_return 2;` statement did not exist, this would be ill-formed unless the compiler could prove that the loop itself did not terminate.
+</td><td>OK: The first `break` escapes the `do` expression and breaks from the outer loop. Otherwise, we have two yielding statements which both yield `int`. If the `do return 2;` statement did not exist, this would be ill-formed unless the compiler could prove that the loop itself did not terminate.
 
-If the loop were `for (;;)`, then the lack of `do_return 2;` would be fine - but anything more complicated than that would require some kind of final yield (or `throw`, etc.)</td></tr>
+If the loop were `for (;;)`, then the lack of `do return 2;` would be fine - but anything more complicated than that would require some kind of final yield (or `throw`, etc.)</td></tr>
 </table>
 
-To reiterate: the implementation produces a control flow graph of the `do` expression and considers all yielding statements (*including* the implicit `do_return;` on falling off the end, if the implementation considers that to be a possible path) in order to determine correctness of the statement-expression. The kinds of control flow that escape the statement entirely (exceptions, `return`, `break`, `continue`, `co_return`) do not need to be considered for purposes of consistency of yields (since they do not yield values).
+To reiterate: the implementation produces a control flow graph of the `do` expression and considers all yielding statements (*including* the implicit `do return;` on falling off the end, if the implementation considers that to be a possible path) in order to determine correctness of the statement-expression. The kinds of control flow that escape the statement entirely (exceptions, `return`, `break`, `continue`, `co_return`) do not need to be considered for purposes of consistency of yields (since they do not yield values).
 
 ### `noreturn` functions
 
@@ -377,13 +379,13 @@ But there's one kind of escaping control flow that it _does not_ currently recog
 ```cpp
 int i = do {
     if ($cond$) {
-        do_return 5;
+        do return 5;
     }
 
     std::abort();
 
     // we know control flow never gets here, so we should not need to
-    // insert an implicit "do_return;"
+    // insert an implicit "do return;"
 };
 ```
 :::
@@ -414,7 +416,7 @@ int i = do -> int {
 ```
 :::
 
-This is weird, but might end up as a result of template instantiation where maybe other control paths (guarded with an `if constexpr`) actually had `do_return` statements in them. So it needs to be allowed.
+This is weird, but might end up as a result of template instantiation where maybe other control paths (guarded with an `if constexpr`) actually had `do return` statements in them. So it needs to be allowed.
 
 It does lead to an interesting question: what is `decltype(do { return; })`? We already define `decltype(throw 42)` to be `void`, so would this also be `void`? It's kind of an odd choice, and it would be nice if we had a specific type for an escaping expression. While we could come up with the right language facility to allow the conditional operator (`?:`) and pattern matching to work correctly by ignoring arms that are always-escaping, user-defined code would have no way of differentiating between a real void expression (`std::print("Hello {}!", "EWG")` is actually an expression of type `void`) and an artificial one (`std::abort()` is not really the same thing).
 
@@ -439,7 +441,7 @@ Jumping *out* of a `do` expression is potentially useful though, in the same way
                     goto done;
                 }
 
-                do_return $value$;
+                do return $value$;
             };
         }
     }
@@ -493,10 +495,10 @@ Let's start with this example:
 ```cpp
 int i = do {
         std::lock_guard _(mtx);
-        do_return get(0);
+        do return get(0);
     } + do {
         std::lock_guard _(mtx);
-        do_return get(1);
+        do return get(1);
     };
 ```
 :::
@@ -522,7 +524,7 @@ With `do` expressions, it would be tempting to implement a `TRY` macro similar t
     if (not __r) {                              \
         return std::unexpected(__r.error());    \
     }                                           \
-    do_return *__r;                             \
+    do return *__r;                             \
 }
 
 auto do_something() -> std::expected<int, std::string> {
@@ -544,7 +546,7 @@ auto do_something() -> std::expected<int, std::string> {
         if (not __r) {
             return std::unexpected(__r.error());
         }
-        do_return *__r;
+        do return *__r;
     });
     return value;
 }
@@ -568,7 +570,7 @@ do [__r=expr] -> decltype(auto) {
     if (not __r) {
         return std::unexpected(__r.error());
     }
-    do_return *FWD(__r);
+    do return *FWD(__r);
 }
 ```
 
@@ -578,7 +580,7 @@ do (auto&& __r = expr;) -> decltype(auto) {
     if (not __r) {
         return std::unexpected(__r.error());
     }
-    do_return *FWD(__r);
+    do return *FWD(__r);
 }
 ```
 :::
@@ -602,7 +604,7 @@ do [__r=expr] -> decltype(auto) {
     if (not __r) {
         return std::unexpected(__r.error());
     }
-    do_return *FWD(__r);
+    do return *FWD(__r);
 }
 ```
 
@@ -613,7 +615,7 @@ expr match -> decltype(auto) {
         if (not __r) {
             return std::unexpected(__r.error());
         }
-        do_return *FWD(__r);
+        do return *FWD(__r);
     }
 }
 ```
@@ -642,7 +644,7 @@ auto f() -> void {
     T const& r2 = []() -> T const& { return prvalue(); }();
 
     // lifetime extension??
-    T const& r3 = do -> T const& { do_return prvalue(); };
+    T const& r3 = do -> T const& { do return prvalue(); };
 }
 ```
 :::
@@ -661,18 +663,18 @@ auto prvalue() -> T;
 auto g(bool c) -> void {
     T const& r4 = do -> T const& {
         if (c) {
-            do_return lvalue();
+            do return lvalue();
         } else {
-            do_return prvalue();
+            do return prvalue();
         }
     };
 
     T const& r5 = do -> T const& {
         if (c) {
-            do_return lvalue();
+            do return lvalue();
         } else {
             T x = prvalue();
-            do_return x;
+            do return x;
         }
     };
 }
@@ -698,9 +700,9 @@ We have to disambiguate between a `do` expression and a `do`-`while` loop.
 
 In an expression-only context, the latter isn't possible, so we're fine there.
 
-In a statement context, a `do` expression is completely pointless - you can just write statements. So we disambiguate in favor of the `do`-`while` loop. If somebody really, for some reason, wants to write a `do` expression statement, they can parenthesize it: `(do { do_return 42; });`. A statement that begins with a `(` has to then be an expression, so we're now in an expression-only context.
+In a statement context, a `do` expression is completely pointless - you can just write statements. So we disambiguate in favor of the `do`-`while` loop. If somebody really, for some reason, wants to write a `do` expression statement, they can parenthesize it: `(do { do return 42; });`. A statement that begins with a `(` has to then be an expression, so we're now in an expression-only context.
 
-A previous iteration of the paper used `do return` (with a space), which would lead to an ambiguity in the following in the context of a `do` expression:
+We also have to disambiguate between a `do return` statement and a `do`-`while` loop whose body is an unbraced `return` statement:
 
 ::: std
 ```cpp
@@ -708,13 +710,15 @@ do return $value$; while ($cond$);
 ```
 :::
 
-This could have been parsed as a `do return` statement followed by an infinite loop (that would never be executed because we've already returned out of the expression) or as a `do`-`while` loop containing a single, unbraced, return statement. If we use the `do_return` spelling, there's no such ambiguity, since the above can only be a `do ... while` loop.
+This could be parsed as a `do return` statement followed by an infinite loop (that would never be executed because we've already returned out of the expression) or as a `do`-`while` loop containing a single, unbraced, return statement. The rule we propose is simple: within a `do` expression (and not within a nested lambda or function body), a statement beginning with `do return` is a `do return` statement. Everywhere else, it is a `do`-`while` loop, as it is today.
+
+Since `do` expressions are new, this does not change the meaning of any existing code. The only code that is affected is a `do`-`while` loop whose body is an unbraced `return` statement, written inside of a `do` expression. Such a loop is already pointless — its body runs exactly once — and it can still be written by adding braces: `do { return $value$; } while ($cond$);`  Implementations can warn on a `do return` statement that is immediately followed by `while`, and our implementation does so.
 
 Also because we would unconditionally parse a statement as beginning with `do` as a `do`-`while` loop, code like this would not work:
 
 ::: std
 ```cpp
-do { do_return X{}; }.foo();
+do { do return X{}; }.foo();
 ```
 :::
 
@@ -753,7 +757,7 @@ auto bar(int i) -> std::expected<int, E> {
         if (not r) {
             return std::unexpected(r.error());
         }
-        do_return *r;
+        do return *r;
     };
 
     return j * j;
@@ -763,11 +767,11 @@ auto bar(int i) -> std::expected<int, E> {
 
 In the simple cases, implicit last value (on the left) will be shorter than an explicit return (on the right). But implicit last value is more limited. We cannot do early return (by design), which means that a `do` expression would not be able to return from a loop either. We would have to extend the language to support `if` expressions, so that at the very least the first example above could be made easier - which would add more complexity to the design.
 
-Which is to say — the `do_return` statement is still a valuable and necessary addition, given that we do not have `if` or loop expressions, and we are unlikely to add them.
+Which is to say — the `do return` statement is still a valuable and necessary addition, given that we do not have `if` or loop expressions, and we are unlikely to add them.
 
-However, for many common uses of `do` expressions, we don't actually need early return, so paying the syntactic cost might seem unnecessary. Which is why [@P2806R4] proposed both `do_return` and implicit last value.
+However, for many common uses of `do` expressions, we don't actually need early return, so paying the syntactic cost might seem unnecessary. Which is why [@P2806R4] proposed both `do return` and implicit last value.
 
-On the other hand, as you can tell from the above example, `do` expressions are useful precisely when you want to have at least one statement. Otherwise, you'd just write `E` — nobody is writing `do { E }`. And once you have at least one statement, you're likely formatting your `do` expression across multiple lines. Once you do that though, is there really any syntactic/visual noise benefit of being able to avoid the `do_return`? It's already on its own line. Making that line shorter doesn't seem like it has any value at all. Regardless of any other issues with this idea (such as inconsistency with lambdas, wherein being able to omit `return` actually does seem quite valuable). As such, this proposal now proposes that the only way to produce a value from a `do` expression is through the `do_return` statement.
+On the other hand, as you can tell from the above example, `do` expressions are useful precisely when you want to have at least one statement. Otherwise, you'd just write `E` — nobody is writing `do { E }`. And once you have at least one statement, you're likely formatting your `do` expression across multiple lines. Once you do that though, is there really any syntactic/visual noise benefit of being able to avoid the `do return`? It's already on its own line. Making that line shorter doesn't seem like it has any value at all. Regardless of any other issues with this idea (such as inconsistency with lambdas, wherein being able to omit `return` actually does seem quite valuable). As such, this proposal now proposes that the only way to produce a value from a `do` expression is through the `do return` statement.
 
 Note that Rust also allows both (you can label a block expression and then `break` out of it).
 
@@ -792,9 +796,9 @@ GCC has had an extension called [statement-expressions](https://gcc.gnu.org/onli
 do {
     int y = foo();
     if (y > 0) {
-        do_return y;
+        do return y;
     } else {
-        do_return -y;
+        do return -y;
     }
 }
 ```
@@ -848,32 +852,7 @@ This is [implemented in clang](https://github.com/brevzin/llvm-project/commit/ca
 
 # Wording
 
-## Lex / Intro
-
-Add the keyword `do_return` to the table of keywords in [lex.key]{.sref}:
-
-::: std
-```diff
-  constinit
-  const_cast
-  continue
-  contract_assert
-  co_await
-  co_return
-  co_yield
-  decltype
-  default
-  delete
-  do
-+ do_return
-  double
-  dynamic_cast
-  else
-  enum
-  explicit
-  export
-```
-:::
+## Intro
 
 Add a note to [intro.execution]{.sref}:
 
@@ -922,9 +901,9 @@ Extend the rule for move-eligible expressions in [expr.prim.id.unqual]{.sref}:
 [15]{.pnum} An *implicitly movable entity* is a variable with automatic storage duration that is either a non-volatile object or an rvalue reference to a non-volatile object type. An `$id-expression$` or `$splice-expression$` ([expr.prim.splice]) is *move-eligible* if
 
 * [15.1]{.pnum} it designates an implicitly movable entity,
-* [15.2]{.pnum} it is the (possibly parenthesized) operand of a `return` ([stmt.return]) [or]{.rm} [,]{.addu} `co_return` ([stmt.return.coroutine])[, or `do_return` ([stmt.do.return])]{.addu} statement, or of a `$throw-expression$` ([expr.throw]), and
+* [15.2]{.pnum} it is the (possibly parenthesized) operand of a `return` ([stmt.return]) [or]{.rm} [,]{.addu} `co_return` ([stmt.return.coroutine])[, or `do return` ([stmt.do.return])]{.addu} statement, or of a `$throw-expression$` ([expr.throw]), and
 * [15.3]{.pnum} each intervening scope between the declaration of the entity and the innermost enclosing scope of the expression is a block scope and, for a `$throw-expression$`, is not the block scope of a `$try-block$` or `$function-try-block$`[, and]{.addu}
-* [15.4]{.pnum} [for a `do_return` statement, the entity belongs to the block scope of the `$compound-statement$` of its associated `$do-expression$` ([stmt.do.return]), or to a block scope contained by that block scope.]{.addu}
+* [15.4]{.pnum} [for a `do return` statement, the entity belongs to the block scope of the `$compound-statement$` of its associated `$do-expression$` ([stmt.do.return]), or to a block scope contained by that block scope.]{.addu}
 :::
 
 Add a new clause [expr.prim.do] after [expr.prim.req.nested]{.sref}:
@@ -933,7 +912,7 @@ Add a new clause [expr.prim.do] after [expr.prim.req.nested]{.sref}:
 ::: addu
 **Do expressions [expr.prim.do]**
 
-[1]{.pnum} A *do-expression* provides a way to combine multiple statements into a single expression without introducing a new function scope. A `do_return` statement ([stmt.do.return]) produces the result of the `$do-expression$`. Other jump statements can transfer control out of a `$do-expression$` without producing a value.
+[1]{.pnum} A *do-expression* provides a way to combine multiple statements into a single expression without introducing a new function scope. A `do return` statement ([stmt.do.return]) produces the result of the `$do-expression$`. Other jump statements can transfer control out of a `$do-expression$` without producing a value.
 
 ::: example
 ```cpp
@@ -942,7 +921,7 @@ constexpr int f(int i) {
         if (i % 2 != 0) {
             return -1;              // returns from f
         }
-        do_return i / 2;            // produces the value of the do-expression
+        do return i / 2;            // produces the value of the do-expression
     };
     return half;
 }
@@ -967,18 +946,44 @@ $init-hoist$:
     $identifier$ $initializer$
 ```
 
+[#]{.pnum} The innermost enclosing scope of a `$do-expression$` shall be a block scope ([basic.scope.block]).
+
+::: example
+```cpp
+int a = do { do return 1; };                       // error: namespace scope
+
+struct S {
+    static constexpr int b = do { do return 2; };  // error: class scope
+    int c = do { do return 3; };                   // error: class scope
+    int d = []{ return do { do_return 4; }; }();   // OK
+    S() : c(do { do return 5; }) { }               // error: function parameter scope
+};
+
+void f(int e = do { do return 6; });               // error: function parameter scope
+
+void g() {
+    int h = do { do return 7; };                   // OK
+    static int i = do { do return 8; };            // OK
+    struct L {
+        int j = do { do return 9; };               // error: class scope
+    };
+    auto k = [](int m = do { do return 10; }) { }; // error: function parameter scope
+}
+```
+:::
+
 [#]{.pnum} The `$init-hoist-introducer$`, if any, of a `$do-expression$` allows declarations to be introduced within an expression. A `$do-expression$` with an `$init-hoist-introducer$` introduces a block scope ([basic.scope.block]) that includes the `$init-hoist-list$` and the `$compound-statement$`. Each `$init-hoist$` declares a variable; its type is deduced as if from a declaration of the form `auto&& $init-hoist$ ;` ([dcl.spec.auto]), and the variable is so initialized. The point of declaration of the `$identifier$` of an `$init-hoist$` is immediately after its `$initializer$` ([basic.scope.pdecl]). The variables declared by the `$init-hoist-list$` are initialized in order before the `$compound-statement$` is executed.
 
 [#]{.pnum} The constituent expressions of the `$initializer$` of an `$init-hoist$` are part of the full-expression ([intro.execution]) that contains the `$do-expression$`.
 [Consequently, a temporary created during the initialization of such a variable is destroyed at the end of that full-expression ([class.temporary]), not at the end of the `$do-expression$`.]{.note}
 
-[#]{.pnum} A `do_return` statement ([stmt.do.return]) whose associated `$do-expression$` has an `$init-hoist-introducer$` does not exit the block scope introduced by that `$init-hoist-introducer$`. The variables declared in the `$init-hoist-list$` are destroyed, in reverse order of their construction, at the end of the full-expression that contains the `$do-expression$`; if control instead exits that block scope by any other means, those variables are destroyed as that scope is exited ([stmt.jump]).
+[#]{.pnum} A `do return` statement ([stmt.do.return]) whose associated `$do-expression$` has an `$init-hoist-introducer$` does not exit the block scope introduced by that `$init-hoist-introducer$`. The variables declared in the `$init-hoist-list$` are destroyed, in reverse order of their construction, at the end of the full-expression that contains the `$do-expression$`; if control instead exits that block scope by any other means, those variables are destroyed as that scope is exited ([stmt.jump]).
 [Because each such variable has reference type, a temporary bound to it ([class.temporary]) is likewise destroyed at the end of the full-expression that contains the `$do-expression$`.]{.note}
 
 ::: example
 ```cpp
 constexpr int f() {
-    return do [x = 1, y = 2] { do_return x + y; };
+    return do [x = 1, y = 2] { do return x + y; };
 }
 static_assert(f() == 3); // OK
 
@@ -986,7 +991,7 @@ constexpr int const& id(int const& r) { return r; }
 constexpr int const* ptr(int const& r) { return &r; }
 
 constexpr int h() {
-    return do [p = ptr(id(42))] { do_return *p; };
+    return do [p = ptr(id(42))] { do return *p; };
 }
 static_assert(h() == 42); // OK, no dangling
 ```
@@ -999,22 +1004,20 @@ A `co_return`, `co_await`, or `co_yield` statement or expression appearing in a 
 
 [#]{.pnum} A `break` or `continue` statement appearing in a `$do-expression$` refers to an enclosing `$iteration-statement$` or `switch` statement that contains the `$do-expression$`. [A `break` or `continue` statement cannot be used to exit a `$do-expression$` itself.]{.note}
 
-[#]{.pnum} A `$do-expression$` that is not within a function shall not contain a `return` statement, a `co_return` statement, a `co_await` expression, or a `co_yield` expression.
-
 [#]{.pnum} The type `$DO-TYPE$` of a `$do-expression$` is determined as follows:
 
 * [#.#]{.pnum} If there is a `$trailing-return-type$` that does not contain a placeholder type ([dcl.spec.auto]), then `$DO-TYPE$` is the type specified by that `$trailing-return-type$`.
-* [#.#]{.pnum} Otherwise, `$DO-TYPE$` is deduced from the non-discarded `do_return` statements associated with the `$do-expression$`:
-    * [#.#.#]{.pnum} If there is no non-discarded `do_return` statement associated with the `$do-expression$`, or every non-discarded `do_return` statement associated with the `$do-expression$` has no operand, `$DO-TYPE$` is `void`.
-    * [#.#.#]{.pnum} Otherwise, `$DO-TYPE$` is deduced as if from a `return` statement using the rules in [dcl.spec.auto.general]. All non-discarded `do_return` statements associated with the `$do-expression$` shall deduce to the same type; otherwise, the program is ill-formed.
+* [#.#]{.pnum} Otherwise, `$DO-TYPE$` is deduced from the non-discarded `do return` statements associated with the `$do-expression$`:
+    * [#.#.#]{.pnum} If there is no non-discarded `do return` statement associated with the `$do-expression$`, or every non-discarded `do return` statement associated with the `$do-expression$` has no operand, `$DO-TYPE$` is `void`.
+    * [#.#.#]{.pnum} Otherwise, `$DO-TYPE$` is deduced as if from a `return` statement using the rules in [dcl.spec.auto.general]. All non-discarded `do return` statements associated with the `$do-expression$` shall deduce to the same type; otherwise, the program is ill-formed.
 
 ::: example
 ```cpp
-auto a = do { do_return 1; };           // OK, deduces int
-auto b = do -> long { do_return 1; };   // OK, explicit type is long
+auto a = do { do return 1; };           // OK, deduces int
+auto b = do -> long { do return 1; };   // OK, explicit type is long
 auto c = do {                           // error: inconsistent deduction
-    if (cond) do_return 1;
-    do_return 2.0;
+    if (cond) do return 1;
+    do return 2.0;
 };
 ```
 :::
@@ -1026,38 +1029,35 @@ auto c = do {                           // error: inconsistent deduction
 * [#.#]{.pnum} Otherwise, the `$do-expression$` is a prvalue of type `$DO-TYPE$`.
 
 [#]{.pnum} If control can flow off the end of the `$compound-statement$` of a `$do-expression$` whose type is not `$cv$ void`, the program is ill-formed.
-[Control flows off the end if there exists any path through the compound statement that does not terminate with a `do_return` statement, a `throw` expression, a call to a `[[noreturn]]` function, or a jump statement that exits the `$do-expression$`.]{.note}
+[Control flows off the end if there exists any path through the compound statement that does not terminate with a `do return` statement, a `throw` expression, a call to a `[[noreturn]]` function, or a jump statement that exits the `$do-expression$`.]{.note}
 
 ::: example
 ```cpp
 extern bool cond;
 void f() {
     auto a = do {                       // error: control may flow off the end
-        if (cond) do_return 1;
+        if (cond) do return 1;
     };
 
     auto b = do {                       // OK, all paths yield or exit
-        if (cond) do_return 1;
+        if (cond) do return 1;
         throw 2;
     };
 
     auto c = do {                       // OK, return exits the do-expression
-        if (cond) do_return 1;
+        if (cond) do return 1;
         return;
     };
 
     (do -> void {                       // OK, void type allows flow off the end
-        if (cond) do_return;
+        if (cond) do return;
     });
 }
 ```
 :::
 
-[#]{.pnum} The initialization of the returned reference or prvalue result object of a `$do-expression$` is sequenced before the destruction of temporaries at the end of the full-expression established by the operand of the executed `do_return` statement, which, in turn, is sequenced before the destruction of local variables ([stmt.jump]) whose scope is exited by the `do_return` statement.
-[A copy or move operation associated with a `do_return` statement can be elided or converted to a move operation the same as for a `return` statement ([class.copy.elision]).]{.note}
-
-[#]{.pnum} A `$do-expression$` can appear in any context where an expression is permitted, including at namespace scope.
-[At namespace scope or in a default member initializer, there is no enclosing function, so `return`, `break`, `continue`, and coroutine statements/expressions cannot be used.]{.note}
+[#]{.pnum} The initialization of the returned reference or prvalue result object of a `$do-expression$` is sequenced before the destruction of temporaries at the end of the full-expression established by the operand of the executed `do return` statement, which, in turn, is sequenced before the destruction of local variables ([stmt.jump]) whose scope is exited by the `do return` statement.
+[A copy or move operation associated with a `do return` statement can be elided or converted to a move operation the same as for a `return` statement ([class.copy.elision]).]{.note}
 :::
 :::
 
@@ -1086,7 +1086,7 @@ $expression-statement$:
 ```
 The expression is a *discarded-value expression* ([expr.context]). All side effects from an expression statement are completed before the next statement is executed. An expression statement with the expression missing is called a *null statement*. [The `$expression$` shall not be a `$do-expression$`.]{.addu}
 
-[A statement beginning with the keyword `do` is always parsed as a `do`-`while` statement ([stmt.do]). A `$do-expression$` used as a statement must be parenthesized.]{.note .addu}
+[A statement beginning with the keyword `do` is always parsed as a `do`-`while` statement ([stmt.do]) or a `do return` statement ([stmt.do.return]). A `$do-expression$` used as a statement must be parenthesized.]{.note .addu}
 :::
 
 Add to the grammar in [stmt.jump.general]{.sref}:
@@ -1099,7 +1099,7 @@ $jump-statement$:
     break ;
     continue ;
     return $expr-or-braced-init-list$@~opt~@ ;
-+   do_return $expr-or-braced-init-list$@~opt~@ ;
++   do return $expr-or-braced-init-list$@~opt~@ ;
     $coroutine-return-statement$
     goto $identifier$ ;
 ```
@@ -1144,31 +1144,34 @@ unless the enclosing `$iteration-statement$` of that `continue` statement is als
 :::
 :::
 
-Add a new subclause [stmt.do.return] "The `do_return` statement" after [stmt.return.coroutine]{.sref}:
+Add a new subclause [stmt.do.return] "The `do return` statement" after [stmt.return.coroutine]{.sref}:
 
 ::: {.std .wording}
 ::: addu
-**The `do_return` statement [stmt.do.return]**
+**The `do return` statement [stmt.do.return]**
 
-[1]{.pnum} A `do_return` statement shall appear only within the `$compound-statement$` of a `$do-expression$` ([expr.prim.do]), and not within an intervening `$lambda-expression$` or function body.
-The innermost such `$do-expression$` is the `do_return` statement's *associated* `$do-expression$`.
+[1]{.pnum} A `$statement$` that begins with the tokens `do return` is a `do return` statement if it appears within the `$compound-statement$` of a `$do-expression$` ([expr.prim.dp]) and not within an intervening `$lambda-expression$` or function body. The innermost such `$do-expression$` is the `do return` statement's *associated* `$do-expression$`. Otherwise, such a `$statement$` is a `do` statement ([stmt.do]).
 
 ::: example
 ```cpp
-int f() {
+int f(int a) {
+    do return a; while(a);      // OK, do statement whose substatement is a return statement
+}
+
+int g(int a) {
     return do {
-        auto g = []() {
-            do_return 1;        // error: crosses lambda boundary
+        auto h = [](int b){
+            do return b;        // error: do statement without while
         };
-        do_return 2;            // OK
-    };
+        do return a; while(a);  // OK, do return statement followed by a while statement
+    }
 }
 ```
 :::
 
-[#]{.pnum} The `$expr-or-braced-init-list$` of a `do_return` statement is called its operand. A `do_return` statement with no operand shall be used only if its associated `$do-expression$` has type `$cv$ void`. A `do_return` statement with an operand of type `void` shall be used only if its associated `$do-expression$` has type `$cv$ void`. A `do_return` statement with any other operand shall be used only if its associated `$do-expression$` has type other than `$cv$ void`; the `do_return` statement initializes the returned reference or prvalue result object of its associated `$do-expression$` by copy-initialization ([dcl.init]) from the operand.
+[#]{.pnum} The `$expr-or-braced-init-list$` of a `do return` statement is called its operand. A `do return` statement with no operand shall be used only if its associated `$do-expression$` has type `$cv$ void`. A `do return` statement with an operand of type `void` shall be used only if its associated `$do-expression$` has type `$cv$ void`. A `do return` statement with any other operand shall be used only if its associated `$do-expression$` has type other than `$cv$ void`; the `do return` statement initializes the returned reference or prvalue result object of its associated `$do-expression$` by copy-initialization ([dcl.init]) from the operand.
 
-[#]{.pnum} A `do_return` statement that binds
+[#]{.pnum} A `do return` statement that binds
 
 * [#.#]{.pnum} a returned reference or
 * [#.#]{.pnum} a constituent reference ([intro.object]) of a returned object
@@ -1178,8 +1181,11 @@ to a temporary expression ([class.temporary]) is ill-formed.
 ::: example
 ```cpp
 int& f();
-auto a = do -> int const& { do_return f(); };     // OK
-auto b = do -> int const& { do_return 42; };      // error: binds reference to temporary
+
+void g() {
+    auto a = do -> int const& { do return f(); };     // OK
+    auto b = do -> int const& { do return 42; };      // error: binds reference to temporary
+}
 ```
 :::
 :::
