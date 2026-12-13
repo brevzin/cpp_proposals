@@ -713,7 +713,7 @@ This could be parsed as a `do return` statement followed by a `while` loop (that
 
 Since `do` expressions are new, this does not change the meaning of any existing code. The only code that is affected is a `do`-`while` loop whose body is an unbraced `return` statement, written inside of a `do` expression. Such a loop is already pointless — its body runs exactly once — and it can still be written by adding braces: `do { return $value$; } while ($cond$);` Implementations can warn on a `do return` statement that is immediately followed by `while`, and our implementation does so.
 
-Also because we would unconditionally parse a statement as beginning with `do` as a `do`-`while` loop (other than inside of a ` do` expression, as just described), code like this would not work:
+Also because we would unconditionally parse a statement as beginning with `do` as a `do`-`while` loop (other than inside of a `do` expression, as just described), code like this would not work:
 
 ::: std
 ```cpp
@@ -843,7 +843,7 @@ Nevertheless, during discussion in Búzios in November 2026, we decided to restr
 
 ## Implementation Experience
 
-This is [implemented in clang](https://github.com/brevzin/llvm-project/commit/ca322b0267ba042db01b111e1380bc7352c2a57d) and can be seen on [compiler explorer](ce:ex1). This example shows the combination of a `do` expression with an init-hoist and `TRY` macro with the correct lifetime semantics.
+This is [implemented in clang](https://github.com/brevzin/llvm-project/commit/ca322b0267ba042db01b111e1380bc7352c2a57d) (with several follow on commits) and can be seen on [compiler explorer](ce:ex1). This example shows the combination of a `do` expression with an init-hoist and `TRY` macro with the correct lifetime semantics.
 
 [Here](ce:ex2) is a more involved example showing a more complicated `TRY` macro illustrating that clang can still warn on dangling references in the right places.
 
@@ -1010,7 +1010,7 @@ A `co_return`, `co_await`, or `co_yield` statement or expression appearing in a 
 
 ::: example
 ```cpp
-void f() {
+void f(bool cond) {
     auto a = do { do return 1; };           // OK, deduces int
     auto b = do -> long { do return 1; };   // OK, explicit type is long
     auto c = do {                           // error: inconsistent deduction

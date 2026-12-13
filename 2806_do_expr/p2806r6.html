@@ -3454,7 +3454,7 @@ expressions to only appear in block scopes. Such a restriction could be
 loosened in the future.</p>
 <h2 data-number="3.13" id="implementation-experience"><span class="header-section-number">3.13</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
 <p>This is <a href="https://github.com/brevzin/llvm-project/commit/ca322b0267ba042db01b111e1380bc7352c2a57d">implemented
-in clang</a> and can be seen on <a href="https://brevzin.github.io/cpp_proposals/md/ce.html?f=2806_do_expr/examples/ex1">compiler
+in clang</a> (with several follow on commits) and can be seen on <a href="https://brevzin.github.io/cpp_proposals/md/ce.html?f=2806_do_expr/examples/ex1">compiler
 explorer</a>. This example shows the combination of a
 <code class="sourceCode cpp"><span class="cf">do</span></code>
 expression with an init-hoist and
@@ -3777,7 +3777,7 @@ to the same type; otherwise, the program is ill-formed.</li>
 </ul>
 <div id="example-4" class="example" data-num="4">
 <span>[ <em>Example <a href="#example-4">4</a>:</em> </span>
-<div class="sourceCode" id="cb47"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">()</span> <span class="op">{</span></span>
+<div class="sourceCode" id="cb47"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">(</span><span class="dt">bool</span> cond<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> a <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>           <span class="co">// OK, deduces int</span></span>
 <span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> b <span class="op">=</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="dt">long</span> <span class="op">{</span> <span class="cf">do</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">};</span>   <span class="co">// OK, explicit type is long</span></span>
 <span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> c <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span>                           <span class="co">// error: inconsistent deduction</span></span>
