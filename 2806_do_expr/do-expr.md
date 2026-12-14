@@ -339,7 +339,7 @@ int i = do {
 ```
 :::
 
-Pattern Matching has this same problem - it needs to support arms that might `std::terminate()` or are `std::unreachable()`, so that proposal currently is introducing a dedicated syntax to mark an arm as non-returning: `!{ std::terminate(); }`. Which is... less than ideal.
+Pattern Matching has this same problem - it needs to support arms that might `std::terminate()` or are `std::unreachable()`, so that proposal currently is introducing a dedicated syntax to mark an arm as non-returning: `not return std::terminate();`. Which is... less than ideal.
 
 However, the rule in [dcl.attr.noreturn]{.sref}/2 is:
 
@@ -398,7 +398,7 @@ done:
 ```
 :::
 
-Breaking out of multiple loops is one of the uses of `goto` that has no real substitute today. The above example should be fine. But referring to any label that is in scope of the variable we're initializing needs to be disallowed - since we wouldn't have actually initialized the variable. We need to ensure that the [stmt.dcl]{.sref} rule is extended to cover this case.
+Breaking out of multiple loops is one of the uses of `goto` that had no real substitute today, until [@P3568R3] was finally adopted.  The above example should be fine. But referring to any label that is in scope of the variable we're initializing needs to be disallowed - since we wouldn't have actually initialized the variable. We need to ensure that the [stmt.dcl]{.sref} rule is extended to cover this case.
 
 Also, while computed goto is not a standard C++ feature, it would be nice to disallow this example, courtesy of (of course) JF Bastien (in this case, we are referring to a label that is within `v`'s scope. We're not jumping to it directly, but the ability to jump to it indirectly is still problematic):
 
@@ -559,7 +559,7 @@ do [__r=expr] -> decltype(auto) {
 
 ### Pattern Matching
 ```cpp
-expr match -> decltype(auto) {
+match (expr) -> decltype(auto) {
     case auto&& __r => do -> decltype(auto) {
         if (not __r) {
             return std::unexpected(__r.error());

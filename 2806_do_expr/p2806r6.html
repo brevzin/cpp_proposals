@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-12-13" />
+  <meta name="dcterms.date" content="2026-12-14" />
   <title>`do` expressions</title>
   <style>
 
@@ -1859,7 +1859,7 @@ expressions</h1>
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-12-13</td>
+    <td>2026-12-14</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
@@ -2577,7 +2577,7 @@ or are
 <code class="sourceCode cpp">std<span class="op">::</span>unreachable<span class="op">()</span></code>,
 so that proposal currently is introducing a dedicated syntax to mark an
 arm as non-returning:
-<code class="sourceCode cpp"><span class="op">!{</span> std<span class="op">::</span>terminate<span class="op">();</span> <span class="op">}</span></code>.
+<code class="sourceCode cpp"><span class="kw">not</span> <span class="cf">return</span> std<span class="op">::</span>terminate<span class="op">();</span></code>.
 Which is… less than ideal.</p>
 <p>However, the rule in <span>9.13.10 Noreturn attribute <a href="https://eel.is/c++draft/dcl.attr.noreturn#2" title="9.13.10 Noreturn attribute, paragraph 2">[dcl.attr.noreturn]/2</a></span>
 is:</p>
@@ -2705,11 +2705,11 @@ are:</p>
 </div>
 <p>Breaking out of multiple loops is one of the uses of
 <code class="sourceCode cpp"><span class="cf">goto</span></code> that
-has no real substitute today. The above example should be fine. But
-referring to any label that is in scope of the variable we’re
-initializing needs to be disallowed - since we wouldn’t have actually
-initialized the variable. We need to ensure that the <span>8.10
-Declaration statement <a href="https://eel.is/c++draft/stmt.dcl" title="8.10 Declaration statement">[stmt.dcl]</a></span> rule is
+had no real substitute today, until <span class="citation" data-cites="P3568R3"><a href="https://wg21.link/p3568r3">[P3568R3]</a></span> was finally
+adopted. The above example should be fine. But referring to any label
+that is in scope of the variable we’re initializing needs to be
+disallowed - since we wouldn’t have actually initialized the variable.
+We need to ensure that the <span>8.10 Declaration statement <a href="https://eel.is/c++draft/stmt.dcl" title="8.10 Declaration statement">[stmt.dcl]</a></span> rule is
 extended to cover this case.</p>
 <p>Also, while computed goto is not a standard C++ feature, it would be
 nice to disallow this example, courtesy of (of course) JF Bastien (in
@@ -2953,7 +2953,7 @@ solve both problems that wouldn’t need such a feature:</p>
 <span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">do</span> <span class="cf">return</span> <span class="op">*</span>FWD<span class="op">(</span>__r<span class="op">);</span></span>
 <span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div></td>
-<td><div class="sourceCode" id="cb28"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>expr <span class="kw">match</span> <span class="op">-&gt;</span> <span class="kw">decltype</span><span class="op">(</span><span class="kw">auto</span><span class="op">)</span> <span class="op">{</span></span>
+<td><div class="sourceCode" id="cb28"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">match</span> <span class="op">(</span>expr<span class="op">)</span> <span class="op">-&gt;</span> <span class="kw">decltype</span><span class="op">(</span><span class="kw">auto</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="kw">auto</span><span class="op">&amp;&amp;</span> __r <span class="op">=&gt;</span> <span class="cf">do</span> <span class="op">-&gt;</span> <span class="kw">decltype</span><span class="op">(</span><span class="kw">auto</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="kw">not</span> __r<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> std<span class="op">::</span>unexpected<span class="op">(</span>__r<span class="op">.</span>error<span class="op">());</span></span>
@@ -4107,6 +4107,9 @@ attributes. <a href="https://wg21.link/p2552r2"><div class="csl-indent">https://
 <div id="ref-P3549R0" class="csl-entry" role="listitem">
 [P3549R0] Barry Revzin, Michael Park, Zach Laine, Bruno Cardoso Lopes.
 2025-01-12. Diverging expressions. <a href="https://wg21.link/p3549r0"><div class="csl-indent">https://wg21.link/p3549r0</div></a>
+</div>
+<div id="ref-P3568R3" class="csl-entry" role="listitem">
+[P3568R3] Jan Schultke. 2026-10-11. break label; and continue label; <a href="https://wg21.link/p3568r3"><div class="csl-indent">https://wg21.link/p3568r3</div></a>
 </div>
 </div>
 </div>
