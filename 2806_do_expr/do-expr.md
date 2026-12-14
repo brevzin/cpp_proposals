@@ -80,9 +80,9 @@ auto x = do {
 </tr>
 </table>
 
-The _bigger_ problem with immediately invoked lambdas as a solution to the "expression but with statements" problem is dealing with control flow. It becomes impossible to `break` or `continue` out of loop, and attempting to `return` from the enclosing function or `co_await`, `co_yield`, or `co_return` from the enclosing coroutine becomes an exercise in cleverness. We need to encode in the result of that lambda both the actual value we wanted to produce and also any control flow we wanted to have, and then act on it.
+The _bigger_ problem with immediately invoked lambdas as a solution to the "expression but with statements" problem is dealing with control flow. It becomes impossible to `break` or `continue` out of a loop, and attempting to `return` from the enclosing function or `co_await`, `co_yield`, or `co_return` from the enclosing coroutine becomes an exercise in cleverness. We need to encode in the result of that lambda both the actual value we wanted to produce and also any control flow we wanted to have, and then act on it.
 
-This problem surfaces especially brightly in the context of [@P2688R4]{.title}, where the current design is built upon a sequence of:
+This problem is shown especially clearly in the context of [@P2688R6]{.title}, where the expression form of `match` in the current design is built upon a sequence of:
 
 ::: std
 ```
@@ -107,7 +107,7 @@ This is functionality that immediately invoked lambda expressions _cannot_ provi
 
 # Proposal Details
 
-There are a lot of interesting rules that we need to discuss about a `do` expression behaves.
+There are a lot of interesting rules that we need to discuss about how a `do` expression behaves.
 
 ## Scope
 
@@ -146,56 +146,6 @@ If no (non-discarded) `do return` statement appears in the body of the `do` expr
 
 Falling off the end of a `do` expression behaves like an implicit `do return;` - if this is incompatible with the type of the `do` expression, the expression is ill-formed. This is the one key difference with functions: this case is not undefined behavior. This will be discussed in more detail later.
 
-This makes the pattern matching cases [@P2688R4] work pretty naturally:
-
-::: cmptable
-### P2688R4
-```cpp
-x match {
-    0 => { cout << "got zero"; };
-    1 => { cout << "got one"; };
-    _ => { cout << "don't care"; };
-}
-```
-
-### Proposed
-```cpp
-x match {
-    0 => do { cout << "got zero"; };
-    1 => do { cout << "got one"; };
-    _ => do { cout << "don't care"; };
-}
-```
-:::
-
-Here, the whole `match` expression has type `void` because each arm has type `void` because none of the `do` expressions have a `do return` statement.
-
-Yes, this requires an extra `do` for each arm, but it means we have a language that's much easier to explain because it's consistent - `do { cout << "don't care"; }` is a `void` expression in _any_ context. We don't have a `$compound-statement$` that happens to be a `void` expression just in this one spot.
-
-::: cmptable
-### P2688R4
-```cpp
-auto f(int i) {
-    return i match -> std::pair<int, int> {
-        0 => {1, 2};          // ill-formed
-        _ => std::pair{3, 4}; // ok
-    }
-}
-```
-
-### Proposed
-```cpp
-auto f(int i) {
-    return i match -> std::pair<int, int> {
-        0 => {1, 2};          // ok
-        _ => std::pair{3, 4}; // ok
-    }
-}
-```
-:::
-
-Here, the existing pattern matching cannot support a `$braced-init-list$` because `{` is used for the special `void`-statement-case. But if we had `do` expressions, the grammar of pattern matching can use `$expr-or-braced-init-list$` in the same way that we already do in many other places in the C++ grammar. This example just works.
-
 ## Copy Elision
 
 All the rules for initializing from `do` expression, and the way the expression that appears in a `do return` statement is treated, are the same as what the rules are for `return`.
@@ -214,7 +164,7 @@ Note that automatic storage variables declared within the function that the `do`
 
 ## Control Flow
 
-In a regular function, there are four ways to escape the function scope:
+In a normal function, there are four ways to escape the function scope:
 
 1. a `return` statement
 2. `throw`ing an exception
@@ -770,9 +720,9 @@ Which is to say — the `do return` statement is still a valuable and necessary
 
 However, for many common uses of `do` expressions, we don't actually need early return, so paying the syntactic cost might seem unnecessary. Which is why [@P2806R4] proposed both `do return` and implicit last value.
 
-On the other hand, as you can tell from the above example, `do` expressions are useful precisely when you want to have at least one statement. Otherwise, you'd just write `E` — nobody is writing `do { E }`. And once you have at least one statement, you're likely formatting your `do` expression across multiple lines. Once you do that though, is there really any syntactic/visual noise benefit of being able to avoid the `do return`? It's already on its own line. Making that line shorter doesn't seem like it has any value at all. Regardless of any other issues with this idea (such as inconsistency with lambdas, wherein being able to omit `return` actually does seem quite valuable). As such, this proposal now proposes that the only way to produce a value from a `do` expression is through the `do return` statement.
+On the other hand, as you can tell from the above example, `do` expressions are useful precisely when you want to have at least one statement. Otherwise, you'd just write `E` — nobody is writing `do { E }`. And once you have at least one statement, you're likely formatting your `do` expression across multiple lines. Once you do that though, is there really any syntactic/visual noise benefit of being able to avoid the `do return`? It's already on its own line. Making that line shorter doesn't seem like it has any value at all. Regardless of any other issues with this idea (such as inconsistency with lambdas, wherein being able to omit `return` actually does seem quite valuable), there just is no value add here. As such, this proposal now proposes that the only way to produce a value from a `do` expression is through the `do return` statement.
 
-Note that Rust also allows both (you can label a block expression and then `break` out of it).
+Note that Rust also allows both implicit last value and explicit returns (you can label a block expression and then `break` out of it).
 
 ## Prior Art
 
