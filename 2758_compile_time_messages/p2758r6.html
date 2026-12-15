@@ -450,6 +450,30 @@ color-scheme: light;
 --not-proposed-color: #7151a8;
 --not-proposed-bg-color: rgba(113, 81, 168, 0.06);
 }
+.document-info {
+display: inline-flex;
+align-items: center;
+gap: 0.3rem;
+}
+.document-link {
+display: inline-block;
+padding: 0 0.4em;
+border: 1px solid var(--toc-border, #d9e1e7);
+border-radius: 0.4rem;
+color: var(--toc-muted, #66727d);
+font: 600 0.8em/1 sans-serif;
+text-decoration: none;
+vertical-align: text-bottom;
+}
+.document-link:hover {
+border-color: var(--toc-hover-border, #bdc9d2);
+background: var(--toc-hover-bg, #f2f6f8);
+color: var(--toc-hover-text, #244d6b);
+}
+.document-link:focus-visible {
+outline: 2px solid var(--toc-accent, #2878b5);
+outline-offset: 1px;
+}
 table thead tr {
 border-bottom: 3px solid black;
 border-bottom-style: double;
@@ -459,14 +483,6 @@ border-bottom: 1px solid black;
 }
 .cmptable {
 width: 100%;
-}
-
-#title-block-header > table {
-border: none;
-float: right;
-}
-#title-block-header > table tbody tr {
-border-bottom: none;
 }
 
 ins, del {
@@ -494,6 +510,31 @@ color: var(--rm-color);
 .ednote,
 .draftnote {
 color: var(--note-color);
+}
+
+div.sourceCode {
+padding: 0.5em;
+}
+div.sourceCode:has(> pre.not_proposed) {
+padding: 0.65em 0.8em 0.65em 1.1em;
+border-left: 0.25em solid var(--not-proposed-color);
+background-color: var(--not-proposed-bg-color);
+}
+div.sourceCode:has(> pre.not_proposed)::before {
+content: "\2298\2002 Not proposed";
+display: block;
+margin-bottom: 0.8em;
+color: var(--not-proposed-color);
+font: 600 0.95rem/1.2 sans-serif;
+}
+</style>
+  <style type="text/css">
+#title-block-header > table {
+border: none;
+float: right;
+}
+#title-block-header > table tbody tr {
+border-bottom: none;
 }
 details.collapsed > summary {
 list-style: none;
@@ -525,22 +566,6 @@ transform: translateX(var(--collapse-marker-offset)) rotate(90deg);
 }
 details.collapsed > summary > :is(h1, h2, h3, h4, h5, h6) {
 margin-bottom: 0;
-}
-
-div.sourceCode {
-padding: 0.5em;
-}
-div.sourceCode:has(> pre.not_proposed) {
-padding: 0.65em 0.8em 0.65em 1.1em;
-border-left: 0.25em solid var(--not-proposed-color);
-background-color: var(--not-proposed-bg-color);
-}
-div.sourceCode:has(> pre.not_proposed)::before {
-content: "\2298\2002 Not proposed";
-display: block;
-margin-bottom: 0.8em;
-color: var(--not-proposed-color);
-font: 600 0.95rem/1.2 sans-serif;
 }
 body[data-syntax-highlighting="off"] code.sourceCode:not(.diff) span:not(.add, .rm, .co, .cv, .do, .in) {
 color: inherit !important;
@@ -663,29 +688,6 @@ font-weight: 600;
 .theme-icon {
 font-size: 0.9rem;
 line-height: 1;
-}
-.document-info {
-display: inline-flex;
-align-items: center;
-gap: 0.3rem;
-}
-.document-link {
-display: inline-block;
-padding: 0.3rem 0.45rem;
-border: 1px solid var(--toc-border);
-border-radius: 0.4rem;
-color: var(--toc-muted);
-font: 600 0.8rem/1 sans-serif;
-text-decoration: none;
-}
-.document-link:hover {
-border-color: var(--toc-hover-border);
-background: var(--toc-hover-bg);
-color: var(--toc-hover-text);
-}
-.document-link:focus-visible {
-outline: 2px solid var(--toc-accent);
-outline-offset: 1px;
 }
 .table-of-contents .toc-progress {
 display: none;
@@ -1848,7 +1850,7 @@ time</h1>
     <td>Document #:</td>
     <td>
       <span class="document-info">
-        <span>D2758R6</span>
+        <span>P2758R6</span>
       <a class="document-link" href="https://wg21.link/P2758">Latest</a>
       <a class="document-link" href="https://wg21.link/P2758/status">Status</a>
       </span>
@@ -1886,51 +1888,53 @@ time</h1>
 <div class="toc-progress" aria-hidden="true"><span class="toc-progress-bar"></span></div>
 </div>
 <ul>
-<li><a href="#revision-history" id="toc-revision-history"><span class="toc-section-number">1</span> Revision History</a></li>
-<li><a href="#introduction" id="toc-introduction"><span class="toc-section-number">2</span> Introduction</a>
+<li><a href="#introduction" id="toc-introduction"><span class="toc-section-number">1</span> Introduction</a>
 <ul>
-<li><a href="#general-compile-time-debugging" id="toc-general-compile-time-debugging"><span class="toc-section-number">2.1</span> General compile-time
+<li><a href="#general-compile-time-debugging" id="toc-general-compile-time-debugging"><span class="toc-section-number">1.1</span> General compile-time
 debugging</a></li>
-<li><a href="#prior-work" id="toc-prior-work"><span class="toc-section-number">2.2</span> Prior Work</a></li>
+<li><a href="#prior-work" id="toc-prior-work"><span class="toc-section-number">1.2</span> Prior Work</a></li>
 </ul></li>
-<li><a href="#improving-compile-time-diagnostics" id="toc-improving-compile-time-diagnostics"><span class="toc-section-number">3</span> Improving compile-time
+<li><a href="#improving-compile-time-diagnostics" id="toc-improving-compile-time-diagnostics"><span class="toc-section-number">2</span> Improving compile-time
 diagnostics</a>
 <ul>
-<li><a href="#predictability" id="toc-predictability"><span class="toc-section-number">3.1</span> Predictability</a></li>
-<li><a href="#predictability-of-errors" id="toc-predictability-of-errors"><span class="toc-section-number">3.2</span> Predictability of Errors</a></li>
-<li><a href="#error-handling-in-general" id="toc-error-handling-in-general"><span class="toc-section-number">3.3</span> Error-Handling in General</a></li>
-<li><a href="#ordering-in-diagnostics" id="toc-ordering-in-diagnostics"><span class="toc-section-number">3.4</span> Ordering in Diagnostics</a></li>
-<li><a href="#errors-in-constraints" id="toc-errors-in-constraints"><span class="toc-section-number">3.5</span> Errors in Constraints</a></li>
-<li><a href="#warnings-and-tagging" id="toc-warnings-and-tagging"><span class="toc-section-number">3.6</span> Warnings and Tagging</a>
+<li><a href="#predictability" id="toc-predictability"><span class="toc-section-number">2.1</span> Predictability</a></li>
+<li><a href="#predictability-of-errors" id="toc-predictability-of-errors"><span class="toc-section-number">2.2</span> Predictability of Errors</a></li>
+<li><a href="#error-handling-in-general" id="toc-error-handling-in-general"><span class="toc-section-number">2.3</span> Error-Handling in General</a></li>
+<li><a href="#ordering-in-diagnostics" id="toc-ordering-in-diagnostics"><span class="toc-section-number">2.4</span> Ordering in Diagnostics</a></li>
+<li><a href="#errors-in-constraints" id="toc-errors-in-constraints"><span class="toc-section-number">2.5</span> Errors in Constraints</a></li>
+<li><a href="#warnings-and-tagging" id="toc-warnings-and-tagging"><span class="toc-section-number">2.6</span> Warnings and Tagging</a>
 <ul>
-<li><a href="#tag-restrictions" id="toc-tag-restrictions"><span class="toc-section-number">3.6.1</span> Tag Restrictions</a></li>
-<li><a href="#tagging-in-other-interfaces" id="toc-tagging-in-other-interfaces"><span class="toc-section-number">3.6.2</span> Tagging in other
+<li><a href="#tag-restrictions" id="toc-tag-restrictions"><span class="toc-section-number">2.6.1</span> Tag Restrictions</a></li>
+<li><a href="#tagging-in-other-interfaces" id="toc-tagging-in-other-interfaces"><span class="toc-section-number">2.6.2</span> Tagging in other
 interfaces</a></li>
 </ul></li>
-<li><a href="#constexpr-erroneous-evaluations" id="toc-constexpr-erroneous-evaluations"><span class="toc-section-number">3.7</span> Constexpr-Erroneous
+<li><a href="#constexpr-erroneous-evaluations" id="toc-constexpr-erroneous-evaluations"><span class="toc-section-number">2.7</span> Constexpr-Erroneous
 Evaluations</a>
 <ul>
-<li><a href="#immediate-escalation" id="toc-immediate-escalation"><span class="toc-section-number">3.7.1</span> Immediate Escalation</a></li>
-<li><a href="#exceptions" id="toc-exceptions"><span class="toc-section-number">3.7.2</span> Exceptions</a></li>
+<li><a href="#immediate-escalation" id="toc-immediate-escalation"><span class="toc-section-number">2.7.1</span> Immediate Escalation</a></li>
+<li><a href="#exceptions" id="toc-exceptions"><span class="toc-section-number">2.7.2</span> Exceptions</a></li>
 </ul></li>
-<li><a href="#other-encodings" id="toc-other-encodings"><span class="toc-section-number">3.8</span> Other Encodings</a></li>
-<li><a href="#constexpr-or-consteval" id="toc-constexpr-or-consteval"><span class="toc-section-number">3.9</span> Constexpr or Consteval?</a></li>
+<li><a href="#other-encodings" id="toc-other-encodings"><span class="toc-section-number">2.8</span> Other Encodings</a></li>
+<li><a href="#constexpr-or-consteval" id="toc-constexpr-or-consteval"><span class="toc-section-number">2.9</span> Constexpr or Consteval?</a></li>
 </ul></li>
-<li><a href="#proposal" id="toc-proposal"><span class="toc-section-number">4</span> Proposal</a>
+<li><a href="#proposal" id="toc-proposal"><span class="toc-section-number">3</span> Proposal</a>
 <ul>
-<li><a href="#what-header" id="toc-what-header"><span class="toc-section-number">4.1</span> What Header?</a></li>
-<li><a href="#implementation-experience" id="toc-implementation-experience"><span class="toc-section-number">4.2</span> Implementation Experience</a></li>
+<li><a href="#what-header" id="toc-what-header"><span class="toc-section-number">3.1</span> What Header?</a></li>
+<li><a href="#implementation-experience" id="toc-implementation-experience"><span class="toc-section-number">3.2</span> Implementation Experience</a></li>
 </ul></li>
-<li><a href="#wording" id="toc-wording"><span class="toc-section-number">5</span> Wording</a>
+<li><a href="#wording" id="toc-wording"><span class="toc-section-number">4</span> Wording</a>
 <ul>
-<li><a href="#feature-test-macro" id="toc-feature-test-macro"><span class="toc-section-number">5.1</span> Feature-Test Macro</a></li>
+<li><a href="#feature-test-macro" id="toc-feature-test-macro"><span class="toc-section-number">4.1</span> Feature-Test Macro</a></li>
 </ul></li>
-<li><a href="#bibliography" id="toc-bibliography"><span class="toc-section-number">6</span> References</a></li>
+<li><a href="#bibliography" id="toc-bibliography"><span class="toc-section-number">5</span> References</a></li>
 </ul>
 </nav>
-<h1 data-number="1" style="border-bottom:1px solid #cccccc" id="revision-history"><span class="header-section-number">1</span>
-Revision History<a href="#revision-history" class="self-link"></a></h1>
-<p>Since <span class="citation" data-cites="P2758R5"><a href="https://wg21.link/p2758r5">[P2758R5]</a></span>:</p>
+<details class="collapsed">
+<summary>
+<h1 class="unnumbered unlisted" style="border-bottom:1px solid #cccccc" id="revision-history"><span class="collapse-marker"></span>Revision
+History<a href="#revision-history" class="self-link"></a></h1>
+</summary>
+<p>For R6:</p>
 <ul>
 <li>Changed <code class="sourceCode cpp">constexpr_error_str</code> to
 <code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span> <span class="kw">consteval</span> <span class="dt">void</span> consteval_error_str<span class="op">(...)</span></code>
@@ -1964,7 +1968,8 @@ the same time and had a lot of overlap. Since then, <span class="citation" data-
 such, this paper no longer needs to propose the same thing. That part of
 the paper has been removed. This revision now only adds library
 functions that emit messages at compile time.</p>
-<h1 data-number="2" style="border-bottom:1px solid #cccccc" id="introduction"><span class="header-section-number">2</span>
+</details>
+<h1 data-number="1" style="border-bottom:1px solid #cccccc" id="introduction"><span class="header-section-number">1</span>
 Introduction<a href="#introduction" class="self-link"></a></h1>
 <p>Currently, our ability to provide diagnostics to users is pretty
 limited. There are two ways that libraries can provide diagnostics to
@@ -2108,7 +2113,7 @@ like this:</p>
 <p>That message might not be perfect, but it’s overwhelmingly better
 than any of the above. I’d like the library author to be able to write
 it.</p>
-<h2 data-number="2.1" id="general-compile-time-debugging"><span class="header-section-number">2.1</span> General compile-time
+<h2 data-number="1.1" id="general-compile-time-debugging"><span class="header-section-number">1.1</span> General compile-time
 debugging<a href="#general-compile-time-debugging" class="self-link"></a></h2>
 <p>So far, I’ve been talking about emitting a compile error with a rich
 diagnostic message. But sometimes we don’t want to emit an
@@ -2121,9 +2126,10 @@ to do either. But it would be incredibly useful to be able to litter our
 code with <em>compile-time</em> print statements. This was the initial
 selling point of Circle: want compile-time prints? That’s just
 <code class="sourceCode cpp"><span class="er">@</span>meta printf</code>.</p>
-<p>I’d like to be able to see what my code is doing during constant
-evaluation without having to break the build to find out.</p>
-<h2 data-number="2.2" id="prior-work"><span class="header-section-number">2.2</span> Prior Work<a href="#prior-work" class="self-link"></a></h2>
+<p>There’s simply no way I’m aware of today to emit messages at
+compile-time other than forcing a compile error, and even those (as
+hinted at above) are highly limited.</p>
+<h2 data-number="1.2" id="prior-work"><span class="header-section-number">1.2</span> Prior Work<a href="#prior-work" class="self-link"></a></h2>
 <p><span class="citation" data-cites="N4433"><a href="https://wg21.link/n4433">[N4433]</a></span> previously proposed
 extending
 <code class="sourceCode cpp"><span class="kw">static_assert</span></code>
@@ -2154,7 +2160,7 @@ strictly related to these two.</p>
 <p>In short, the facilities I’m reviving here were previously discussed
 and received <em>extremely favorably</em>. 15-1, 24-0, and 20-0. It’s
 just that then the papers disappeared, so I’m bringing them back.</p>
-<h1 data-number="3" style="border-bottom:1px solid #cccccc" id="improving-compile-time-diagnostics"><span class="header-section-number">3</span> Improving compile-time
+<h1 data-number="2" style="border-bottom:1px solid #cccccc" id="improving-compile-time-diagnostics"><span class="header-section-number">2</span> Improving compile-time
 diagnostics<a href="#improving-compile-time-diagnostics" class="self-link"></a></h1>
 <p>Within
 <code class="sourceCode cpp"><span class="kw">static_assert</span></code>,
@@ -2207,7 +2213,7 @@ and then passing in the resulting
 <p>But in order to talk about what these APIs actually do and what their
 effects are, we need to talk about a fairly complex concept:
 predictability.</p>
-<h2 data-number="3.1" id="predictability"><span class="header-section-number">3.1</span> Predictability<a href="#predictability" class="self-link"></a></h2>
+<h2 data-number="2.1" id="predictability"><span class="header-section-number">2.1</span> Predictability<a href="#predictability" class="self-link"></a></h2>
 <p><span class="citation" data-cites="P0596R1"><a href="https://wg21.link/p0596r1">[P0596R1]</a></span> talks about
 predictability introducing this example:</p>
 <div class="quote">
@@ -2347,7 +2353,7 @@ may or may not print
 <code class="sourceCode cpp"><span class="st">&quot;in g()</span><span class="sc">\n</span><span class="st">&quot;</span></code>.
 That makes constexpr output less portable, but I don’t think any of the
 alternatives are palatable.</p>
-<h2 data-number="3.2" id="predictability-of-errors"><span class="header-section-number">3.2</span> Predictability of Errors<a href="#predictability-of-errors" class="self-link"></a></h2>
+<h2 data-number="2.2" id="predictability-of-errors"><span class="header-section-number">2.2</span> Predictability of Errors<a href="#predictability-of-errors" class="self-link"></a></h2>
 <p>An interesting follow-on is what happens here:</p>
 <div class="std">
 <blockquote>
@@ -2366,7 +2372,7 @@ alternatives are palatable.</p>
 <span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> b <span class="op">=</span> f<span class="op">(-</span><span class="dv">1</span><span class="op">);</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>What are the actual semantics of
+<p>Basically the question is: what are the actual semantics of
 <code class="sourceCode cpp">consteval_error_str</code>?</p>
 <p>If we just say that evaluating the call prevents
 <code class="sourceCode cpp">f<span class="op">(-</span><span class="dv">1</span><span class="op">)</span></code>
@@ -2378,8 +2384,13 @@ initialization. At runtime we skip the
 and evaluate
 <code class="sourceCode cpp">data<span class="op">[-</span><span class="dv">1</span><span class="op">]</span></code>,
 which is undefined behavior.</p>
-<p>We caught the bug at compile time, only to turn it back into a
-runtime bug! I want both declarations to be ill-formed.</p>
+<p>This seems undesirable: this is, after all, an error that we have the
+opportunity to catch. This is the only such case: all other manifestly
+constant evaluated contexts don’t have this kind of fallback to runtime.
+So I think it’s not enough to say that constant evaluation fails, but
+rather that the entire program is ill-formed in this circumstance. We
+caught the bug at compile time, only to turn it back into a runtime bug!
+I want both declarations to be ill-formed.</p>
 <p>We also have to consider the predictability question for
 error-handling. Here’s that same example again:</p>
 <div class="std">
@@ -2418,8 +2429,9 @@ compile time or at runtime. In the second,
 <code class="sourceCode cpp">g<span class="op">&lt;</span>T<span class="op">&gt;(-</span><span class="dv">1</span><span class="op">)</span></code>
 isn’t <em>necessarily</em> evaluated. But if it is, the array bound has
 to be evaluated at compile time, regardless of which overload we end up
-selecting.</p>
-<h2 data-number="3.3" id="error-handling-in-general"><span class="header-section-number">3.3</span> Error-Handling in General<a href="#error-handling-in-general" class="self-link"></a></h2>
+selecting. Because the evaluation model is different here, I don’t think
+of these as inconsistent decisions.</p>
+<h2 data-number="2.3" id="error-handling-in-general"><span class="header-section-number">2.3</span> Error-Handling in General<a href="#error-handling-in-general" class="self-link"></a></h2>
 <p>In a
 <code class="sourceCode cpp"><span class="kw">consteval</span></code>
 function, calling
@@ -2475,7 +2487,7 @@ just fine for other error handling mechanisms, except for wanting to
 return an object (unless your return object happens to have a string
 part - since the two cases end up being very different). I think that’s
 okay though - at least we have the utility.</p>
-<h2 data-number="3.4" id="ordering-in-diagnostics"><span class="header-section-number">3.4</span> Ordering in Diagnostics<a href="#ordering-in-diagnostics" class="self-link"></a></h2>
+<h2 data-number="2.4" id="ordering-in-diagnostics"><span class="header-section-number">2.4</span> Ordering in Diagnostics<a href="#ordering-in-diagnostics" class="self-link"></a></h2>
 <p>We require that a
 <code class="sourceCode cpp"><span class="kw">constexpr</span></code>
 object have constant destruction. To check that, the compiler can
@@ -2538,7 +2550,7 @@ really only relevant for printing — and that’s really for debugging
 compile-time evaluation, so it’s not a huge problem. For warnings and
 errors, I care much more about getting the diagnostic than about its
 order relative to other diagnostics.</p>
-<h2 data-number="3.5" id="errors-in-constraints"><span class="header-section-number">3.5</span> Errors in Constraints<a href="#errors-in-constraints" class="self-link"></a></h2>
+<h2 data-number="2.5" id="errors-in-constraints"><span class="header-section-number">2.5</span> Errors in Constraints<a href="#errors-in-constraints" class="self-link"></a></h2>
 <p>Let’s take another look at the <a href="#predictability-of-errors">negative argument example</a>, this
 time in a constraint:</p>
 <div class="std">
@@ -2589,7 +2601,7 @@ constraint evaluate to
 <code class="sourceCode cpp"><span class="kw">false</span></code>, we
 have a different tool for that: an exception that the condition can
 catch.</p>
-<h2 data-number="3.6" id="warnings-and-tagging"><span class="header-section-number">3.6</span> Warnings and Tagging<a href="#warnings-and-tagging" class="self-link"></a></h2>
+<h2 data-number="2.6" id="warnings-and-tagging"><span class="header-section-number">2.6</span> Warnings and Tagging<a href="#warnings-and-tagging" class="self-link"></a></h2>
 <p>Consider the call:</p>
 <div class="std">
 <blockquote>
@@ -2640,7 +2652,7 @@ provide a tag.</p>
 <p>There are probably many such examples in many libraries. Giving
 library authors the power to warn users (and users the power to choose
 their warning granularity) seems very useful.</p>
-<h3 data-number="3.6.1" id="tag-restrictions"><span class="header-section-number">3.6.1</span> Tag Restrictions<a href="#tag-restrictions" class="self-link"></a></h3>
+<h3 data-number="2.6.1" id="tag-restrictions"><span class="header-section-number">2.6.1</span> Tag Restrictions<a href="#tag-restrictions" class="self-link"></a></h3>
 <p>During an <a href="https://github.com/sg16-unicode/sg16-meetings/tree/master?tab=readme-ov-file#april-10th-2024">SG-16
 telecon</a>, there was some discussion on what the requirements are of
 the tag we want to pass to
@@ -2665,7 +2677,7 @@ only allowed to contain <code class="x">A-Z</code>,
 <code class="sourceCode cpp">a<span class="op">-</span>z</code>, <code class="x">0-9</code>, <code class="sourceCode cpp">_</code>, <code class="x">-</code>, and <code class="x">=</code>. That’s a pretty
 limited set, but it’s probably sufficient for the use-case and should
 not cause problems on shells, etc.</p>
-<h3 data-number="3.6.2" id="tagging-in-other-interfaces"><span class="header-section-number">3.6.2</span> Tagging in other interfaces<a href="#tagging-in-other-interfaces" class="self-link"></a></h3>
+<h3 data-number="2.6.2" id="tagging-in-other-interfaces"><span class="header-section-number">2.6.2</span> Tagging in other interfaces<a href="#tagging-in-other-interfaces" class="self-link"></a></h3>
 <p><span class="citation" data-cites="P2758R2"><a href="https://wg21.link/p2758r2">[P2758R2]</a></span> only introduced a
 <code class="sourceCode cpp">tag</code> parameter for
 <code class="sourceCode cpp">warning</code> but not for
@@ -2677,7 +2689,7 @@ the interfaces should accept a tag. So the tag is optional for
 <code class="sourceCode cpp">error</code>. A user could suppress a
 warning or elevate it to an error by tag. Suppressing the text of an
 error, on the other hand, doesn’t make the program well-formed.</p>
-<h2 data-number="3.7" id="constexpr-erroneous-evaluations"><span class="header-section-number">3.7</span> Constexpr-Erroneous
+<h2 data-number="2.7" id="constexpr-erroneous-evaluations"><span class="header-section-number">2.7</span> Constexpr-Erroneous
 Evaluations<a href="#constexpr-erroneous-evaluations" class="self-link"></a></h2>
 <p>One of the things that came up during Core review is that we need a
 way to specify how exactly
@@ -2689,12 +2701,13 @@ function produce? In this revision, it’s the <em>evaluation</em> that’s
 constexpr-erroneous.</p>
 <p>Consider
 <code class="sourceCode cpp"><span class="dt">int</span> b <span class="op">=</span> f<span class="op">(-</span><span class="dv">1</span><span class="op">);</span></code>
-from <a href="#predictability-of-errors">earlier</a>. If we couldn’t
-read the argument at compile time, we’d want to fall back to dynamic
-initialization. But we <em>could</em> read it, and
-<code class="sourceCode cpp">f</code> told us it was wrong. Widening the
-evaluation to include the rest of <code class="sourceCode cpp">f</code>
-isn’t going to make
+from <a href="#predictability-of-errors">earlier</a>. If constant
+evaluation failed for some normal reason (typically: the values just
+aren’t constant), we’d fall back to dynamic initialization. But all the
+values here <em>are</em> constant, we <em>could</em> read all the
+parameters and <code class="sourceCode cpp">f</code> told us it was
+wrong. Widening the evaluation to include the rest of
+<code class="sourceCode cpp">f</code> isn’t going to magically make
 <code class="sourceCode cpp"><span class="op">-</span><span class="dv">1</span></code>
 a valid index.</p>
 <p>The idea is to stop the evaluation as soon as we hit the error. The
@@ -2725,7 +2738,7 @@ allocates memory. If we stop the evaluation at the error, we never get
 to the destructor. Normally, failing to deallocate that memory would
 prevent the initializer from being a core constant expression. We
 certainly don’t want the length of the error message to determine
-whether we diagnose <code class="sourceCode cpp">x</code>!</p>
+whether we diagnose <code class="sourceCode cpp">x</code>.</p>
 <p>This matters for the formatted interface too:
 <code class="sourceCode cpp">std<span class="op">::</span>format</code>
 returns a <code class="sourceCode cpp">string</code>. So we relax the
@@ -2734,7 +2747,7 @@ similar exception for the destruction of exception objects, since we
 might report an error from a
 <code class="sourceCode cpp"><span class="cf">catch</span></code>
 handler.</p>
-<h3 data-number="3.7.1" id="immediate-escalation"><span class="header-section-number">3.7.1</span> Immediate Escalation<a href="#immediate-escalation" class="self-link"></a></h3>
+<h3 data-number="2.7.1" id="immediate-escalation"><span class="header-section-number">2.7.1</span> Immediate Escalation<a href="#immediate-escalation" class="self-link"></a></h3>
 <p>In <span class="citation" data-cites="P2564R3"><a href="https://wg21.link/p2564r3">[P2564R3]</a></span>, we introduced the
 notion of immediate escalation. That is, a call to a
 <code class="sourceCode cpp"><span class="kw">consteval</span></code>
@@ -2840,7 +2853,7 @@ people:</p>
 the construction can still be a constant expression. So it doesn’t cause
 immediate escalation, and we get the diagnostic about the missing
 argument right where we wanted it.</p>
-<h3 data-number="3.7.2" id="exceptions"><span class="header-section-number">3.7.2</span> Exceptions<a href="#exceptions" class="self-link"></a></h3>
+<h3 data-number="2.7.2" id="exceptions"><span class="header-section-number">2.7.2</span> Exceptions<a href="#exceptions" class="self-link"></a></h3>
 <p>The next question is which evaluations should be constexpr-erroneous.
 Obviously a call to
 <code class="sourceCode cpp">std<span class="op">::</span>consteval_error_str</code>
@@ -2871,9 +2884,11 @@ function.</p>
 <span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>Both variables have static storage duration. Neither is
-constant-initialized, because an exception escapes the initializer. For
-<code class="sourceCode cpp">v1</code>, that means we call
+<p>Both <code class="sourceCode cpp">v1</code> and
+<code class="sourceCode cpp">v2</code> have static storage duration.
+Neither is constant-initialized, because an exception escapes the
+initializer. For <code class="sourceCode cpp">v1</code>, that means we
+call
 <code class="sourceCode cpp">std<span class="op">::</span>terminate</code>
 at runtime. For <code class="sourceCode cpp">v2</code>, considered
 separately, we catch the exception at runtime. Treating an exception
@@ -2885,8 +2900,8 @@ If the index were a parameter of <code class="sourceCode cpp">f</code>,
 one call might fail and the next might succeed. With
 <code class="sourceCode cpp"><span class="dv">6</span></code>,
 <em>every</em> call will fail.</p>
-<p>But there’s a more fundamental problem. A constexpr-erroneous
-evaluation isn’t recoverable. An exception, by definition, is:</p>
+<p>The problem is, a constexpr-erroneous expression isn’t recoverable.
+But an exception, by definition, is:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb26"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">consteval</span> <span class="dt">void</span> throw_up<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span></span>
@@ -2920,7 +2935,7 @@ return
 treated the exception escaping
 <code class="sourceCode cpp">throw_up<span class="op">(</span><span class="dv">0</span><span class="op">)</span></code>
 as a constexpr-erroneous evaluation, we’d never get to the handler.</p>
-<h2 data-number="3.8" id="other-encodings"><span class="header-section-number">3.8</span> Other Encodings<a href="#other-encodings" class="self-link"></a></h2>
+<h2 data-number="2.8" id="other-encodings"><span class="header-section-number">2.8</span> Other Encodings<a href="#other-encodings" class="self-link"></a></h2>
 <p>In <span class="citation" data-cites="P2758R4"><a href="https://wg21.link/p2758r4">[P2758R4]</a></span>, the only
 overloads proposed took
 <code class="sourceCode cpp">string_view</code>s. It was suggested that
@@ -2936,7 +2951,7 @@ overloads taking <code class="sourceCode cpp">u8string_view</code>.
 There was no consensus in SG16 to add further overloads (e.g. taking
 <code class="sourceCode cpp">wstring_view</code>,
 <code class="sourceCode cpp">u16string_view</code>, etc.).</p>
-<h2 data-number="3.9" id="constexpr-or-consteval"><span class="header-section-number">3.9</span> Constexpr or Consteval?<a href="#constexpr-or-consteval" class="self-link"></a></h2>
+<h2 data-number="2.9" id="constexpr-or-consteval"><span class="header-section-number">2.9</span> Constexpr or Consteval?<a href="#constexpr-or-consteval" class="self-link"></a></h2>
 <p>Every revision of this proposal up through R5 proposed that all of
 the functions be declared
 <code class="sourceCode cpp"><span class="kw">constexpr</span></code>. I
@@ -2981,31 +2996,39 @@ function. But we can’t do that and keep the R5 runtime semantics: at
 runtime, the function does nothing and returns. Making it
 <code class="sourceCode cpp"><span class="kw">consteval</span></code>
 removes that problem.</p>
-<p>Which, arguably, is the right shape anyway. All my uses of this
-utility so far have been in
+<p>Which, arguably, is the right shape anyway. 100% of my experience
+with this utility so far has been in
 <code class="sourceCode cpp"><span class="kw">consteval</span></code>
-functions, so the question of runtime behavior just hasn’t come up.
-Where it <em>does</em> come up, as in the
+functions, so the question of “what should the runtime behavior actually
+be” just hasn’t come up. But contexts where it <em>does</em> come up are
+situations like the
 <code class="sourceCode cpp">format_parse_failure<span class="op">()</span></code>
-function <a href="#error-handling-in-general">shown earlier</a>, I
-probably want some sort of failure at runtime too. Whether that’s an
-exception, an assertion, or at least a log message depends on the
-situation.</p>
+function <a href="#error-handling-in-general">shown earlier</a>. Where
+in general it sure seems like if at compile-time you want to fail, then
+either (1) you’re in a
+<code class="sourceCode cpp"><span class="kw">consteval</span></code>
+context anyway so that’s the only case or (2) you probably want some
+sort of failure at runtime as well (whether that’s an exception or an
+assertion or at least a log of some sort depends on the situation).</p>
 <p>To that end, making the error form
 <code class="sourceCode cpp"><span class="kw">consteval</span></code>
 seems like a strict improvement: it allows it to be
 <code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span></code>
 while also forcing consideration of runtime behavior.</p>
-<p>What about the other forms? If
-<code class="sourceCode cpp">constexpr_print_str</code> were
-<code class="sourceCode cpp"><span class="kw">consteval</span></code>,
-then a call like
+<p>What about the other forms? Those definitely cannot be
+<code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span></code>,
+but should <code class="sourceCode cpp">constexpr_print_str</code> be
+<code class="sourceCode cpp"><span class="kw">constexpr</span></code> or
+<code class="sourceCode cpp"><span class="kw">consteval</span></code>?
+If we make it
+<code class="sourceCode cpp"><span class="kw">consteval</span></code>
+too, then
 <code class="sourceCode cpp">std<span class="op">::</span>constexpr_print_str<span class="op">(</span><span class="st">&quot;hi&quot;</span><span class="op">)</span></code>
-in an ordinary function would be an immediate invocation. It would print
-even if we never called the function! I want to see the message when
-constant evaluation actually gets to that line, without having to wrap
-every print in
-<code class="sourceCode cpp"><span class="cf">if</span> <span class="kw">consteval</span></code>.
+is a constant expression, and that might just print on its own even when
+you don’t want it to. You’d have to wrap it in
+<code class="sourceCode cpp"><span class="cf">if</span> <span class="kw">consteval</span></code>
+— which there’s not necessarily a runtime version of this that would be
+equivalent, since this is primarily a compile-time debugging utility.
 The same holds for
 <code class="sourceCode cpp">constexpr_warning_str</code>.</p>
 <p>As such, starting in R6, this paper proposes to change the original
@@ -3037,7 +3060,7 @@ simplicity):</p>
 in having consistent names. But there’s also value in making it obvious
 that one of these functions is different from the others. For now, I’m
 changing the name.</p>
-<h1 data-number="4" style="border-bottom:1px solid #cccccc" id="proposal"><span class="header-section-number">4</span> Proposal<a href="#proposal" class="self-link"></a></h1>
+<h1 data-number="3" style="border-bottom:1px solid #cccccc" id="proposal"><span class="header-section-number">3</span> Proposal<a href="#proposal" class="self-link"></a></h1>
 <p>This paper proposes the following:</p>
 <ol type="1">
 <li><p>Introduce
@@ -3105,7 +3128,7 @@ errors by tag.</p></li>
 <code class="sourceCode cpp">u8string_view</code> as the message. The
 formatted counterparts are proposed separately in <span class="title"><span class="citation" data-cites="P4364R0"><a href="https://wg21.link/p4364r0">[P4364R0] (Emitting messages at compile
 time with std::format)</a></span></span>.</p>
-<h2 data-number="4.1" id="what-header"><span class="header-section-number">4.1</span> What Header?<a href="#what-header" class="self-link"></a></h2>
+<h2 data-number="3.1" id="what-header"><span class="header-section-number">3.1</span> What Header?<a href="#what-header" class="self-link"></a></h2>
 <p>This proposal is introducing a set of functions that look like this
 (plus another set of overloads taking
 <code class="sourceCode cpp">u8string_view</code>). What header should
@@ -3162,14 +3185,14 @@ un-library-y.</li>
 Which… isn’t entirely wrong. These are utilities to help
 catch/understand problems with your program. Just at compile time rather
 than runtime.</p>
-<h2 data-number="4.2" id="implementation-experience"><span class="header-section-number">4.2</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
+<h2 data-number="3.2" id="implementation-experience"><span class="header-section-number">3.2</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
 <p>GCC 16 provides
 <code class="sourceCode cpp"><span class="fu">__builtin_constexpr_diag</span></code>,
 on top of which we can implement the library interface. I’ve also
 implemented the compiler support and the
 <code class="sourceCode cpp"><span class="op">&lt;</span>debugging<span class="op">&gt;</span></code>
 interface in <a href="https://github.com/brevzin/llvm-project/tree/compiler-explorer/barry">my
-Clang and libc++ fork</a>.</p>
+Clang fork</a>.</p>
 <p>I’ve found both printing and reporting errors useful in practice in
 <span class="title"><span class="citation" data-cites="P4380R1"><a href="https://wg21.link/p4380r1">[P4380R1] (Token Sequence
 Injection)</a></span></span>. For instance, when a macro generates code
@@ -3217,14 +3240,7 @@ implementations</a> emit the same four messages, in the same order
 </div>
 <p>I think both the number and the ordering of these messages are
 reasonable.</p>
-<p>One limitation of my Clang implementation is <a href="#immediate-escalation">immediate escalation</a>. In the wording
-example below, it diagnoses
-<code class="sourceCode cpp">checked<span class="op">(</span><span class="dv">0</span><span class="op">)</span></code>
-but also promotes
-<code class="sourceCode cpp">k<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span></code>
-to an immediate function and complains about taking its address. The
-intent is to get just the first diagnostic.</p>
-<h1 data-number="5" style="border-bottom:1px solid #cccccc" id="wording"><span class="header-section-number">5</span> Wording<a href="#wording" class="self-link"></a></h1>
+<h1 data-number="4" style="border-bottom:1px solid #cccccc" id="wording"><span class="header-section-number">4</span> Wording<a href="#wording" class="self-link"></a></h1>
 <p>Allow a constexpr-erroneous evaluation to end without deallocating
 storage or destroying exception objects in <span>7.7.2 Core constant
 expressions <a href="https://eel.is/c++draft/expr.const.core#2" title="7.7.2 Core constant expressions, paragraph 2">[expr.const.core]/2</a></span>:</p>
@@ -3445,10 +3461,6 @@ respectively.</p>
 <p><span class="marginalizedparent"><a href="#pnum-16" id="pnum-16" class="marginalized">3</a></span> It is unspecified whether, or at what
 point, a diagnostic message is emitted for a call evaluated in
 determining whether an object has constant destruction (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>).</p>
-<p><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">4</a></span> <em>Recommended practice</em>: No
-diagnostic message should be issued solely as a result of a notional
-evaluation of an initializer that is not manifestly constant-evaluated
-(<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>).</p>
 <div class="sourceCode" id="cb38"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>struct <em>tag-string</em> { // exposition-only</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>private:</span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  string_view <em>str</em>;  // exposition-only</span>
@@ -3457,15 +3469,15 @@ evaluation of an initializer that is not manifestly constant-evaluated
 <span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  template&lt;class T&gt; consteval <em>tag-string</em>(const T&amp; s);</span>
 <span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>};</span></code></pre></div>
 <div class="sourceCode" id="cb39"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>template&lt;class T&gt; consteval <em>tag-string</em>(const T&amp; s);</span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-18" id="pnum-18" class="marginalized">5</a></span> <em>Constraints</em>:
+<p><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">4</a></span> <em>Constraints</em>:
 <code class="sourceCode cpp"><span class="kw">const</span> T<span class="op">&amp;</span></code>
 models
 <code class="sourceCode cpp">convertible_to<span class="op">&lt;</span>string_view<span class="op">&gt;</span></code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">6</a></span> <em>Effects</em>:
+<p><span class="marginalizedparent"><a href="#pnum-18" id="pnum-18" class="marginalized">5</a></span> <em>Effects</em>:
 Direct-non-list-initializes
 <code class="sourceCode cpp"><em>str</em></code> with
 <code class="sourceCode cpp">s</code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">7</a></span> <em>Constant When</em>: Every
+<p><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">6</a></span> <em>Constant When</em>: Every
 character in <code class="sourceCode cpp"><em>str</em></code> is either
 a <code class="sourceCode cpp"><em>nondigit</em></code>, a
 <code class="sourceCode cpp"><em>digit</em></code>, a
@@ -3477,8 +3489,8 @@ EQUALS SIGN).</p>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_print_str(u8string_view msg) noexcept;</span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_print_str(<em>tag-string</em> tag, string_view msg) noexcept;</span>
 <span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_print_str(<em>tag-string</em> tag, u8string_view msg) noexcept;</span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">8</a></span> <em>Effects</em>: None.</p>
-<p><span class="marginalizedparent"><a href="#pnum-22" id="pnum-22" class="marginalized">9</a></span> <em>Recommended practice</em>: When a
+<p><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">7</a></span> <em>Effects</em>: None.</p>
+<p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">8</a></span> <em>Recommended practice</em>: When a
 call to one of these functions is evaluated as part of the evaluation of
 a manifestly constant-evaluated expression or conversion (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>),
 implementations should issue a diagnostic message that includes the text
@@ -3487,11 +3499,11 @@ of
 if provided, and <code class="sourceCode cpp">msg</code>.</p>
 <div class="sourceCode" id="cb41"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_warning_str(<em>tag-string</em> tag, string_view msg) noexcept;</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_warning_str(<em>tag-string</em> tag, u8string_view msg) noexcept;</span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-23" id="pnum-23" class="marginalized">10</a></span> <em>Effects</em>: None.</p>
-<p><span class="marginalizedparent"><a href="#pnum-24" id="pnum-24" class="marginalized">11</a></span> <em>Remarks</em>: It is
+<p><span class="marginalizedparent"><a href="#pnum-22" id="pnum-22" class="marginalized">9</a></span> <em>Effects</em>: None.</p>
+<p><span class="marginalizedparent"><a href="#pnum-23" id="pnum-23" class="marginalized">10</a></span> <em>Remarks</em>: It is
 implementation-defined whether the evaluation of a call to one of these
 functions during constant evaluation is constexpr-erroneous (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>).</p>
-<p><span class="marginalizedparent"><a href="#pnum-25" id="pnum-25" class="marginalized">12</a></span> <em>Recommended practice</em>: When a
+<p><span class="marginalizedparent"><a href="#pnum-24" id="pnum-24" class="marginalized">11</a></span> <em>Recommended practice</em>: When a
 call to one of these functions is evaluated as part of the evaluation of
 a manifestly constant-evaluated expression or conversion,
 implementations should issue a warning unless the evaluation of the call
@@ -3505,10 +3517,10 @@ whether such a call results in a warning, no diagnostic, or a
 constexpr-erroneous evaluation.</p>
 <div class="sourceCode" id="cb42"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>[[noreturn]] consteval void consteval_error_str(<em>tag-string</em> tag, string_view msg) noexcept;</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>[[noreturn]] consteval void consteval_error_str(<em>tag-string</em> tag, u8string_view msg) noexcept;</span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">13</a></span> <em>Effects</em>: None.</p>
-<p><span class="marginalizedparent"><a href="#pnum-27" id="pnum-27" class="marginalized">14</a></span> <em>Remarks</em>: The evaluation of a
+<p><span class="marginalizedparent"><a href="#pnum-25" id="pnum-25" class="marginalized">12</a></span> <em>Effects</em>: None.</p>
+<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">13</a></span> <em>Remarks</em>: The evaluation of a
 call to one of these functions is constexpr-erroneous (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>).</p>
-<p><span class="marginalizedparent"><a href="#pnum-28" id="pnum-28" class="marginalized">15</a></span> <em>Recommended practice</em>: The
+<p><span class="marginalizedparent"><a href="#pnum-27" id="pnum-27" class="marginalized">14</a></span> <em>Recommended practice</em>: The
 diagnostic message issued for the resulting ill-formed program should
 include the text of
 <code class="sourceCode cpp"><em>tag</em><span class="op">.</span><em>str</em></code>
@@ -3516,14 +3528,14 @@ and <code class="sourceCode cpp">msg</code>.</p>
 </div>
 </blockquote>
 </div>
-<h2 data-number="5.1" id="feature-test-macro"><span class="header-section-number">5.1</span> Feature-Test Macro<a href="#feature-test-macro" class="self-link"></a></h2>
+<h2 data-number="4.1" id="feature-test-macro"><span class="header-section-number">4.1</span> Feature-Test Macro<a href="#feature-test-macro" class="self-link"></a></h2>
 <p>Add to <span>17.3.2 Header &lt;version&gt; synopsis <a href="https://eel.is/c++draft/version.syn" title="17.3.2 Header &lt;version&gt; synopsis">[version.syn]</a></span>:</p>
 <blockquote>
 <div class="addu">
-<div class="sourceCode" id="cb43"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>#define __cpp_lib_compile_time_messages 2026XXL // freestanding, also in &lt;debugging&gt;</span></code></pre></div>
+<div class="sourceCode" id="cb43"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>#define __cpp_lib_compile_time_messages 2027XXL // freestanding, also in &lt;debugging&gt;</span></code></pre></div>
 </div>
 </blockquote>
-<h1 data-number="6" style="border-bottom:1px solid #cccccc" id="bibliography"><span class="header-section-number">6</span>
+<h1 data-number="5" style="border-bottom:1px solid #cccccc" id="bibliography"><span class="header-section-number">5</span>
 References<a href="#bibliography" class="self-link"></a></h1>
 <div id="refs" class="references csl-bib-body" data-entry-spacing="0" role="list">
 <div id="ref-N4433" class="csl-entry" role="listitem">
