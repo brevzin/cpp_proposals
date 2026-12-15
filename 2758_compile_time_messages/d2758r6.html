@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="mpark/wg21" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="dcterms.date" content="2026-11-07" />
+  <meta name="dcterms.date" content="2026-12-14" />
   <title>Emitting messages at compile time</title>
   <style>
 
@@ -1856,7 +1856,7 @@ time</h1>
   </tr>
   <tr>
     <td>Date:</td>
-    <td>2026-11-07</td>
+    <td>2026-12-14</td>
   </tr>
   <tr>
     <td style="vertical-align:top">Project:</td>
@@ -1907,7 +1907,8 @@ diagnostics</a>
 <li><a href="#tagging-in-other-interfaces" id="toc-tagging-in-other-interfaces"><span class="toc-section-number">3.6.2</span> Tagging in other
 interfaces</a></li>
 </ul></li>
-<li><a href="#constexpr-erroneous-values" id="toc-constexpr-erroneous-values"><span class="toc-section-number">3.7</span> Constexpr-Erroneous Values</a>
+<li><a href="#constexpr-erroneous-evaluations" id="toc-constexpr-erroneous-evaluations"><span class="toc-section-number">3.7</span> Constexpr-Erroneous
+Evaluations</a>
 <ul>
 <li><a href="#immediate-escalation" id="toc-immediate-escalation"><span class="toc-section-number">3.7.1</span> Immediate Escalation</a></li>
 <li><a href="#exceptions" id="toc-exceptions"><span class="toc-section-number">3.7.2</span> Exceptions</a></li>
@@ -1929,16 +1930,20 @@ interfaces</a></li>
 </nav>
 <h1 data-number="1" style="border-bottom:1px solid #cccccc" id="revision-history"><span class="header-section-number">1</span>
 Revision History<a href="#revision-history" class="self-link"></a></h1>
-<p>For R6: Noted GCC <a href="#implementation-experience">implementation</a>, discussed the
-interesting question of <a href="#ordering-in-diagnostics">diagnostic
-ordering</a>, and moved the utilities into
-<code class="sourceCode cpp"><span class="op">&lt;</span>debugging<span class="op">&gt;</span></code>
-(see <a href="#what-header">what header?</a>). Changed the error
-function to
-<code class="sourceCode cpp"><span class="kw">consteval</span></code> to
-mark it
-<code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span></code>
-(see <a href="#constexpr-or-consteval">constexpr or consteval</a>).</p>
+<p>Since <span class="citation" data-cites="P2758R5"><a href="https://wg21.link/p2758r5">[P2758R5]</a></span>:</p>
+<ul>
+<li>Changed <code class="sourceCode cpp">constexpr_error_str</code> to
+<code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span> <span class="kw">consteval</span> <span class="dt">void</span> consteval_error_str<span class="op">(...)</span></code>
+(see <a href="#constexpr-or-consteval">constexpr or
+consteval?</a>).</li>
+<li>Reworked the wording in terms of <a href="#constexpr-erroneous-evaluations">constexpr-erroneous
+evaluations</a> rather than values. Evaluation stops at the first error.
+The error itself doesn’t cause a fallback to dynamic initialization or
+trigger immediate escalation.</li>
+<li>Moved the utilities into <a href="#what-header"><code class="sourceCode cpp"><span class="op">&lt;</span>debugging<span class="op">&gt;</span></code></a>.</li>
+<li>Added <a href="#implementation-experience">implementation
+experience</a> with GCC and Clang and discussed <a href="#ordering-in-diagnostics">diagnostic ordering</a>.</li>
+</ul>
 <p>For <span class="citation" data-cites="P2758R5"><a href="https://wg21.link/p2758r5">[P2758R5]</a></span>: wording.
 Re-targeting towards LWG. Adding
 <code class="sourceCode cpp">u8string_view</code> overloads per SG16
@@ -1953,7 +1958,7 @@ More discussion of tags, which are added to every API. Expanding
 wording.</p>
 <p>For <span class="citation" data-cites="P2758R2"><a href="https://wg21.link/p2758r2">[P2758R2]</a></span>: clarify the
 section about <a href="#errors-in-constraints">SFINAE-friendliness</a>,
-reduced the API to just one error function, and adding a <a href="#warnings">warning API</a> as well.</p>
+reduced the API to just one error function, and adding a <a href="#warnings-and-tagging">warning API</a> as well.</p>
 <p>For <span class="citation" data-cites="P2758R1"><a href="https://wg21.link/p2758r1">[P2758R1]</a></span>: <span class="citation" data-cites="P2758R0"><a href="https://wg21.link/p2758r0">[P2758R0]</a></span> and <span class="citation" data-cites="P2741R0"><a href="https://wg21.link/p2741r0">[P2741R0]</a></span> were published at
 the same time and had a lot of overlap. Since then, <span class="citation" data-cites="P2741R3"><a href="https://wg21.link/p2741r3">[P2741R3]</a></span> was adopted. As
 such, this paper no longer needs to propose the same thing. That part of
@@ -1970,7 +1975,7 @@ At the time of writing the initial revision of this paper,
 <code class="sourceCode cpp"><span class="kw">static_assert</span></code>
 was limited to only accepting a string literal. However, since then,
 <span class="citation" data-cites="P2741R3"><a href="https://wg21.link/p2741r3">[P2741R3]</a></span> has been adopted
-for C++26, which allows uesr-generated messages. That is a fantastic
+for C++26, which allows user-generated messages. That is a fantastic
 improvement.</p>
 <p>The second way is via forced constant evaluation failures. Consider
 the example:</p>
@@ -1984,12 +1989,14 @@ the example:</p>
 <p>One of the cool things about
 <code class="sourceCode cpp">std<span class="op">::</span>format</code>
 is that the format string is checked at compile time. The above is
-ill-formed: because <code class="sourceCode cpp">d</code> is not a valid
+ill-formed because <code class="sourceCode cpp">d</code> is not a valid
 format specifier for
 <code class="sourceCode cpp"><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span></code>.
-What is the compiler error that you get here?</p>
+Here are the diagnostics I got when I first wrote this paper in January
+2023:</p>
 <ul>
-<li><p>MSVC</p>
+<li><p>MSVC (with
+<code class="sourceCode cpp"><span class="op">{</span>fmt<span class="op">}</span></code>):</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;(6): error C7595: &#39;fmt::v9::basic_format_string&lt;char,int,const char (&amp;)[13]&gt;::basic_format_string&#39;: call to immediate function is not a constant expression</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>C:\data\libraries\installed\x64-windows\include\fmt\core.h(2839): note: failure was caused by call of undefined function or one not declared &#39;constexpr&#39;</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>C:\data\libraries\installed\x64-windows\include\fmt\core.h(2839): note: see usage of &#39;fmt::v9::detail::error_handler::on_error&#39;</span></code></pre></div></li>
@@ -2009,7 +2016,7 @@ What is the compiler error that you get here?</p>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20230108/include/c++/13.0.0/format:185:3: note: &#39;void std::__format::__failed_to_parse_format_spec()&#39; declared here</span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  185 |   __failed_to_parse_format_spec()</span>
 <span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~</span></code></pre></div></li>
-<li><p>Clang (with libstdc++, libc++ doesn’t implement
+<li><p>Clang (with libstdc++; libc++ didn’t implement
 <code class="sourceCode cpp"><span class="op">&lt;</span>format<span class="op">&gt;</span></code>
 yet):</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:24: error: call to consteval function &#39;std::basic_format_string&lt;char, int, const char (&amp;)[13]&gt;::basic_format_string&lt;char[8]&gt;&#39; is not a constant expression</span>
@@ -2076,7 +2083,7 @@ argument is a
 (if you really carefully peruse the compile error), but otherwise all
 you know is that there’s <em>something</em> wrong with the format
 spec.</p>
-<p>This isn’t a standard library implementation problem - the error gcc
+<p>This isn’t a standard library implementation problem - the error GCC
 gives when using
 <code class="sourceCode cpp"><span class="op">{</span>fmt<span class="op">}</span></code>
 isn’t any better. If you carefully browse the message, you can see that
@@ -2084,11 +2091,10 @@ it’s the
 <code class="sourceCode cpp"><span class="kw">const</span> <span class="dt">char</span><span class="op">*</span></code>
 specifier that’s the problem, but otherwise all you know is that it’s
 invalid.</p>
-<p>The problem here is that the only way to “fail” here is to do
-something that isn’t valid during constant evaluation time, like throw
-an exception or invoke an undefined function. And there’s only so much
-information you can provide that way. You can’t provide the format
-string, you can’t point to the offending character.</p>
+<p>The library has to arrange for constant evaluation to fail, for
+instance by invoking an undefined function or letting an exception
+escape. But there’s no way to ask the compiler to show the user the
+format string and point to the offending character.</p>
 <p>Imagine how much easier this would be for the end-user to determine
 the problem and then fix if the compiler error you got was something
 like this:</p>
@@ -2100,33 +2106,31 @@ like this:</p>
 </blockquote>
 </div>
 <p>That message might not be perfect, but it’s overwhelmingly better
-than anything that’s possible today. So we should at least make it
-possible tomorrow.</p>
+than any of the above. I’d like the library author to be able to write
+it.</p>
 <h2 data-number="2.1" id="general-compile-time-debugging"><span class="header-section-number">2.1</span> General compile-time
 debugging<a href="#general-compile-time-debugging" class="self-link"></a></h2>
-<p>The above two sections were about the desire to emit a compile error,
-with a rich diagnostic message. But sometimes we don’t want to emit an
+<p>So far, I’ve been talking about emitting a compile error with a rich
+diagnostic message. But sometimes we don’t want to emit an
 <em>error</em>, we just want to emit <em>some information</em>.</p>
 <p>When it comes to runtime programming, there are several mechanisms we
 have for debugging code. For instance, you could use a debugger to step
 through it or you could litter your code with print statements. When it
-comes to <em>compile-time</em> programmer, neither option is available.
-But it would be incredibly useful to be able to litter our code with
-<em>compile-time</em> print statements. This was the initial selling
-point of Circle: want compile-time prints? That’s just
+comes to <em>compile-time</em> programming, we don’t have a portable way
+to do either. But it would be incredibly useful to be able to litter our
+code with <em>compile-time</em> print statements. This was the initial
+selling point of Circle: want compile-time prints? That’s just
 <code class="sourceCode cpp"><span class="er">@</span>meta printf</code>.</p>
-<p>There’s simply no way I’m aware of today to emit messages at
-compile-time other than forcing a compile error, and even those (as
-hinted at above) are highly limited.</p>
+<p>I’d like to be able to see what my code is doing during constant
+evaluation without having to break the build to find out.</p>
 <h2 data-number="2.2" id="prior-work"><span class="header-section-number">2.2</span> Prior Work<a href="#prior-work" class="self-link"></a></h2>
 <p><span class="citation" data-cites="N4433"><a href="https://wg21.link/n4433">[N4433]</a></span> previously proposed
 extending
 <code class="sourceCode cpp"><span class="kw">static_assert</span></code>
 to support arbitrary constant expressions. That paper was discussed in
 <a href="https://wiki.edg.com/bin/view/Wg21lenexa/N4433">Lenexa in
-2015</a>. The minutes indicate that that there was concern about simply
-being able to implement a useful
-<code class="sourceCode cpp">format</code> in
+2015</a>. The minutes indicate that there was concern about simply being
+able to implement a useful <code class="sourceCode cpp">format</code> in
 <code class="sourceCode cpp"><span class="kw">constexpr</span></code>
 (<code class="sourceCode cpp"><span class="op">{</span>fmt<span class="op">}</span></code>
 was just v1.1.0 at the time). Nevertheless, the paper was well received,
@@ -2145,48 +2149,52 @@ a useful compile-time assertion to emit a useful message. That paper was
 discussed in <a href="https://wiki.edg.com/bin/view/Wg21belfast/SG7notesP0596R1">Belfast
 in 2019</a>, where these two facilities were very popular (16-8-1-0-0
 for compile-time print and 6-14-2-0-0 for compile-time assertion). The
-rest of the discussion was about broader compilation models that isn’t
+rest of the discussion was about broader compilation models that aren’t
 strictly related to these two.</p>
-<p>In short, the kind of facility I’m reviving here were already
-previously discussed and received <em>extremely favorably</em>. 15-1,
-24-0, and 20-0. It’s just that then the papers disappeared, so I’m
-bringing them back.</p>
+<p>In short, the facilities I’m reviving here were previously discussed
+and received <em>extremely favorably</em>. 15-1, 24-0, and 20-0. It’s
+just that then the papers disappeared, so I’m bringing them back.</p>
 <h1 data-number="3" style="border-bottom:1px solid #cccccc" id="improving-compile-time-diagnostics"><span class="header-section-number">3</span> Improving compile-time
 diagnostics<a href="#improving-compile-time-diagnostics" class="self-link"></a></h1>
-<p>Within in
+<p>Within
 <code class="sourceCode cpp"><span class="kw">static_assert</span></code>,
 I’m not sure that we can adopt a
 <code class="sourceCode cpp">std<span class="op">::</span>format<span class="op">()</span></code>-based
 API <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>. But for compile-time diagnostics, I
-think we should. In particular, the user-facing API should probably be
-something like this (see <a href="#warnings-and-tagging">this
-section</a> for the motivation for tagging):</p>
+think we should. Now that we have
+<code class="sourceCode cpp"><span class="kw">constexpr</span> std<span class="op">::</span>format</code>
+in C++26 (<span class="citation" data-cites="P3391R2"><a href="https://wg21.link/p3391r2">[P3391R2]</a></span>), we can provide
+an interface like this (see <a href="#warnings-and-tagging">below</a>
+for the motivation for tagging):</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb7"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Args<span class="op">&gt;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">consteval</span> <span class="dt">void</span> constexpr_print<span class="op">(</span>format_string<span class="op">&lt;</span>Args<span class="op">...&gt;</span> fmt<span class="op">,</span> Args<span class="op">&amp;&amp;...</span> args<span class="op">);</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print<span class="op">(</span>format_string<span class="op">&lt;</span>Args<span class="op">...&gt;</span> fmt<span class="op">,</span> Args<span class="op">&amp;&amp;...</span> args<span class="op">);</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Args<span class="op">&gt;</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">consteval</span> <span class="dt">void</span> constexpr_print<span class="op">(</span><em>tag-string</em><span class="op">,</span> format_string<span class="op">&lt;</span>Args<span class="op">...&gt;</span> fmt<span class="op">,</span> Args<span class="op">&amp;&amp;...</span> args<span class="op">);</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print<span class="op">(</span><em>tag-string</em><span class="op">,</span> format_string<span class="op">&lt;</span>Args<span class="op">...&gt;</span> fmt<span class="op">,</span> Args<span class="op">&amp;&amp;...</span> args<span class="op">);</span></span>
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Args<span class="op">&gt;</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">consteval</span> <span class="dt">void</span> constexpr_warn<span class="op">(</span><em>tag-string</em><span class="op">,</span> format_string<span class="op">&lt;</span>Args<span class="op">...&gt;</span> fmt<span class="op">,</span> Args<span class="op">&amp;&amp;...</span> args<span class="op">);</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_warning<span class="op">(</span><em>tag-string</em><span class="op">,</span> format_string<span class="op">&lt;</span>Args<span class="op">...&gt;</span> fmt<span class="op">,</span> Args<span class="op">&amp;&amp;...</span> args<span class="op">);</span></span>
 <span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  <span class="kw">template</span><span class="op">&lt;</span><span class="kw">class</span><span class="op">...</span> Args<span class="op">&gt;</span></span>
 <span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span> <span class="kw">consteval</span> <span class="dt">void</span> consteval_error<span class="op">(</span><em>tag-string</em><span class="op">,</span> format_string<span class="op">&lt;</span>Args<span class="op">...&gt;</span> fmt<span class="op">,</span> Args<span class="op">&amp;&amp;...</span> args<span class="op">);</span></span>
 <span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>But we’ll probably still need a lower-level API as well. Something
-these facilities can be implemented on top of, that we might want to
-expose to users anyway in case they want to use something other than
-<code class="sourceCode cpp">std<span class="op">::</span>format</code>
-for their formatting needs. Perhaps something like this:</p>
+<p>The formatted interface is the subject of <span class="title"><span class="citation" data-cites="P4364R0"><a href="https://wg21.link/p4364r0">[P4364R0] (Emitting messages at compile
+time with std::format)</a></span></span> (which still uses the R5
+spelling and signature for the error function). This paper proposes the
+lower-level API that those facilities can be implemented on top of, and
+that users can call directly if they want to use something other than
+<code class="sourceCode cpp">std<span class="op">::</span>format</code>.
+Omitting the <code class="sourceCode cpp">u8string_view</code>
+overloads:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb8"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">consteval</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span>string_view<span class="op">);</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">consteval</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">);</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">consteval</span> <span class="dt">void</span> constexpr_warn_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">);</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span> <span class="kw">consteval</span> <span class="dt">void</span> consteval_error_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span>string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_warning_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span> <span class="kw">consteval</span> <span class="dt">void</span> consteval_error_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
@@ -2322,22 +2330,23 @@ compile time. For instance:</p>
 </blockquote>
 </div>
 <p>Without the <code class="sourceCode cpp">constexpr_print</code>, this
-variable is constant-initialized. WIth it, it should be also. It would
-be easier to deal with the language if we didn’t have all of these weird
-rules. For instance, if you want constant initialize, use
-<code class="sourceCode cpp"><span class="kw">constinit</span></code>,
-if you don’t, there’s no tentative evaluation. But we can’t change that,
-so this is the language we have.</p>
-<p>I think buffer-then-commit is right approach. But also for the first
-example, that tentative evaluation in a manifestly constant evaluated
-context is <em>still</em> manifestly constant evaluated. It’s just
-unspecified whether the call happens. That is: in the first example, the
-call
+variable is constant-initialized. With it, it should be too. It would be
+easier if you had to ask for constant initialization with
+<code class="sourceCode cpp"><span class="kw">constinit</span></code>
+and otherwise there were no tentative evaluation. But that’s not the
+language we have.</p>
+<p>I think buffer-then-commit is the right approach. In the second
+example from <span class="citation" data-cites="P0596R1"><a href="https://wg21.link/p0596r1">[P0596R1]</a></span>, we should get
+output for <code class="sourceCode cpp">s</code> but not for
+<code class="sourceCode cpp">r</code>.</p>
+<p>In the first example, if we evaluate the array bound at all, that
+evaluation is manifestly constant-evaluated. It’s just unspecified
+whether the call happens. So
 <code class="sourceCode cpp">f<span class="op">&lt;</span><span class="dt">void</span><span class="op">&gt;(</span><span class="kw">nullptr</span><span class="op">)</span></code>
 may or may not print
 <code class="sourceCode cpp"><span class="st">&quot;in g()</span><span class="sc">\n</span><span class="st">&quot;</span></code>.
-It’s unspecified. It may make constexpr output not completely portable,
-but I don’t think any of the alternatives are palatable.</p>
+That makes constexpr output less portable, but I don’t think any of the
+alternatives are palatable.</p>
 <h2 data-number="3.2" id="predictability-of-errors"><span class="header-section-number">3.2</span> Predictability of Errors<a href="#predictability-of-errors" class="self-link"></a></h2>
 <p>An interesting follow-on is what happens here:</p>
 <div class="std">
@@ -2347,7 +2356,7 @@ but I don’t think any of the alternatives are palatable.</p>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="kw">auto</span> f<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="op">{</span></span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>i <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">consteval</span> <span class="op">{</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>            std<span class="op">::</span>consteval_error_str<span class="op">(</span><span class="st">&quot;cannot invoke f with a negative number&quot;</span><span class="op">);</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>            std<span class="op">::</span>consteval_error_str<span class="op">(</span><span class="st">&quot;negative-index&quot;</span><span class="op">,</span> <span class="st">&quot;cannot invoke f with a negative number&quot;</span><span class="op">);</span></span>
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> data<span class="op">[</span>i<span class="op">];</span></span>
@@ -2357,21 +2366,20 @@ but I don’t think any of the alternatives are palatable.</p>
 <span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> b <span class="op">=</span> f<span class="op">(-</span><span class="dv">1</span><span class="op">);</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>Basically the question is: what are the actual semantics of
-<code class="sourceCode cpp">consteval_error</code>?</p>
-<p>If we just say that evaluation (if manifestly constant-evaluated)
-causes the evaluation to not be a constant, then
+<p>What are the actual semantics of
+<code class="sourceCode cpp">consteval_error_str</code>?</p>
+<p>If we just say that evaluating the call prevents
+<code class="sourceCode cpp">f<span class="op">(-</span><span class="dv">1</span><span class="op">)</span></code>
+from being a constant expression, then
 <code class="sourceCode cpp">a</code> is ill-formed but
-<code class="sourceCode cpp">b</code> would be (dynamically) initialized
-with
-<code class="sourceCode cpp"><span class="op">-</span><span class="dv">1</span></code>.</p>
-<p>That seems undesirable: this is, after all, an error that we have the
-opportunity to catch. This is the only such case: all other manifestly
-constant evaluated contexts don’t have this kind of fall-back to
-runtime. So I think it’s not enough to say that constant evaluation
-fails, but rather that the entire program is ill-formed in this
-circumstance: both <code class="sourceCode cpp">a</code> and
-<code class="sourceCode cpp">b</code> are ill-formed.</p>
+<code class="sourceCode cpp">b</code> falls back to dynamic
+initialization. At runtime we skip the
+<code class="sourceCode cpp"><span class="cf">if</span> <span class="kw">consteval</span></code>
+and evaluate
+<code class="sourceCode cpp">data<span class="op">[-</span><span class="dv">1</span><span class="op">]</span></code>,
+which is undefined behavior.</p>
+<p>We caught the bug at compile time, only to turn it back into a
+runtime bug! I want both declarations to be ill-formed.</p>
 <p>We also have to consider the predictability question for
 error-handling. Here’s that same example again:</p>
 <div class="std">
@@ -2379,7 +2387,7 @@ error-handling. Here’s that same example again:</p>
 <div class="sourceCode" id="cb13"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span><span class="op">&lt;</span><span class="kw">typename</span><span class="op">&gt;</span> <span class="kw">constexpr</span> <span class="dt">int</span> g<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>i <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">consteval</span> <span class="op">{</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>            std<span class="op">::</span>consteval_error_str<span class="op">(</span><span class="st">&quot;can&#39;t call g with a negative number&quot;</span><span class="op">);</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>            std<span class="op">::</span>consteval_error_str<span class="op">(</span><span class="st">&quot;negative-argument&quot;</span><span class="op">,</span> <span class="st">&quot;can&#39;t call g with a negative number&quot;</span><span class="op">);</span></span>
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">42</span><span class="op">;</span></span>
@@ -2403,37 +2411,25 @@ that this whole type is ill-formed, or specify that
 <code class="sourceCode cpp">g</code> <em>is</em> invoked because we
 atomically substitute one type at a time), but it’s probably not worth
 the effort.</p>
-<p>Additionally, we could take a leaf out of the book of speculative
-evaluation. I think of the tentative evaluation of
-<code class="sourceCode cpp">g<span class="op">&lt;</span>T<span class="op">&gt;(-</span><span class="dv">1</span><span class="op">)</span></code>
-is this second example <em>quite</em> differently from the tentative
-<em>constant</em> evaluation of
+<p>There’s a difference between these two examples. In the first,
 <code class="sourceCode cpp">f<span class="op">(-</span><span class="dv">1</span><span class="op">)</span></code>
-in the first example. <code class="sourceCode cpp">f</code> is
-<em>always</em> evaluated, it’s just that we have this language hack
-that it ends up potentially being evaluated two different ways.
-<code class="sourceCode cpp">g</code> isn’t <em>necessarily</em>
-evaluated. So there is room to treat these different. If
-<code class="sourceCode cpp">g</code> is tentatively evaluated, then we
-buffer up our prints and errors - such that if it eventually <em>is</em>
-evaluated (that overload is selected), we then emit all the prints and
-errors. Otherwise, there is no output. That is, we specify <em>no</em>
-output if the function isn’t selected. Because the evaluation model is
-different here - that <code class="sourceCode cpp">f</code> is always
-constant-evaluated initially - I don’t think of these as inconsistent
-decisions.</p>
+is <em>always</em> evaluated. The question is whether that happens at
+compile time or at runtime. In the second,
+<code class="sourceCode cpp">g<span class="op">&lt;</span>T<span class="op">&gt;(-</span><span class="dv">1</span><span class="op">)</span></code>
+isn’t <em>necessarily</em> evaluated. But if it is, the array bound has
+to be evaluated at compile time, regardless of which overload we end up
+selecting.</p>
 <h2 data-number="3.3" id="error-handling-in-general"><span class="header-section-number">3.3</span> Error-Handling in General<a href="#error-handling-in-general" class="self-link"></a></h2>
-<p>Basically, in all contexts, you probably wouldn’t want to
-<em>just</em>
-<code class="sourceCode cpp">std<span class="op">::</span>consteval_error</code>.
-Well, in a
+<p>In a
 <code class="sourceCode cpp"><span class="kw">consteval</span></code>
-function, that’s all you’d have to do. But in a
+function, calling
+<code class="sourceCode cpp">std<span class="op">::</span>consteval_error_str</code>
+is all you’d have to do. But in a
 <code class="sourceCode cpp"><span class="kw">constexpr</span></code>
 function that might be evaluated at runtime, you probably still want to
 fail.</p>
 <p>But the question is, <em>how</em> do you want to fail? There are so
-many different ways of failing</p>
+many different ways of failing:</p>
 <ul>
 <li>throw an exception (of which kind?)</li>
 <li>return some kind of error object (return code,
@@ -2444,15 +2440,16 @@ etc.)</li>
 <li><code class="sourceCode cpp">std<span class="op">::</span>terminate<span class="op">()</span></code></li>
 <li>etc.</li>
 </ul>
-<p>Which fallback depends entirely on the circumstance. For
+<p>That depends entirely on the circumstances. For
 <code class="sourceCode cpp">formatter<span class="op">&lt;</span>T<span class="op">&gt;::</span>parse</code>,
 one of my motivating examples here, we have to throw a
 <code class="sourceCode cpp">std<span class="op">::</span>format_error</code>
-in this situation. The right pattern there would probably be:</p>
+in this situation. With the formatted interface, the pattern would
+probably be:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb14"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">consteval</span> <span class="op">{</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>consteval_error<span class="op">(</span><span class="st">&quot;Bad specifier </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>it<span class="op">);</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>consteval_error<span class="op">(</span><span class="st">&quot;bad-specifier&quot;</span><span class="op">,</span> <span class="st">&quot;Bad specifier </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>it<span class="op">);</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">throw</span> std<span class="op">::</span>format_error<span class="op">(</span>std<span class="op">::</span>format<span class="op">(</span><span class="st">&quot;Bad specifier </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>it<span class="op">));</span></span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
@@ -2462,11 +2459,11 @@ in this situation. The right pattern there would probably be:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb15"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span><span class="op">...</span> Args<span class="op">&gt;</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">void</span> format_parse_failure<span class="op">(</span>format_string<span class="op">&lt;</span>Args<span class="op">...&gt;</span> fmt<span class="op">,</span> Args<span class="op">&amp;&amp;...</span> args<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span> <span class="kw">constexpr</span> <span class="dt">void</span> format_parse_failure<span class="op">(</span>std<span class="op">::</span>format_string<span class="op">&lt;</span>Args<span class="op">...&gt;</span> fmt<span class="op">,</span> Args<span class="op">&amp;&amp;...</span> args<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">consteval</span> <span class="op">{</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        consteval_error<span class="op">(</span>fmt<span class="op">,</span> args<span class="op">...);</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>consteval_error<span class="op">(</span><span class="st">&quot;format-parse&quot;</span><span class="op">,</span> fmt<span class="op">,</span> std<span class="op">::</span>forward<span class="op">&lt;</span>Args<span class="op">&gt;(</span>args<span class="op">)...);</span></span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> format_error<span class="op">(</span>format<span class="op">(</span>fmt<span class="op">,</span> args<span class="op">...));</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> std<span class="op">::</span>format_error<span class="op">(</span>std<span class="op">::</span>format<span class="op">(</span>fmt<span class="op">,</span> std<span class="op">::</span>forward<span class="op">&lt;</span>Args<span class="op">&gt;(</span>args<span class="op">)...));</span></span>
 <span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
@@ -2479,12 +2476,12 @@ return an object (unless your return object happens to have a string
 part - since the two cases end up being very different). I think that’s
 okay though - at least we have the utility.</p>
 <h2 data-number="3.4" id="ordering-in-diagnostics"><span class="header-section-number">3.4</span> Ordering in Diagnostics<a href="#ordering-in-diagnostics" class="self-link"></a></h2>
-<p>We do not currently specify when (if) constexpr objects are
-destroyed. The current specification requires us to check to make sure
-that constexpr variables have constant destruction, which means
-compilers will trial evaluate the destructor. The result of this is it
-that it is possible for messages emitting during destruction might be
-emitted earlier than normal runtime code would.</p>
+<p>We require that a
+<code class="sourceCode cpp"><span class="kw">constexpr</span></code>
+object have constant destruction. To check that, the compiler can
+evaluate a hypothetical expression that destroys the object (<span>7.7.7
+Further definitions <a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a></span>). When
+should we see a message printed by that destructor?</p>
 <p>For example:</p>
 <div class="std">
 <blockquote>
@@ -2528,29 +2525,28 @@ be:</p>
 </blockquote>
 </div>
 <p>After all, we have two local variables, and we’re calling the
-function twice, right? But it is possible that implementations only
-construct <code class="sourceCode cpp">c1</code> and
-<code class="sourceCode cpp">c2</code> once, each (after all, they are
-constant, right?) and it is possible that as a result of trial
-destructor evaluation, <code class="sourceCode cpp">dtor c1</code> is
-printed before <code class="sourceCode cpp">ctor c2</code>. This could
-certainly be confusing, but the alternative is to tightly specify a lot
-about constant evaluation that isn’t currently specified.</p>
+function twice, right? But those are two <em>runtime</em> calls. At
+compile time, the compiler might evaluate each initializer just once and
+check constant destruction right after each initialization. So we might
+see <code class="sourceCode cpp">dtor c1</code> before
+<code class="sourceCode cpp">ctor c2</code>, and only four messages
+instead of eight. In fact, that’s <a href="#implementation-experience">exactly what happens</a>.</p>
 <p>I think having compile-time messaging with potentially surprising
 ordering when it comes to destruction is a lot more valuable than not
 having compile-time messaging. Besides, this question of ordering is
 really only relevant for printing — and that’s really for debugging
-compile-time evaluation, so it’s not a huge problem. In the warning and
-error cases, as long as you reliably get the warning and error desired
-(which you will), the ordering is not as important.</p>
+compile-time evaluation, so it’s not a huge problem. For warnings and
+errors, I care much more about getting the diagnostic than about its
+order relative to other diagnostics.</p>
 <h2 data-number="3.5" id="errors-in-constraints"><span class="header-section-number">3.5</span> Errors in Constraints<a href="#errors-in-constraints" class="self-link"></a></h2>
-<p>Let’s take a look again at the example I showed <a href="#predictability">earlier</a>:</p>
+<p>Let’s take another look at the <a href="#predictability-of-errors">negative argument example</a>, this
+time in a constraint:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb18"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="kw">auto</span> f<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="op">{</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>i <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">consteval</span> <span class="op">{</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>            std<span class="op">::</span>consteval_error_str<span class="op">(</span><span class="st">&quot;cannot invoke f with a negative number&quot;</span><span class="op">);</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>            std<span class="op">::</span>consteval_error_str<span class="op">(</span><span class="st">&quot;negative-argument&quot;</span><span class="op">,</span> <span class="st">&quot;cannot invoke f with a negative number&quot;</span><span class="op">);</span></span>
 <span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> i<span class="op">;</span></span>
@@ -2564,31 +2560,35 @@ error cases, as long as you reliably get the warning and error desired
 <code class="sourceCode cpp">g<span class="op">&lt;</span><span class="dv">2</span><span class="op">&gt;()</span></code>
 is obviously fine and
 <code class="sourceCode cpp">g<span class="op">&lt;</span><span class="dv">3</span><span class="op">&gt;()</span></code>
-will not satisfy the constraints as usual, nothing interesting to say
-about either call. But what about if we try
+doesn’t satisfy the constraint. But what if we try
 <code class="sourceCode cpp">g<span class="op">&lt;-</span><span class="dv">1</span><span class="op">&gt;()</span></code>?
-Based on our currently language rules and what’s being proposed here,
-<code class="sourceCode cpp">f<span class="op">(-</span><span class="dv">1</span><span class="op">)</span></code>
-is not a constant expression, and the rule we have in <span>13.5.2.3
-Atomic constraints <a href="https://eel.is/c++draft/temp.constr.atomic#3" title="13.5.2.3 Atomic constraints, paragraph 3">[temp.constr.atomic]/3</a></span>
+The rule in <span>13.5.2.3 Atomic constraints <a href="https://eel.is/c++draft/temp.constr.atomic#3" title="13.5.2.3 Atomic constraints, paragraph 3">[temp.constr.atomic]/3</a></span>
 is:</p>
 <div class="quote">
-<p>If substitution results in an invalid type or expression, the
-constraint is not satisfied. Otherwise, the lvalue-to-rvalue conversion
-is performed if necessary, and E shall be a constant expression of type
+<p>If substitution results in an invalid type or expression in the
+immediate context of the atomic constraint (<a href="https://eel.is/c++draft/temp.deduct.general" title="13.10.3.1 General">[temp.deduct.general]</a>), the constraint is
+not satisfied. Otherwise, the lvalue-to-rvalue conversion (<a href="https://eel.is/c++draft/conv.lval" title="7.3.2 Lvalue-to-rvalue conversion">[conv.lval]</a>) is performed
+if necessary, and <code class="sourceCode cpp">E</code> shall be a
+constant expression of type
 <code class="sourceCode cpp"><span class="dt">bool</span></code>.</p>
 </div>
-<p>That is,
-<code class="sourceCode cpp">g<span class="op">&lt;-</span><span class="dv">1</span><span class="op">&gt;()</span></code>
-is ill-formed, with our current rules. That would be the consistent
-choice.</p>
-<p>If we want an error to bubble up such that
-<code class="sourceCode cpp">g<span class="op">&lt;-</span><span class="dv">1</span><span class="op">&gt;()</span></code>
-would be SFINAE-friendly, that seems like an entirely different
-construct than
-<code class="sourceCode cpp">std<span class="op">::</span>consteval_error_str</code>:
-that would be an exception - that the condition could catch and
-swallow.</p>
+<p>Substituting
+<code class="sourceCode cpp"><span class="op">-</span><span class="dv">1</span></code>
+for <code class="sourceCode cpp">I</code> is fine. It’s
+<em>evaluating</em>
+<code class="sourceCode cpp">f<span class="op">(-</span><span class="dv">1</span><span class="op">)</span></code>
+that gets us into trouble. The result of substitution into an atomic
+constraint to determine whether it’s satisfied is manifestly
+constant-evaluated (<span>7.7.7 Further definitions <a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a></span>). Under
+this proposal that evaluation is <a href="#constexpr-erroneous-evaluations">constexpr-erroneous</a>, so the
+program is ill-formed. Even if we had another overload of
+<code class="sourceCode cpp">g</code> to fall back on, we’d still get a
+hard error.</p>
+<p>If we want to be able to recover from the error and have the
+constraint evaluate to
+<code class="sourceCode cpp"><span class="kw">false</span></code>, we
+have a different tool for that: an exception that the condition can
+catch.</p>
 <h2 data-number="3.6" id="warnings-and-tagging"><span class="header-section-number">3.6</span> Warnings and Tagging<a href="#warnings-and-tagging" class="self-link"></a></h2>
 <p>Consider the call:</p>
 <div class="std">
@@ -2660,50 +2660,80 @@ whether as a command-line flag or
 <code class="sourceCode cpp"><span class="pp">#pragma</span></code>. So
 no quotes, semicolons, or other characters with special meaning in
 command line shells.</p>
-<p>My opening bid is that (and I am obviously not a text guy): a tag is
-only allowed to contain: <code class="x">A-Z</code>,
-<code class="sourceCode cpp">a<span class="op">-</span>z</code>, <code class="x">0-9</code>, <code class="sourceCode cpp">_</code>, and <code class="x">-</code>. That’s a pretty limited set, but it’s probably
-sufficient for the use-case and should not cause problems on shells,
-etc.</p>
+<p>My opening bid (and I am obviously not a text guy) is that a tag is
+only allowed to contain <code class="x">A-Z</code>,
+<code class="sourceCode cpp">a<span class="op">-</span>z</code>, <code class="x">0-9</code>, <code class="sourceCode cpp">_</code>, <code class="x">-</code>, and <code class="x">=</code>. That’s a pretty
+limited set, but it’s probably sufficient for the use-case and should
+not cause problems on shells, etc.</p>
 <h3 data-number="3.6.2" id="tagging-in-other-interfaces"><span class="header-section-number">3.6.2</span> Tagging in other interfaces<a href="#tagging-in-other-interfaces" class="self-link"></a></h3>
 <p><span class="citation" data-cites="P2758R2"><a href="https://wg21.link/p2758r2">[P2758R2]</a></span> only introduced a
 <code class="sourceCode cpp">tag</code> parameter for
 <code class="sourceCode cpp">warning</code> but not for
 <code class="sourceCode cpp">print</code> or
-<code class="sourceCode cpp">error</code>. SG-16 suggested that each of
-the interfaces should also accept a tag that could be used to either
-suppress diagnostics or elevate to an error. This revision adds those
-parameters as well (for <code class="sourceCode cpp">print</code>,
-optionally, for <code class="sourceCode cpp">warning</code> and
-<code class="sourceCode cpp">error</code>, mandatory).</p>
-<h2 data-number="3.7" id="constexpr-erroneous-values"><span class="header-section-number">3.7</span> Constexpr-Erroneous Values<a href="#constexpr-erroneous-values" class="self-link"></a></h2>
+<code class="sourceCode cpp">error</code>. SG16 suggested that each of
+the interfaces should accept a tag. So the tag is optional for
+<code class="sourceCode cpp">print</code> and mandatory for
+<code class="sourceCode cpp">warning</code> and
+<code class="sourceCode cpp">error</code>. A user could suppress a
+warning or elevate it to an error by tag. Suppressing the text of an
+error, on the other hand, doesn’t make the program well-formed.</p>
+<h2 data-number="3.7" id="constexpr-erroneous-evaluations"><span class="header-section-number">3.7</span> Constexpr-Erroneous
+Evaluations<a href="#constexpr-erroneous-evaluations" class="self-link"></a></h2>
 <p>One of the things that came up during Core review is that we need a
 way to specify how exactly
 <code class="sourceCode cpp">std<span class="op">::</span>consteval_error_str</code>
-induces failure. The suggestion that Jason Merrill made was that a call
-to
-<code class="sourceCode cpp">std<span class="op">::</span>consteval_error_str</code>
-would produce a <em>constexpr-erroneous value</em>. Doing so makes the
-entire expression <em>constexpr-erroneous</em>.</p>
-<p>We can use that idea to address the example of static initialization
-<a href="#predictability-of-errors">earlier</a>. Right now, for static
-storage duration variables, we try to perform constant initialization.
-If that succeeds, great. If it doesn’t, we fallback to performing
-dynamic initialization (at runtime). But not all constant initialization
-failures are the same. Some are simply because initialization could not
-be done (e.g. calling a
-non-<code class="sourceCode cpp"><span class="kw">constexpr</span></code>
-function, attempting to read some
-non-<code class="sourceCode cpp"><span class="kw">constexpr</span></code>
-variable, etc.) but some are actual bugs that were caught at compile
-time (e.g. a call to
-<code class="sourceCode cpp">std<span class="op">::</span>consteval_error_str</code>).</p>
-<p>We can say that if constant-initialization fails because the
-initialization was constexpr-erroneous, then the program is ill-formed.
-That would let us make sure that we can catch errors at compile-time
-instead of unintentionally turning them into runtime failures.</p>
-<p>There are two other interesting things to bring up on this topic:
-escalation and exceptions.</p>
+induces failure. Jason Merrill suggested the notion of a
+<em>constexpr-erroneous value</em>. But what value does a call to a
+<code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span></code>
+function produce? In this revision, it’s the <em>evaluation</em> that’s
+constexpr-erroneous.</p>
+<p>Consider
+<code class="sourceCode cpp"><span class="dt">int</span> b <span class="op">=</span> f<span class="op">(-</span><span class="dv">1</span><span class="op">);</span></code>
+from <a href="#predictability-of-errors">earlier</a>. If we couldn’t
+read the argument at compile time, we’d want to fall back to dynamic
+initialization. But we <em>could</em> read it, and
+<code class="sourceCode cpp">f</code> told us it was wrong. Widening the
+evaluation to include the rest of <code class="sourceCode cpp">f</code>
+isn’t going to make
+<code class="sourceCode cpp"><span class="op">-</span><span class="dv">1</span></code>
+a valid index.</p>
+<p>The idea is to stop the evaluation as soon as we hit the error. The
+evaluation of the initializer is then constexpr-erroneous, but that
+doesn’t prevent it from being a constant expression. So
+<code class="sourceCode cpp">b</code> still has constant initialization,
+which makes its initializer manifestly constant-evaluated. And a
+manifestly constant-evaluated expression whose evaluation is
+constexpr-erroneous makes the program ill-formed.</p>
+<p>There’s a subtlety here. Consider:</p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb21"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> f<span class="op">(</span><span class="dt">int</span> i<span class="op">,</span> std<span class="op">::</span>string_view name<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">consteval</span> <span class="op">{</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>i <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>            std<span class="op">::</span>consteval_error_str<span class="op">(</span><span class="st">&quot;negative-index&quot;</span><span class="op">,</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>                std<span class="op">::</span>string<span class="op">(</span>name<span class="op">)</span> <span class="op">+</span> <span class="st">&quot; cannot be negative&quot;</span><span class="op">);</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> i<span class="op">;</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> x <span class="op">=</span> f<span class="op">(-</span><span class="dv">1</span><span class="op">,</span> <span class="st">&quot;the starting index&quot;</span><span class="op">);</span></span></code></pre></div>
+</blockquote>
+</div>
+<p>Suppose the temporary <code class="sourceCode cpp">string</code>
+allocates memory. If we stop the evaluation at the error, we never get
+to the destructor. Normally, failing to deallocate that memory would
+prevent the initializer from being a core constant expression. We
+certainly don’t want the length of the error message to determine
+whether we diagnose <code class="sourceCode cpp">x</code>!</p>
+<p>This matters for the formatted interface too:
+<code class="sourceCode cpp">std<span class="op">::</span>format</code>
+returns a <code class="sourceCode cpp">string</code>. So we relax the
+deallocation requirement for a constexpr-erroneous evaluation. We make a
+similar exception for the destruction of exception objects, since we
+might report an error from a
+<code class="sourceCode cpp"><span class="cf">catch</span></code>
+handler.</p>
 <h3 data-number="3.7.1" id="immediate-escalation"><span class="header-section-number">3.7.1</span> Immediate Escalation<a href="#immediate-escalation" class="self-link"></a></h3>
 <p>In <span class="citation" data-cites="P2564R3"><a href="https://wg21.link/p2564r3">[P2564R3]</a></span>, we introduced the
 notion of immediate escalation. That is, a call to a
@@ -2718,26 +2748,26 @@ a bug that Jonathan Wakely and I happened to be discussing while I was
 working on this paper:</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb21"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;print&gt;</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span><span class="op">...</span> Args<span class="op">&gt;</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> echo<span class="op">(</span>Args<span class="op">&amp;&amp;...</span> args<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="pp">#ifdef LAMBDA</span></span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">[&amp;]{</span> std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> args<span class="op">...);</span> <span class="op">}();</span></span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="pp">#else</span></span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> args<span class="op">...);</span></span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="pp">#endif</span></span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    echo<span class="op">();</span></span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;print&gt;</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span><span class="op">...</span> Args<span class="op">&gt;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> echo<span class="op">(</span>Args<span class="op">&amp;&amp;...</span> args<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    <span class="pp">#ifdef LAMBDA</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">[&amp;]{</span> std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> args<span class="op">...);</span> <span class="op">}();</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    <span class="pp">#else</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> args<span class="op">...);</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    <span class="pp">#endif</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    echo<span class="op">();</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
 <p>Here, we’re basically calling
 <code class="sourceCode cpp">std<span class="op">::</span>print<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">)</span></code>,
-which is ill-formed because we’re providing one replacement field but
-not arguments to format. The mechanism by which this happens it that
+which is ill-formed because we’re providing one replacement field but no
+arguments to format. The mechanism by which this happens is that
 <code class="sourceCode cpp"><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span></code>
 is used to initialize an object of type
 <code class="sourceCode cpp">std<span class="op">::</span>format_string<span class="op">&lt;&gt;</span></code>,
@@ -2766,53 +2796,55 @@ doing more work to produce more confusing error messages. In this case,
 with the direct function template we still get a reasonable error:</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb22"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:8:16: error: call to consteval function &#39;std::basic_format_string&lt;char&gt;(&quot;{}&quot;)&#39; is not a constant expression</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    8 |     std::print(&quot;{}&quot;, args...);</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>      |                ^~~~</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>In file included from /opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/print:43,</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>                 from &lt;source&gt;:1:</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:8:16:   in &#39;constexpr&#39; expansion of &#39;std::basic_format_string&lt;char&gt;(&quot;{}&quot;)&#39;</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/format:4377:19:   in &#39;constexpr&#39; expansion of &#39;__scanner.std::__format::_Checking_scanner&lt;char&gt;::std::__format::_Scanner&lt;char&gt;.std::__format::_Scanner&lt;char&gt;::_M_scan()&#39;</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/format:4032:37:   in &#39;constexpr&#39; expansion of &#39;((std::__format::_Scanner&lt;char&gt;*)this)-&gt;std::__format::_Scanner&lt;char&gt;::_M_pc.std::__format::_Scanner&lt;char&gt;::_Parse_context::std::basic_format_parse_context&lt;char&gt;.std::basic_format_parse_context&lt;char&gt;::next_arg_id()&#39;</span>
-<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/format:278:56: error: call to non-&#39;constexpr&#39; function &#39;void std::__format::__invalid_arg_id_in_format_string()&#39;</span>
-<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>  278 |             __format::__invalid_arg_id_in_format_string();</span>
-<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~</span>
-<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/format:224:3: note: &#39;void std::__format::__invalid_arg_id_in_format_string()&#39; declared here</span>
-<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>  224 |   __invalid_arg_id_in_format_string()</span>
-<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:8:16: error: call to consteval function &#39;std::basic_format_string&lt;char&gt;(&quot;{}&quot;)&#39; is not a constant expression</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    8 |     std::print(&quot;{}&quot;, args...);</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>      |                ^~~~</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>In file included from /opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/print:43,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>                 from &lt;source&gt;:1:</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:8:16:   in &#39;constexpr&#39; expansion of &#39;std::basic_format_string&lt;char&gt;(&quot;{}&quot;)&#39;</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/format:4377:19:   in &#39;constexpr&#39; expansion of &#39;__scanner.std::__format::_Checking_scanner&lt;char&gt;::std::__format::_Scanner&lt;char&gt;.std::__format::_Scanner&lt;char&gt;::_M_scan()&#39;</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/format:4032:37:   in &#39;constexpr&#39; expansion of &#39;((std::__format::_Scanner&lt;char&gt;*)this)-&gt;std::__format::_Scanner&lt;char&gt;::_M_pc.std::__format::_Scanner&lt;char&gt;::_Parse_context::std::basic_format_parse_context&lt;char&gt;.std::basic_format_parse_context&lt;char&gt;::next_arg_id()&#39;</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/format:278:56: error: call to non-&#39;constexpr&#39; function &#39;void std::__format::__invalid_arg_id_in_format_string()&#39;</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>  278 |             __format::__invalid_arg_id_in_format_string();</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/format:224:3: note: &#39;void std::__format::__invalid_arg_id_in_format_string()&#39; declared here</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  224 |   __invalid_arg_id_in_format_string()</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</span></code></pre></div>
 </blockquote>
 </div>
 <p>But wrap it in a lambda and the error ceases to make sense to most
 people:</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb23"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:38: error: call to consteval function &#39;&lt;lambda closure object&gt;echo&lt;&gt;()::&lt;lambda()&gt;().echo&lt;&gt;()::&lt;lambda()&gt;()&#39; is not a constant expression</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    6 |     [&amp;]{ std::print(&quot;{}&quot;, args...); }();</span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~</span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:38: error: &#39;echo&lt;&gt;()::&lt;lambda()&gt;&#39; called in a constant expression</span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:5: note: &#39;echo&lt;&gt;()::&lt;lambda()&gt;&#39; is not usable as a &#39;constexpr&#39; function because:</span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    6 |     [&amp;]{ std::print(&quot;{}&quot;, args...); }();</span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>      |     ^</span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:20: error: call to non-&#39;constexpr&#39; function &#39;void std::print(format_string&lt;_Args ...&gt;, _Args&amp;&amp; ...) [with _Args = {}; format_string&lt;_Args ...&gt; = basic_format_string&lt;char&gt;]&#39;</span>
-<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    6 |     [&amp;]{ std::print(&quot;{}&quot;, args...); }();</span>
-<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>      |          ~~~~~~~~~~^~~~~~~~~~~~~~~</span>
-<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>In file included from &lt;source&gt;:1:</span>
-<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/print:117:5: note: &#39;void std::print(format_string&lt;_Args ...&gt;, _Args&amp;&amp; ...) [with _Args = {}; format_string&lt;_Args ...&gt; = basic_format_string&lt;char&gt;]&#39; declared here</span>
-<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>  117 |     print(format_string&lt;_Args...&gt; __fmt, _Args&amp;&amp;... __args)</span>
-<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>      |     ^~~~~</span>
-<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:21: note: &#39;echo&lt;&gt;()::&lt;lambda()&gt;&#39; was promoted to an immediate function because its body contains an immediate-escalating expression &#39;std::basic_format_string&lt;char&gt;(&quot;{}&quot;)&#39;</span>
-<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>    6 |     [&amp;]{ std::print(&quot;{}&quot;, args...); }();</span>
-<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>      |                     ^~~~</span></code></pre></div>
+<div class="sourceCode" id="cb24"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:38: error: call to consteval function &#39;&lt;lambda closure object&gt;echo&lt;&gt;()::&lt;lambda()&gt;().echo&lt;&gt;()::&lt;lambda()&gt;()&#39; is not a constant expression</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    6 |     [&amp;]{ std::print(&quot;{}&quot;, args...); }();</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:38: error: &#39;echo&lt;&gt;()::&lt;lambda()&gt;&#39; called in a constant expression</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:5: note: &#39;echo&lt;&gt;()::&lt;lambda()&gt;&#39; is not usable as a &#39;constexpr&#39; function because:</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    6 |     [&amp;]{ std::print(&quot;{}&quot;, args...); }();</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>      |     ^</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:20: error: call to non-&#39;constexpr&#39; function &#39;void std::print(format_string&lt;_Args ...&gt;, _Args&amp;&amp; ...) [with _Args = {}; format_string&lt;_Args ...&gt; = basic_format_string&lt;char&gt;]&#39;</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>    6 |     [&amp;]{ std::print(&quot;{}&quot;, args...); }();</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>      |          ~~~~~~~~~~^~~~~~~~~~~~~~~</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>In file included from &lt;source&gt;:1:</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>/opt/compiler-explorer/gcc-trunk-20250106/include/c++/15.0.0/print:117:5: note: &#39;void std::print(format_string&lt;_Args ...&gt;, _Args&amp;&amp; ...) [with _Args = {}; format_string&lt;_Args ...&gt; = basic_format_string&lt;char&gt;]&#39; declared here</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>  117 |     print(format_string&lt;_Args...&gt; __fmt, _Args&amp;&amp;... __args)</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>      |     ^~~~~</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:6:21: note: &#39;echo&lt;&gt;()::&lt;lambda()&gt;&#39; was promoted to an immediate function because its body contains an immediate-escalating expression &#39;std::basic_format_string&lt;char&gt;(&quot;{}&quot;)&#39;</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>    6 |     [&amp;]{ std::print(&quot;{}&quot;, args...); }();</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>      |                     ^~~~</span></code></pre></div>
 </blockquote>
 </div>
-<p>The solution here is the same: we ensure that the only kinds of
-expressions that are immediate-escalating are those that are not
-constexpr-erroneous.</p>
+<p>If the format string checker instead calls
+<code class="sourceCode cpp">std<span class="op">::</span>consteval_error_str</code>,
+the construction can still be a constant expression. So it doesn’t cause
+immediate escalation, and we get the diagnostic about the missing
+argument right where we wanted it.</p>
 <h3 data-number="3.7.2" id="exceptions"><span class="header-section-number">3.7.2</span> Exceptions<a href="#exceptions" class="self-link"></a></h3>
-<p>The next question becomes exactly what kinds of expressions should
-produce constexpr-erroneous values. Obviously
-<code class="sourceCode cpp">std<span class="op">::</span>constexpr_print_str</code>,
-that’s the point of the paper. I think in the future we’ll want to
+<p>The next question is which evaluations should be constexpr-erroneous.
+Obviously a call to
+<code class="sourceCode cpp">std<span class="op">::</span>consteval_error_str</code>
+— that’s the point of the paper. I think in the future we’ll want to
 tackle things like
 <code class="sourceCode cpp">std<span class="op">::</span>abort<span class="op">()</span></code>,
 <code class="sourceCode cpp">std<span class="op">::</span>terminate<span class="op">()</span></code>,
@@ -2822,81 +2854,72 @@ function.</p>
 <p>But what about escaped exceptions? Consider this example:</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb24"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> std<span class="op">::</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">3</span><span class="op">&gt;</span> data <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> v1 <span class="op">=</span> data<span class="op">.</span>at<span class="op">(</span><span class="dv">5</span><span class="op">);</span></span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">static</span> <span class="dt">int</span> v2 <span class="op">=</span> data<span class="op">.</span>at<span class="op">(</span><span class="dv">6</span><span class="op">);</span></span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">catch</span> <span class="op">(...)</span> <span class="op">{</span></span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>  f<span class="op">();</span></span>
-<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> std<span class="op">::</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">3</span><span class="op">&gt;</span> data <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> v1 <span class="op">=</span> data<span class="op">.</span>at<span class="op">(</span><span class="dv">5</span><span class="op">);</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> f<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">static</span> <span class="dt">int</span> v2 <span class="op">=</span> data<span class="op">.</span>at<span class="op">(</span><span class="dv">6</span><span class="op">);</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">catch</span> <span class="op">(...)</span> <span class="op">{</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>  f<span class="op">();</span></span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>Here, we have two variables with static storage duration whose
-constant initialization fails due to an uncaught exception.
-<code class="sourceCode cpp">v1</code> gets elevated into a runtime
-failure. <code class="sourceCode cpp">v2</code>, though, isn’t any kind
-of failure at all — we catch the exception at compile time. We have a
-choice to make: do we consider uncaught exceptions to be erroneous or
-not? Doing so would catch the initialization failure of
-<code class="sourceCode cpp">v1</code> at compile time, but it would
-<em>also</em> mean that the initialization of
-<code class="sourceCode cpp">v2</code> becomes a compile time error as
-well.</p>
-<p>While it’s certainly possible to have static initialization fail with
-a caught exception at runtime, I think it’s exceedingly unlikely to have
-a meaningful case of static initialization failure <em>that could be
-constant</em> fail in this way. It’d be one thing if instead of the
-<code class="sourceCode cpp"><span class="dv">6</span></code> above, the
-index was a (non-constant) parameter of
-<code class="sourceCode cpp">f</code>, where potentially one call to
-<code class="sourceCode cpp">f</code> could fail but the next might
-succeed. If the expression is otherwise constant, <em>every</em> call
-will fail. That seems like strange code to me.</p>
-<p>The problem is, the idea I have for constexpr-erroneous is that a
-constexpr-erroneous expression isn’t recoverable. But an exception, by
-definition, is:</p>
+<p>Both variables have static storage duration. Neither is
+constant-initialized, because an exception escapes the initializer. For
+<code class="sourceCode cpp">v1</code>, that means we call
+<code class="sourceCode cpp">std<span class="op">::</span>terminate</code>
+at runtime. For <code class="sourceCode cpp">v2</code>, considered
+separately, we catch the exception at runtime. Treating an exception
+escaping an initializer as constexpr-erroneous would catch the bug in
+<code class="sourceCode cpp">v1</code>, but it would <em>also</em> turn
+<code class="sourceCode cpp">v2</code> into a compile-time error.</p>
+<p>Now, <code class="sourceCode cpp">v2</code> is pretty strange code.
+If the index were a parameter of <code class="sourceCode cpp">f</code>,
+one call might fail and the next might succeed. With
+<code class="sourceCode cpp"><span class="dv">6</span></code>,
+<em>every</em> call will fail.</p>
+<p>But there’s a more fundamental problem. A constexpr-erroneous
+evaluation isn’t recoverable. An exception, by definition, is:</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb25"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">consteval</span> <span class="dt">void</span> throw_up<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="co">// some consteval-only type</span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">throw</span> std<span class="op">::</span>meta<span class="op">::</span>exception<span class="op">(...);</span></span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">class</span> F<span class="op">&gt;</span></span>
-<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">bool</span> attempt_to<span class="op">(</span>F f<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>    f<span class="op">();</span></span>
-<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">catch</span> <span class="op">(...)</span> <span class="op">{</span></span>
-<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>attempt_to<span class="op">(</span>throw_up<span class="op">));</span></span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">consteval</span> <span class="dt">void</span> throw_up<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(</span>i <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="cf">throw</span> <span class="dv">42</span><span class="op">;</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="dt">int</span> I<span class="op">&gt;</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">bool</span> attempt_to<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    throw_up<span class="op">(</span>I<span class="op">);</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">catch</span> <span class="op">(...)</span> <span class="op">{</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(!</span>attempt_to<span class="op">&lt;</span><span class="dv">0</span><span class="op">&gt;());</span></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a><span class="kw">static_assert</span><span class="op">(</span>attempt_to<span class="op">&lt;</span><span class="dv">1</span><span class="op">&gt;());</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>Currently,
-<code class="sourceCode cpp">throw_up<span class="op">()</span></code>
-is immediate-escalating, causing the appropriate specialization of
-<code class="sourceCode cpp">attempt_to</code> to become
-<code class="sourceCode cpp"><span class="kw">consteval</span></code>.
-And at that point, that specialization is actually a constant expression
-(that returns
-<code class="sourceCode cpp"><span class="kw">true</span></code>). If we
-labelled
-<code class="sourceCode cpp">throw_up<span class="op">()</span></code>
-as erroneous (because of the uncaught exception),
-<code class="sourceCode cpp">attempt_to<span class="op">()</span></code>
-wouldn’t be able to recover. But since it can, I don’t think we can
-label escaped exceptions as constexpr-erroneous.</p>
+<p>Consider
+<code class="sourceCode cpp">throw_up<span class="op">(</span><span class="dv">0</span><span class="op">)</span></code>
+on its own. The exception escapes, so the call isn’t a constant
+expression. That makes the call immediate-escalating and
+<code class="sourceCode cpp">attempt_to<span class="op">&lt;</span><span class="dv">0</span><span class="op">&gt;</span></code>
+an immediate function. But now we evaluate the whole call to
+<code class="sourceCode cpp">attempt_to<span class="op">&lt;</span><span class="dv">0</span><span class="op">&gt;()</span></code>,
+which <em>is</em> a constant expression: we catch the exception and
+return
+<code class="sourceCode cpp"><span class="kw">false</span></code>. If we
+treated the exception escaping
+<code class="sourceCode cpp">throw_up<span class="op">(</span><span class="dv">0</span><span class="op">)</span></code>
+as a constexpr-erroneous evaluation, we’d never get to the handler.</p>
 <h2 data-number="3.8" id="other-encodings"><span class="header-section-number">3.8</span> Other Encodings<a href="#other-encodings" class="self-link"></a></h2>
 <p>In <span class="citation" data-cites="P2758R4"><a href="https://wg21.link/p2758r4">[P2758R4]</a></span>, the only
 overloads proposed took
@@ -2917,30 +2940,34 @@ There was no consensus in SG16 to add further overloads (e.g. taking
 <p>Every revision of this proposal up through R5 proposed that all of
 the functions be declared
 <code class="sourceCode cpp"><span class="kw">constexpr</span></code>. I
-no longer believe that’s the correct shape. Consider an expression like
-this:</p>
-<div class="std">
-<blockquote>
-<div class="sourceCode" id="cb26"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> x <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>can_parse<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>        do_return <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">throw</span> <span class="st">&quot;failed to parse&quot;</span><span class="op">;</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-</blockquote>
-</div>
-<p>That’s a valid expression, and in a constant evaluation constant,
-might fail to be constant. But if we change it to this:</p>
+no longer believe that’s the correct shape. Consider a
+<code class="sourceCode cpp"><span class="cf">do</span></code>
+expression (<span class="citation" data-cites="P2806R6"><a href="https://wg21.link/p2806r6">[P2806R6]</a></span>) like this, inside
+a <code class="sourceCode cpp"><span class="kw">consteval</span></code>
+function:</p>
 <div class="std">
 <blockquote>
 <div class="sourceCode" id="cb27"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> x <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>can_parse<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>        do_return <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>constexpr_error_str<span class="op">(</span><span class="st">&quot;failed to parse&quot;</span><span class="op">);</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">throw</span> <span class="st">&quot;failed to parse&quot;</span><span class="op">;</span></span>
 <span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+</blockquote>
+</div>
+<p>That’s a valid expression. Either we produce an
+<code class="sourceCode cpp"><span class="dt">int</span></code> or we
+throw. But if we change it to use the R5 API:</p>
+<div class="std">
+<blockquote>
+<div class="sourceCode" id="cb28"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> x <span class="op">=</span> <span class="cf">do</span> <span class="op">{</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>can_parse<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">do</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>constexpr_error_str<span class="op">(</span><span class="st">&quot;parse&quot;</span><span class="op">,</span> <span class="st">&quot;failed to parse&quot;</span><span class="op">);</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 </blockquote>
 </div>
 <p>This is now ill-formed, because we’re falling off the end of the
@@ -2950,102 +2977,82 @@ same thing. But we’re <em>not</em> falling off the end of the expression
 — we’re failing. The way to address this is to make
 <code class="sourceCode cpp">constexpr_error_str</code> a
 <code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span></code>
-function. But it cannot be
-<code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span></code>
-if it remains
-<code class="sourceCode cpp"><span class="kw">constexpr</span></code>,
-because the non-constant-evaluation version does actually return — it
-can only be
-<code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span></code>
-if it’s
-<code class="sourceCode cpp"><span class="kw">consteval</span></code>.</p>
-<p>Which, arguably, is the right shape anyway. 100% of my experience
-with this utility so far has been in
+function. But we can’t do that and keep the R5 runtime semantics: at
+runtime, the function does nothing and returns. Making it
 <code class="sourceCode cpp"><span class="kw">consteval</span></code>
-functions, so the question of “what should the runtime behavior actually
-be” just hasn’t come up. But contexts where it <em>does</em> come up are
-situations like the
+removes that problem.</p>
+<p>Which, arguably, is the right shape anyway. All my uses of this
+utility so far have been in
+<code class="sourceCode cpp"><span class="kw">consteval</span></code>
+functions, so the question of runtime behavior just hasn’t come up.
+Where it <em>does</em> come up, as in the
 <code class="sourceCode cpp">format_parse_failure<span class="op">()</span></code>
-function <a href="#error-handling-in-general">shown earlier</a>. Where
-in general it sure seems like if at compile-time you want to fail, then
-either (1) you’re in a
-<code class="sourceCode cpp"><span class="kw">consteval</span></code>
-context anyway so that’s the only case or (2) you probably want some
-sort of failure at runtime as well (whether that’s an exception or an
-assertion or at least a log of some sort varies).</p>
+function <a href="#error-handling-in-general">shown earlier</a>, I
+probably want some sort of failure at runtime too. Whether that’s an
+exception, an assertion, or at least a log message depends on the
+situation.</p>
 <p>To that end, making the error form
 <code class="sourceCode cpp"><span class="kw">consteval</span></code>
 seems like a strict improvement: it allows it to be
 <code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span></code>
 while also forcing consideration of runtime behavior.</p>
-<p>What about the other forms? Those definitely cannot be
-<code class="sourceCode cpp"><span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span></code>,
-but should <code class="sourceCode cpp">constexpr_print_str</code> be
-<code class="sourceCode cpp"><span class="kw">constexpr</span></code> or
-<code class="sourceCode cpp"><span class="kw">consteval</span></code>?
-If we make it
-<code class="sourceCode cpp"><span class="kw">consteval</span></code>
-too, then
+<p>What about the other forms? If
+<code class="sourceCode cpp">constexpr_print_str</code> were
+<code class="sourceCode cpp"><span class="kw">consteval</span></code>,
+then a call like
 <code class="sourceCode cpp">std<span class="op">::</span>constexpr_print_str<span class="op">(</span><span class="st">&quot;hi&quot;</span><span class="op">)</span></code>
-is a constant expression, and that might just print on its own even when
-you don’t want it to. You’d have to wrap it in
-<code class="sourceCode cpp"><span class="cf">if</span> <span class="kw">consteval</span></code>
-— which there’s not necessarily a runtime version of this that would be
-equivalent, since this is primarily a compile-time debugging utility.
+in an ordinary function would be an immediate invocation. It would print
+even if we never called the function! I want to see the message when
+constant evaluation actually gets to that line, without having to wrap
+every print in
+<code class="sourceCode cpp"><span class="cf">if</span> <span class="kw">consteval</span></code>.
 The same holds for
 <code class="sourceCode cpp">constexpr_warning_str</code>.</p>
 <p>As such, starting in R6, this paper proposes to change the original
-trio (just omitting the tag and <code class="sourceCode cpp">u8</code>
-overloads for simplicity):</p>
+trio (omitting the tagged <code class="sourceCode cpp">print</code> and
+<code class="sourceCode cpp">u8string_view</code> overloads for
+simplicity):</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb28"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span>string_view<span class="op">);</span></span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_warn_str<span class="op">(</span>string_view<span class="op">);</span></span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_error_str<span class="op">(</span>string_view<span class="op">);</span></span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span>string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_warning_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_error_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
 <p>to this:</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb29"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span>string_view<span class="op">);</span></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_warn_str<span class="op">(</span>string_view<span class="op">);</span></span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span> <span class="kw">consteval</span> <span class="dt">void</span> consteval_error_str<span class="op">(</span>string_view<span class="op">);</span></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb30"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span>string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_warning_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span> <span class="kw">consteval</span> <span class="dt">void</span> consteval_error_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>There’s a separate question at this point if
-<code class="sourceCode cpp">constexpr_error_str</code> should be
-renamed to <code class="sourceCode cpp">consteval_error_str</code>. That
-argument can go either way for me:</p>
-<ul>
-<li>there’s value in having the full set of functions have consistent
-names</li>
-<li>these functions are actually different, and it’s significant that
-<code class="sourceCode cpp">constexpr_error_str</code> is actually
-<code class="sourceCode cpp"><span class="kw">consteval</span></code>,
-so perhaps its name should reflect that.</li>
-</ul>
-<p>For now, I’m changing the name.</p>
+<p>Should we also rename
+<code class="sourceCode cpp">constexpr_error_str</code> to
+<code class="sourceCode cpp">consteval_error_str</code>? There’s value
+in having consistent names. But there’s also value in making it obvious
+that one of these functions is different from the others. For now, I’m
+changing the name.</p>
 <h1 data-number="4" style="border-bottom:1px solid #cccccc" id="proposal"><span class="header-section-number">4</span> Proposal<a href="#proposal" class="self-link"></a></h1>
 <p>This paper proposes the following:</p>
 <ol type="1">
-<li><p>Introduce a new compile-time diagnostic API that only has effect
-if manifestly constant evaluated:
-<code class="sourceCode cpp">std<span class="op">::</span>constexpr_print_str<span class="op">([</span>tag<span class="op">,],</span> msg<span class="op">)</span></code>.</p></li>
-<li><p>Introduce a new
-<code class="sourceCode cpp"><span class="kw">consteval</span></code>
-compile-time error API:
+<li><p>Introduce
+<code class="sourceCode cpp">std<span class="op">::</span>constexpr_print_str<span class="op">(</span>msg<span class="op">)</span></code>
+and
+<code class="sourceCode cpp">std<span class="op">::</span>constexpr_print_str<span class="op">(</span>tag<span class="op">,</span> msg<span class="op">)</span></code>
+to print a message when evaluating a manifestly constant-evaluated
+expression or conversion, with no effect at runtime.</p></li>
+<li><p>Introduce
 <code class="sourceCode cpp">std<span class="op">::</span>consteval_error_str<span class="op">(</span>tag<span class="op">,</span> msg<span class="op">)</span></code>
-will both cause the program to be ill-formed additionally cause the
-expression to <a href="#constexpr-erroneous-values">constexpr
-erroneous</a>, emitting the message under the provided tag (which can be
-used in an implementation-defined way to control whether the diagnostic
-is emitted). EWG took a poll in February 2023 to encourage work on the
-ability to print multiple errors per constant evaluation but still
-result in a failed TU:</p>
+to stop evaluation and report an error. The enclosing evaluation is <a href="#constexpr-erroneous-evaluations">constexpr-erroneous</a>. If the
+enclosing expression or conversion is manifestly constant-evaluated, the
+program is ill-formed. EWG took a poll in February 2023 to encourage
+work on the ability to print multiple errors per constant evaluation but
+still result in a failed TU:</p>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -3078,36 +3085,26 @@ result in a failed TU:</p>
 </tbody>
 </table>
 </div>
-<p>However, this design choice seems unmotivated and would require two
-differently-named error functions - first taking
-<code class="sourceCode cpp">string_view</code> now and then the full
-<code class="sourceCode cpp">format</code> API later. There is some
-precedent to this (e.g. Catch2 has
-<code class="sourceCode cpp">CHECK</code> and
-<code class="sourceCode cpp">REQUIRE</code> macros - the first of which
-cause a test to fail but continue running to print further diagnostics,
-while the second causes the test to fail and immediately halt
-execution), but in a constant evaluation context with the freedom to
-form arbitrary messages, I don’t think this distinction is especially
-useful. The <code class="sourceCode cpp">REQUIRE</code> functionality is
-critical, the <code class="sourceCode cpp">CHECK</code> one less
-so.</p></li>
-<li><p>Introduce a new compile time warning API that only has effect if
-manifestly constant evaluated:
-<code class="sourceCode cpp">std<span class="op">::</span>constexpr_warning_str<span class="op">(</span>tag<span class="op">,</span> msg<span class="op">)</span></code>.
-This will emit a warning containing the provided message under the
-provided tag, which can be used in an implementation-defined way to
-control whether the diagnostic is emitted.</p></li>
-<li><p>Pursue
-<code class="sourceCode cpp"><span class="kw">constexpr</span> std<span class="op">::</span>format<span class="op">(</span>fmt_str<span class="op">,</span> args<span class="op">...)</span></code>,
-which would then allow us to extend the above API with
-<code class="sourceCode cpp">std<span class="op">::</span>format</code>-friendly
-alternatives. This is <span class="title"><span class="citation" data-cites="P4364R0"><a href="https://wg21.link/p4364r0">[P4364R0]
-(Emitting messages at compile time with
-<code class="sourceCode cpp">std<span class="op">::</span>format</code>)</a></span></span>.</p></li>
-<li><p>Introduce the concept of constexpr-erroneous expressions to help
-word this.</p></li>
+<p>However, that would require two different error functions: one that
+stops evaluation and one that lets it continue. There’s precedent for
+this in Catch2: <code class="sourceCode cpp">REQUIRE</code> stops the
+test immediately, while <code class="sourceCode cpp">CHECK</code> lets
+it continue so you can see further failures. But in a constant
+evaluation we can collect as many errors as we like into a single
+message. I think the <code class="sourceCode cpp">REQUIRE</code>
+functionality is critical, the <code class="sourceCode cpp">CHECK</code>
+one less so.</p></li>
+<li><p>Introduce
+<code class="sourceCode cpp">std<span class="op">::</span>constexpr_warning_str<span class="op">(</span>tag<span class="op">,</span> msg<span class="op">)</span></code>
+to issue a compile-time warning, with no effect at runtime.
+Implementations should let users suppress warnings or promote them to
+errors by tag.</p></li>
 </ol>
+<p>All three facilities accept either a
+<code class="sourceCode cpp">string_view</code> or a
+<code class="sourceCode cpp">u8string_view</code> as the message. The
+formatted counterparts are proposed separately in <span class="title"><span class="citation" data-cites="P4364R0"><a href="https://wg21.link/p4364r0">[P4364R0] (Emitting messages at compile
+time with std::format)</a></span></span>.</p>
 <h2 data-number="4.1" id="what-header"><span class="header-section-number">4.1</span> What Header?<a href="#what-header" class="self-link"></a></h2>
 <p>This proposal is introducing a set of functions that look like this
 (plus another set of overloads taking
@@ -3115,12 +3112,12 @@ word this.</p></li>
 they go in?</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb30"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span>string_view<span class="op">);</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">);</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_warn_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">);</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> consteval_error_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">);</span></span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> std <span class="op">{</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span>string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_print_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">constexpr</span> <span class="dt">void</span> constexpr_warning_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="op">[[</span><span class="at">noreturn</span><span class="op">]]</span> <span class="kw">consteval</span> <span class="dt">void</span> consteval_error_str<span class="op">(</span><em>tag-string</em><span class="op">,</span> string_view<span class="op">)</span> <span class="kw">noexcept</span><span class="op">;</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 </blockquote>
 </div>
 <p>Earlier revisions of this paper put them in
@@ -3166,97 +3163,113 @@ Which… isn’t entirely wrong. These are utilities to help
 catch/understand problems with your program. Just at compile time rather
 than runtime.</p>
 <h2 data-number="4.2" id="implementation-experience"><span class="header-section-number">4.2</span> Implementation Experience<a href="#implementation-experience" class="self-link"></a></h2>
-<p>This proposal is implemented in GCC 16. Or rather, GCC now provides
-builtins that can be used to implement the library façade of this paper.
-<a href="https://compiler-explorer.com/z/s4f91W97W">This program</a>
-fails to compile as desired:</p>
+<p>GCC 16 provides
+<code class="sourceCode cpp"><span class="fu">__builtin_constexpr_diag</span></code>,
+on top of which we can implement the library interface. I’ve also
+implemented the compiler support and the
+<code class="sourceCode cpp"><span class="op">&lt;</span>debugging<span class="op">&gt;</span></code>
+interface in <a href="https://github.com/brevzin/llvm-project/tree/compiler-explorer/barry">my
+Clang and libc++ fork</a>.</p>
+<p>I’ve found both printing and reporting errors useful in practice in
+<span class="title"><span class="citation" data-cites="P4380R1"><a href="https://wg21.link/p4380r1">[P4380R1] (Token Sequence
+Injection)</a></span></span>. For instance, when a macro generates code
+that doesn’t compile, I can print the tokens it produced and see that I
+declared a parameter named <code class="sourceCode cpp">p0</code> but
+tried to use <code class="sourceCode cpp">q0</code>. And when I know
+that a macro can’t produce a valid expansion, I can tell the user
+<em>why</em> instead of generating bad code and hoping for a useful
+diagnostic.</p>
+<p><a href="https://brevzin.github.io/cpp_proposals/md/ce.html?f=2758_compile_time_messages/examples/reject-zero">This
+program</a> fails to compile as desired on both implementations. The
+demo uses a small wrapper around the GCC builtin and the library
+function on Clang. GCC 16 only accepts letters, digits, and underscores
+in tags, hence <code class="sourceCode cpp">reject_zero</code> rather
+than
+<code class="sourceCode cpp">reject<span class="op">-</span>zero</code>.</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb31"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> foo<span class="op">(</span><span class="dt">int</span> a<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">consteval</span> <span class="op">{</span></span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>consteval_error_str<span class="op">(</span><span class="st">&quot;can&#39;t call with a == 0&quot;</span><span class="op">);</span></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
-<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a<span class="op">;</span></span>
-<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> a <span class="op">=</span> foo<span class="op">(</span><span class="dv">2</span><span class="op">);</span> <span class="co">// OK</span></span>
-<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> b <span class="op">=</span> foo<span class="op">(</span><span class="dv">0</span><span class="op">);</span> <span class="co">// error: constexpr message: &#39;can&#39;t call with a == 0&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> foo<span class="op">(</span><span class="dt">int</span> a<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">consteval</span> <span class="op">{</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>consteval_error_str<span class="op">(</span><span class="st">&quot;reject_zero&quot;</span><span class="op">,</span> <span class="st">&quot;can&#39;t call with a == 0&quot;</span><span class="op">);</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> a <span class="op">=</span> foo<span class="op">(</span><span class="dv">2</span><span class="op">);</span> <span class="co">// OK</span></span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> b <span class="op">=</span> foo<span class="op">(</span><span class="dv">0</span><span class="op">);</span> <span class="co">// error: can&#39;t call with a == 0 [reject_zero]</span></span></code></pre></div>
 </blockquote>
 </div>
-<p>On the other hand, <a href="https://compiler-explorer.com/z/dYfd9Yve9">this program</a>
-demonstrates the interesting <a href="#ordering-in-diagnostics">question
-of ordering</a>:</p>
+<p>For the <a href="#ordering-in-diagnostics">example with two local
+<code class="sourceCode cpp"><span class="kw">constexpr</span></code>
+objects</a>, <a href="https://brevzin.github.io/cpp_proposals/md/ce.html?f=2758_compile_time_messages/examples/ordering">both
+implementations</a> emit the same four messages, in the same order
+(omitting the rest of the diagnostics):</p>
 <div class="std">
 <blockquote>
-<div class="sourceCode" id="cb32"><pre class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> C <span class="op">{</span></span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    std<span class="op">::</span>string_view dtor<span class="op">;</span></span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> C<span class="op">(</span>std<span class="op">::</span>string_view ctor<span class="op">,</span> std<span class="op">::</span>string_view dtor<span class="op">)</span></span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>      <span class="op">:</span> dtor<span class="op">(</span>dtor<span class="op">)</span></span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>constexpr_print_str<span class="op">(</span>ctor<span class="op">);</span></span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="op">~</span>C<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>        std<span class="op">::</span>constexpr_print_str<span class="op">(</span>dtor<span class="op">);</span></span>
-<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> f<span class="op">(</span><span class="dt">int</span> i<span class="op">)</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="op">{</span></span>
-<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">[[</span><span class="at">maybe_unused</span><span class="op">]]</span> <span class="kw">constexpr</span> C c1<span class="op">(</span><span class="st">&quot;ctor c1&quot;</span><span class="op">,</span> <span class="st">&quot;dtor c1&quot;</span><span class="op">);</span></span>
-<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">[[</span><span class="at">maybe_unused</span><span class="op">]]</span> <span class="kw">constexpr</span> C c2<span class="op">(</span><span class="st">&quot;ctor c2&quot;</span><span class="op">,</span> <span class="st">&quot;dtor c2&quot;</span><span class="op">);</span></span>
-<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> i<span class="op">;</span></span>
-<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> main<span class="op">()</span> <span class="op">-&gt;</span> <span class="dt">int</span> <span class="op">{</span></span>
-<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> f<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
-<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> f<span class="op">(</span><span class="dv">2</span><span class="op">);</span></span>
-<span id="cb32-22"><a href="#cb32-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x <span class="op">+</span> y<span class="op">;</span></span>
-<span id="cb32-23"><a href="#cb32-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>ctor c1</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>dtor c1</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>ctor c2</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>dtor c2</span></code></pre></div>
 </blockquote>
 </div>
-<p>When compiled, this program emits (with a bunch of other noise):</p>
-<div class="std">
-<blockquote>
-<div class="sourceCode" id="cb33"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:5:44: note: constexpr message: ctor c1</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:5:44: note: constexpr message: dtor c1</span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:5:44: note: constexpr message: ctor c2</span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>&lt;source&gt;:5:44: note: constexpr message: dtor c2</span></code></pre></div>
-</blockquote>
-</div>
-<p>This is acceptable behavior, both in terms of number of and ordering
-of messages.</p>
+<p>I think both the number and the ordering of these messages are
+reasonable.</p>
+<p>One limitation of my Clang implementation is <a href="#immediate-escalation">immediate escalation</a>. In the wording
+example below, it diagnoses
+<code class="sourceCode cpp">checked<span class="op">(</span><span class="dv">0</span><span class="op">)</span></code>
+but also promotes
+<code class="sourceCode cpp">k<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span></code>
+to an immediate function and complains about taking its address. The
+intent is to get just the first diagnostic.</p>
 <h1 data-number="5" style="border-bottom:1px solid #cccccc" id="wording"><span class="header-section-number">5</span> Wording<a href="#wording" class="self-link"></a></h1>
-<p>We now have
-<code class="sourceCode cpp"><span class="kw">constexpr</span> std<span class="op">::</span>format</code>
-in C++26 (<span class="citation" data-cites="P3391R2"><a href="https://wg21.link/p3391r2">[P3391R2]</a></span>), but the wording
-here will only add the low level
-<code class="sourceCode cpp">std<span class="op">::</span>string_view</code>-taking
-functions. The higher level API will be provided by <span class="title"><span class="citation" data-cites="P4364R0"><a href="https://wg21.link/p4364r0">[P4364R0] (Emitting messages at compile
-time with
-<code class="sourceCode cpp">std<span class="op">::</span>format</code>)</a></span></span>.</p>
-<p>Add a new source of required diagnostics to <span>4.1.1 General <a href="https://eel.is/c++draft/intro.compliance.general#2.3" title="4.1.1 General, paragraph 2.3">[intro.compliance.general]/2.3</a></span>:</p>
+<p>Allow a constexpr-erroneous evaluation to end without deallocating
+storage or destroying exception objects in <span>7.7.2 Core constant
+expressions <a href="https://eel.is/c++draft/expr.const.core#2" title="7.7.2 Core constant expressions, paragraph 2">[expr.const.core]/2</a></span>:</p>
 <div class="std wording">
 <blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-1" id="pnum-1" class="marginalized">2</a></span> An expression
+<code class="sourceCode cpp"><em>E</em></code> is a <em>core constant
+expression</em> unless the evaluation of
+<code class="sourceCode cpp"><em>E</em></code>, following the rules of
+the abstract machine (<a href="https://eel.is/c++draft/intro.execution" title="6.10.1 Sequential execution">[intro.execution]</a>), would
+evaluate one of the following:</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-1" id="pnum-1" class="marginalized">(2.3)</a></span> Otherwise, if a program contains
+<li><span class="skip">…</span></li>
+<li><span class="marginalizedparent"><a href="#pnum-2" id="pnum-2" class="marginalized">(2.20)</a></span> a <em>new-expression</em> (<a href="https://eel.is/c++draft/expr.new" title="7.6.2.8 New">[expr.new]</a>), unless either
 <ul>
-<li>a violation of any diagnosable rule,</li>
-<li>a preprocessing translation unit with a
-<code class="sourceCode cpp"><span class="pp">#warning</span></code>
-preprocessing directive (<a href="https://eel.is/c++draft/cpp.error" title="15.9 Diagnostic directives">[cpp.error]</a>),</li>
-<li>an occurrence of a construct described in this document as
-“conditionally-supported” when the implementation does not support that
-construct, <span class="rm"><del>or</del></span></li>
-<li>a contract assertion (<a href="https://eel.is/c++draft/basic.contract.eval" title="6.11.2 Evaluation">[basic.contract.eval]</a>) evaluated with a
-checking semantic in a manifestly constant-evaluated context (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>) resulting in a
-contract violation, <span class="addu">or</span></li>
-<li><span class="addu">a manifestly constant-evaluated expression or
-conversion whose evaluation is constexpr-erroneous (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>),</span></li>
-</ul>
-a conforming implementation shall issue at least one diagnostic
-message.</li>
+<li><span class="marginalizedparent"><a href="#pnum-3" id="pnum-3" class="marginalized">(2.20.1)</a></span> the selected allocation
+function is a replaceable global allocation function (<a href="https://eel.is/c++draft/new.delete.single" title="17.6.3.2 Single-object forms">[new.delete.single]</a>, <a href="https://eel.is/c++draft/new.delete.array" title="17.6.3.3 Array forms">[new.delete.array]</a>) and <span class="addu">either the evaluation of
+<code class="sourceCode cpp"><em>E</em></code> is constexpr-erroneous
+(<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>) or</span> the
+allocated storage is deallocated within the evaluation of
+<code class="sourceCode cpp"><em>E</em></code>, or</li>
+<li><span class="marginalizedparent"><a href="#pnum-4" id="pnum-4" class="marginalized">(2.20.2)</a></span> the selected allocation
+function is a non-allocating form (<a href="https://eel.is/c++draft/new.delete.placement" title="17.6.3.4 Non-allocating forms">[new.delete.placement]</a>)
+[…]</li>
+</ul></li>
+<li><span class="skip">…</span></li>
+<li><span class="marginalizedparent"><a href="#pnum-5" id="pnum-5" class="marginalized">(2.22)</a></span> a call to an instance of
+<code class="sourceCode cpp">std<span class="op">::</span>allocator<span class="op">&lt;</span>T<span class="op">&gt;::</span>allocate</code>
+(<a href="https://eel.is/c++draft/allocator.members" title="20.2.10.2 Members">[allocator.members]</a>), unless <span class="addu">the evaluation of
+<code class="sourceCode cpp"><em>E</em></code> is constexpr-erroneous
+or</span> the allocated storage is deallocated within the evaluation of
+<code class="sourceCode cpp"><em>E</em></code>;</li>
+<li><span class="skip">…</span></li>
+<li><span class="marginalizedparent"><a href="#pnum-6" id="pnum-6" class="marginalized">(2.24)</a></span> a construction of an exception
+object, unless <span class="addu">the evaluation of
+<code class="sourceCode cpp"><em>E</em></code> is constexpr-erroneous
+or</span> the exception object and all of its implicit copies created by
+invocations of
+<code class="sourceCode cpp">std<span class="op">::</span>current_exception</code>
+or
+<code class="sourceCode cpp">std<span class="op">::</span>rethrow_exception</code>
+(<a href="https://eel.is/c++draft/propagation" title="17.9.7 Exception propagation">[propagation]</a>) are destroyed
+within the evaluation of
+<code class="sourceCode cpp"><em>E</em></code>;</li>
+<li><span class="skip">…</span></li>
 </ul>
 </blockquote>
 </div>
@@ -3265,14 +3278,14 @@ constant expression, so that it does not fall back to dynamic
 initialization, in <span>7.7.3 Constant expressions <a href="https://eel.is/c++draft/expr.const.const#4" title="7.7.3 Constant expressions, paragraph 4">[expr.const.const]/4</a></span>:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-2" id="pnum-2" class="marginalized">4</a></span> A core constant expression is a
+<p><span class="marginalizedparent"><a href="#pnum-7" id="pnum-7" class="marginalized">4</a></span> A core constant expression is a
 <em>constant expression</em> unless</p>
 <ul>
-<li><span class="marginalizedparent"><a href="#pnum-3" id="pnum-3" class="marginalized">(4.1)</a></span> it is a prvalue whose result
+<li><span class="marginalizedparent"><a href="#pnum-8" id="pnum-8" class="marginalized">(4.1)</a></span> it is a prvalue whose result
 object (<a href="https://eel.is/c++draft/basic.lval" title="7.2.1 Value category">[basic.lval]</a>) has a constituent value
 that is an invalid pointer value (<a href="https://eel.is/c++draft/basic.compound" title="6.9.5 Compound types">[basic.compound]</a>) or is indeterminate
 or erroneous (<a href="https://eel.is/c++draft/basic.indet" title="6.8.5 Indeterminate and erroneous values">[basic.indet]</a>)<span class="addu">, and</span></li>
-<li><span class="marginalizedparent"><a href="#pnum-4" id="pnum-4" class="marginalized">(4.2)</a></span> <span class="addu">its evaluation
+<li><span class="marginalizedparent"><a href="#pnum-9" id="pnum-9" class="marginalized">(4.2)</a></span> <span class="addu">its evaluation
 is not constexpr-erroneous (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>)</span>.</li>
 </ul>
 </blockquote>
@@ -3281,20 +3294,18 @@ is not constexpr-erroneous (<a href="https://eel.is/c++draft/expr.const.defns" t
 the definition of manifestly constant-evaluated:</p>
 <div class="std wording">
 <blockquote>
-<p><span class="marginalizedparent"><a href="#pnum-5" id="pnum-5" class="marginalized">1</a></span> An expression or conversion is
+<p><span class="marginalizedparent"><a href="#pnum-10" id="pnum-10" class="marginalized">1</a></span> An expression or conversion is
 <em>manifestly constant-evaluated</em> if it is […]</p>
 <div class="addu">
-<p><span class="marginalizedparent"><a href="#pnum-6" id="pnum-6" class="marginalized">2</a></span> An evaluation is
-<em>constexpr-erroneous</em> if it is specified to be
-constexpr-erroneous elsewhere in this document, or if it is an
-evaluation of an expression or conversion
-<code class="sourceCode cpp"><em>E</em></code> that would evaluate a
-constexpr-erroneous evaluation. In the latter case, the evaluation of
-<code class="sourceCode cpp"><em>E</em></code> ends upon completion of
-the first such evaluation, and no subsequent evaluations are performed
-as part of the evaluation of
+<p><span class="marginalizedparent"><a href="#pnum-11" id="pnum-11" class="marginalized">2</a></span> Certain evaluations are specified to
+be <em>constexpr-erroneous</em> ([debugging.consteval]). If a
+constexpr-erroneous evaluation occurs as part of the evaluation of an
+expression or conversion <code class="sourceCode cpp"><em>E</em></code>,
+the evaluation of <code class="sourceCode cpp"><em>E</em></code> is
+itself constexpr-erroneous and ends immediately. No subsequent
+evaluations are performed as part of the evaluation of
 <code class="sourceCode cpp"><em>E</em></code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-7" id="pnum-7" class="marginalized">3</a></span> If the evaluation of a manifestly
+<p><span class="marginalizedparent"><a href="#pnum-12" id="pnum-12" class="marginalized">3</a></span> If the evaluation of a manifestly
 constant-evaluated expression or conversion is constexpr-erroneous, the
 program is ill-formed.</p>
 <p><span id="note-1" class="note" data-num="1"><span>[ <em>Note <a href="#note-1">1</a>:</em> </span>Such an expression can still be a core
@@ -3350,6 +3361,17 @@ note</em> ]</span></span></p>
 </div>
 </blockquote>
 </div>
+<p>Amend <span>19.7.1 General <a href="https://eel.is/c++draft/debugging.general#1" title="19.7.1 General, paragraph 1">[debugging.general]/1</a></span>:</p>
+<div class="std wording">
+<blockquote>
+<p><span class="marginalizedparent"><a href="#pnum-13" id="pnum-13" class="marginalized">1</a></span> Subclause <a href="https://eel.is/c++draft/debugging" title="19.7 Debugging">[debugging]</a> describes functionality to <span class="addu">emit messages during program translation and to</span>
+introspect and interact with the execution of the program.</p>
+<p><span id="note-2" class="note" data-num="1"><span>[ <em>Note <a href="#note-2">1</a>:</em> </span>The facilities <span class="rm"><del>provided by the debugging functionality</del></span>
+<span class="addu">in <a href="https://eel.is/c++draft/debugging.utility" title="19.7.3 Utility">[debugging.utility]</a></span> interact with a
+program that could be tracing the execution of a C++ program, such as a
+debugger.<span> — <em>end note</em> ]</span></span></p>
+</blockquote>
+</div>
 <p>Add to <span>19.7.2 Header &lt;debugging&gt; synopsis <a href="https://eel.is/c++draft/debugging.syn" title="19.7.2 Header &lt;debugging&gt; synopsis">[debugging.syn]</a></span>:</p>
 <div class="std wording">
 <blockquote>
@@ -3374,12 +3396,13 @@ note</em> ]</span></span></p>
 <span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
 </blockquote>
 </div>
-<p>Add a new clause after <span>19.7.3 Utility <a href="https://eel.is/c++draft/debugging.utility" title="19.7.3 Utility">[debugging.utility]</a></span> named “Emitting
+<p>Add a new subclause [debugging.consteval] after <span>19.7.3 Utility
+<a href="https://eel.is/c++draft/debugging.utility" title="19.7.3 Utility">[debugging.utility]</a></span> named “Emitting
 messages during program translation”:</p>
 <div class="std wording">
 <blockquote>
 <div class="addu">
-<p><span class="marginalizedparent"><a href="#pnum-8" id="pnum-8" class="marginalized">1</a></span> The facilities in this subclause are
+<p><span class="marginalizedparent"><a href="#pnum-14" id="pnum-14" class="marginalized">1</a></span> The facilities in this subclause are
 used to emit messages during program translation. The ordering and
 number of diagnostics emitted by the functions defined in this subclause
 are unspecified.</p>
@@ -3409,19 +3432,23 @@ are unspecified.</p>
 <span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>dtor c2</span></code></pre></div>
 <span> — <em>end example</em> ]</span>
 </div>
-<p><span class="marginalizedparent"><a href="#pnum-9" id="pnum-9" class="marginalized">2</a></span> The text from a
-<code class="sourceCode cpp">string_view</code>,
-<code class="sourceCode cpp"><em>M</em></code>, is formed by the
-sequence of
+<p><span class="marginalizedparent"><a href="#pnum-15" id="pnum-15" class="marginalized">2</a></span> The text of a
+<code class="sourceCode cpp">string_view</code> or
+<code class="sourceCode cpp">u8string_view</code>
+<code class="sourceCode cpp"><em>M</em></code> is formed by the sequence
+of
 <code class="sourceCode cpp"><em>M</em><span class="op">.</span>size<span class="op">()</span></code>
-code units, starting at
+code units starting at
 <code class="sourceCode cpp"><em>M</em><span class="op">.</span>data<span class="op">()</span></code>,
-of the ordinary literal encoding (<a href="https://eel.is/c++draft/lex.charset" title="5.3.1 Character sets">[lex.charset]</a>).</p>
-<p><span class="marginalizedparent"><a href="#pnum-10" id="pnum-10" class="marginalized">3</a></span> It is unspecified whether, or at what
-point, a diagnostic message is emitted by a call to one of these
-functions invoked during the destructor of a
-<code class="sourceCode cpp"><span class="kw">constexpr</span></code>
-variable.</p>
+interpreted in the ordinary literal encoding (<a href="https://eel.is/c++draft/lex.charset" title="5.3.1 Character sets">[lex.charset]</a>) or UTF-8,
+respectively.</p>
+<p><span class="marginalizedparent"><a href="#pnum-16" id="pnum-16" class="marginalized">3</a></span> It is unspecified whether, or at what
+point, a diagnostic message is emitted for a call evaluated in
+determining whether an object has constant destruction (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>).</p>
+<p><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">4</a></span> <em>Recommended practice</em>: No
+diagnostic message should be issued solely as a result of a notional
+evaluation of an initializer that is not manifestly constant-evaluated
+(<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>).</p>
 <div class="sourceCode" id="cb38"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>struct <em>tag-string</em> { // exposition-only</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>private:</span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>  string_view <em>str</em>;  // exposition-only</span>
@@ -3430,15 +3457,15 @@ variable.</p>
 <span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  template&lt;class T&gt; consteval <em>tag-string</em>(const T&amp; s);</span>
 <span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>};</span></code></pre></div>
 <div class="sourceCode" id="cb39"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>template&lt;class T&gt; consteval <em>tag-string</em>(const T&amp; s);</span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-11" id="pnum-11" class="marginalized">4</a></span> <em>Constraints</em>:
+<p><span class="marginalizedparent"><a href="#pnum-18" id="pnum-18" class="marginalized">5</a></span> <em>Constraints</em>:
 <code class="sourceCode cpp"><span class="kw">const</span> T<span class="op">&amp;</span></code>
 models
 <code class="sourceCode cpp">convertible_to<span class="op">&lt;</span>string_view<span class="op">&gt;</span></code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-12" id="pnum-12" class="marginalized">5</a></span> <em>Effects</em>:
+<p><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">6</a></span> <em>Effects</em>:
 Direct-non-list-initializes
 <code class="sourceCode cpp"><em>str</em></code> with
 <code class="sourceCode cpp">s</code>.</p>
-<p><span class="marginalizedparent"><a href="#pnum-13" id="pnum-13" class="marginalized">6</a></span> <em>Constant When</em>: Every
+<p><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">7</a></span> <em>Constant When</em>: Every
 character in <code class="sourceCode cpp"><em>str</em></code> is either
 a <code class="sourceCode cpp"><em>nondigit</em></code>, a
 <code class="sourceCode cpp"><em>digit</em></code>, a
@@ -3450,26 +3477,26 @@ EQUALS SIGN).</p>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_print_str(u8string_view msg) noexcept;</span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_print_str(<em>tag-string</em> tag, string_view msg) noexcept;</span>
 <span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_print_str(<em>tag-string</em> tag, u8string_view msg) noexcept;</span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-14" id="pnum-14" class="marginalized">7</a></span> <em>Effects</em>: None.</p>
-<p><span class="marginalizedparent"><a href="#pnum-15" id="pnum-15" class="marginalized">8</a></span> <em>Recommended practice</em>: When a
-call to one of these functions is evaluated during constant evaluation,
+<p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">8</a></span> <em>Effects</em>: None.</p>
+<p><span class="marginalizedparent"><a href="#pnum-22" id="pnum-22" class="marginalized">9</a></span> <em>Recommended practice</em>: When a
+call to one of these functions is evaluated as part of the evaluation of
+a manifestly constant-evaluated expression or conversion (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>),
 implementations should issue a diagnostic message that includes the text
 of
 <code class="sourceCode cpp"><em>tag</em><span class="op">.</span><em>str</em></code>,
 if provided, and <code class="sourceCode cpp">msg</code>.</p>
 <div class="sourceCode" id="cb41"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_warning_str(<em>tag-string</em> tag, string_view msg) noexcept;</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>constexpr void constexpr_warning_str(<em>tag-string</em> tag, u8string_view msg) noexcept;</span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-16" id="pnum-16" class="marginalized">9</a></span> <em>Effects</em>: None.</p>
-<p><span class="marginalizedparent"><a href="#pnum-17" id="pnum-17" class="marginalized">10</a></span> <em>Remarks</em>: It is
+<p><span class="marginalizedparent"><a href="#pnum-23" id="pnum-23" class="marginalized">10</a></span> <em>Effects</em>: None.</p>
+<p><span class="marginalizedparent"><a href="#pnum-24" id="pnum-24" class="marginalized">11</a></span> <em>Remarks</em>: It is
 implementation-defined whether the evaluation of a call to one of these
 functions during constant evaluation is constexpr-erroneous (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>).</p>
-<p><span class="marginalizedparent"><a href="#pnum-18" id="pnum-18" class="marginalized">11</a></span> <em>Recommended practice</em>: If the
-evaluation of such a call is constexpr-erroneous, the diagnostic message
-issued for the resulting ill-formed program should include the text of
-<code class="sourceCode cpp"><em>tag</em><span class="op">.</span><em>str</em></code>
-and <code class="sourceCode cpp">msg</code>. Otherwise, when a call to
-one of these functions is evaluated during constant evaluation,
-implementations should issue a warning that includes the text of
+<p><span class="marginalizedparent"><a href="#pnum-25" id="pnum-25" class="marginalized">12</a></span> <em>Recommended practice</em>: When a
+call to one of these functions is evaluated as part of the evaluation of
+a manifestly constant-evaluated expression or conversion,
+implementations should issue a warning unless the evaluation of the call
+is constexpr-erroneous. The warning or the diagnostic message issued for
+the resulting ill-formed program should include the text of
 <code class="sourceCode cpp"><em>tag</em><span class="op">.</span><em>str</em></code>
 and <code class="sourceCode cpp">msg</code>. Implementations should
 provide a mechanism allowing users to select, based on the value of
@@ -3478,10 +3505,10 @@ whether such a call results in a warning, no diagnostic, or a
 constexpr-erroneous evaluation.</p>
 <div class="sourceCode" id="cb42"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>[[noreturn]] consteval void consteval_error_str(<em>tag-string</em> tag, string_view msg) noexcept;</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>[[noreturn]] consteval void consteval_error_str(<em>tag-string</em> tag, u8string_view msg) noexcept;</span></code></pre></div>
-<p><span class="marginalizedparent"><a href="#pnum-19" id="pnum-19" class="marginalized">12</a></span> <em>Effects</em>: None.</p>
-<p><span class="marginalizedparent"><a href="#pnum-20" id="pnum-20" class="marginalized">13</a></span> <em>Remarks</em>: The evaluation of a
+<p><span class="marginalizedparent"><a href="#pnum-26" id="pnum-26" class="marginalized">13</a></span> <em>Effects</em>: None.</p>
+<p><span class="marginalizedparent"><a href="#pnum-27" id="pnum-27" class="marginalized">14</a></span> <em>Remarks</em>: The evaluation of a
 call to one of these functions is constexpr-erroneous (<a href="https://eel.is/c++draft/expr.const.defns" title="7.7.7 Further definitions">[expr.const.defns]</a>).</p>
-<p><span class="marginalizedparent"><a href="#pnum-21" id="pnum-21" class="marginalized">14</a></span> <em>Recommended practice</em>: The
+<p><span class="marginalizedparent"><a href="#pnum-28" id="pnum-28" class="marginalized">15</a></span> <em>Recommended practice</em>: The
 diagnostic message issued for the resulting ill-formed program should
 include the text of
 <code class="sourceCode cpp"><em>tag</em><span class="op">.</span><em>str</em></code>
@@ -3493,7 +3520,7 @@ and <code class="sourceCode cpp">msg</code>.</p>
 <p>Add to <span>17.3.2 Header &lt;version&gt; synopsis <a href="https://eel.is/c++draft/version.syn" title="17.3.2 Header &lt;version&gt; synopsis">[version.syn]</a></span>:</p>
 <blockquote>
 <div class="addu">
-<div class="sourceCode" id="cb43"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>#define __cpp_lib_compile_time_messages 2026XX // freestanding, also in &lt;debugging&gt;</span></code></pre></div>
+<div class="sourceCode" id="cb43"><pre class="sourceCode default"><code class="sourceCode default"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>#define __cpp_lib_compile_time_messages 2026XXL // freestanding, also in &lt;debugging&gt;</span></code></pre></div>
 </div>
 </blockquote>
 <h1 data-number="6" style="border-bottom:1px solid #cccccc" id="bibliography"><span class="header-section-number">6</span>
@@ -3545,6 +3572,12 @@ messages. <a href="https://wg21.link/p2741r3"><div class="csl-indent">https://wg
 [P2758R5] Barry Revzin. 2025-03-16. Emitting messages at compile time.
 <a href="https://wg21.link/p2758r5"><div class="csl-indent">https://wg21.link/p2758r5</div></a>
 </div>
+<div id="ref-P2806R6" class="csl-entry" role="listitem">
+[P2806R6] Bruno Cardoso Lopes, Zach Laine, Michael Park, and Barry
+Revzin. 2026-12-14.
+<code class="sourceCode cpp"><span class="cf">do</span></code>
+expressions. <a href="https://wg21.link/p2806r6"><div class="csl-indent">https://wg21.link/p2806r6</div></a>
+</div>
 <div id="ref-P2996R9" class="csl-entry" role="listitem">
 [P2996R9] Barry Revzin, Wyatt Childers, Peter Dimov, Andrew Sutton,
 Faisal Vali, Daveed Vandevoorde, Dan Katz. 2025-01-13. Reflection for
@@ -3558,10 +3591,12 @@ C++26. <a href="https://wg21.link/p2996r9"><div class="csl-indent">https://wg21.
 Reflection. <a href="https://wg21.link/p3560r0"><div class="csl-indent">https://wg21.link/p3560r0</div></a>
 </div>
 <div id="ref-P4364R0" class="csl-entry" role="listitem">
-[P4364R0] Barry Revzin. 2026-09-05. Emitting messages at compile time
-with
-<code class="sourceCode cpp">std<span class="op">::</span>format</code>.
-<a href="https://wg21.link/p4364r0"><div class="csl-indent">https://wg21.link/p4364r0</div></a>
+[P4364R0] Barry Revzin. 2026-09-10. Emitting messages at compile time
+with std::format. <a href="https://wg21.link/p4364r0"><div class="csl-indent">https://wg21.link/p4364r0</div></a>
+</div>
+<div id="ref-P4380R1" class="csl-entry" role="listitem">
+[P4380R1] Barry Revzin, Daveed Vandevoorde, Andrei Alexandrescu.
+2026-10-23. Token Sequence Injection. <a href="https://wg21.link/p4380r1"><div class="csl-indent">https://wg21.link/p4380r1</div></a>
 </div>
 </div>
 <section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">

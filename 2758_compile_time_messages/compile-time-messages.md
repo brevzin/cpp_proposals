@@ -13,7 +13,12 @@ status: progress
 
 # Revision History
 
-For R6: Noted GCC [implementation](#implementation-experience), discussed the interesting question of [diagnostic ordering](#ordering-in-diagnostics), and moved the utilities into `<debugging>` (see [what header?](#what-header)). Changed the error function to `consteval` to mark it `[[noreturn]]` (see [constexpr or consteval](#constexpr-or-consteval)).
+Since [@P2758R5]:
+
+* Changed `constexpr_error_str` to `[[noreturn]] consteval void consteval_error_str(...)` (see [constexpr or consteval?](#constexpr-or-consteval)).
+* Reworked the wording in terms of [constexpr-erroneous evaluations](#constexpr-erroneous-evaluations) rather than values. Evaluation stops at the first error. The error itself doesn't cause a fallback to dynamic initialization or trigger immediate escalation.
+* Moved the utilities into [`<debugging>`](#what-header).
+* Added [implementation experience](#implementation-experience) with GCC and Clang and discussed [diagnostic ordering](#ordering-in-diagnostics).
 
 For [@P2758R5]: wording. Re-targeting towards LWG. Adding `u8string_view` overloads per SG16 request, rebased wording on working draft.
 
@@ -21,7 +26,7 @@ For [@P2758R4]: wording. Re-targeting towards CWG and LEWG. Introduced concept o
 
 For [@P2758R3]: Clean-up the paper to account for other papers ([@P2741R3] and [@P2738R1]) being adopted. More discussion of tags, which are added to every API. Expanding wording.
 
-For [@P2758R2]: clarify the section about [SFINAE-friendliness](#errors-in-constraints), reduced the API to just one error function, and adding a [warning API](#warnings) as well.
+For [@P2758R2]: clarify the section about [SFINAE-friendliness](#errors-in-constraints), reduced the API to just one error function, and adding a [warning API](#warnings-and-tagging) as well.
 
 For [@P2758R1]: [@P2758R0] and [@P2741R0] were published at the same time and had a lot of overlap. Since then, [@P2741R3] was adopted. As such, this paper no longer needs to propose the same thing. That part of the paper has been removed. This revision now only adds library functions that emit messages at compile time.
 
@@ -29,7 +34,7 @@ For [@P2758R1]: [@P2758R0] and [@P2741R0] were published at the same time and ha
 
 Currently, our ability to provide diagnostics to users is pretty limited. There are two ways that libraries can provide diagnostics to users right now.
 
-First, there is `static_assert`. At the time of writing the initial revision of this paper, `static_assert` was limited to only accepting a string literal. However, since then, [@P2741R3] has been adopted for C++26, which allows uesr-generated messages. That is a fantastic improvement.
+First, there is `static_assert`. At the time of writing the initial revision of this paper, `static_assert` was limited to only accepting a string literal. However, since then, [@P2741R3] has been adopted for C++26, which allows user-generated messages. That is a fantastic improvement.
 
 The second way is via forced constant evaluation failures. Consider the example:
 
@@ -41,9 +46,9 @@ auto f() -> std::string {
 ```
 :::
 
-One of the cool things about `std::format` is that the format string is checked at compile time. The above is ill-formed: because `d` is not a valid format specifier for `const char*`. What is the compiler error that you get here?
+One of the cool things about `std::format` is that the format string is checked at compile time. The above is ill-formed because `d` is not a valid format specifier for `const char*`. Here are the diagnostics I got when I first wrote this paper in January 2023:
 
-* MSVC
+* MSVC (with `{fmt}`):
   ```
   <source>(6): error C7595: 'fmt::v9::basic_format_string<char,int,const char (&)[13]>::basic_format_string': call to immediate function is not a constant expression
   C:\data\libraries\installed\x64-windows\include\fmt\core.h(2839): note: failure was caused by call of undefined function or one not declared 'constexpr'
@@ -67,7 +72,7 @@ One of the cool things about `std::format` is that the format string is checked 
     185 |   __failed_to_parse_format_spec()
         |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   ```
-* Clang (with libstdc++, libc++ doesn't implement `<format>` yet):
+* Clang (with libstdc++; libc++ didn't implement `<format>` yet):
   ```
   <source>:6:24: error: call to consteval function 'std::basic_format_string<char, int, const char (&)[13]>::basic_format_string<char[8]>' is not a constant expression
       return std::format("{} {:d}", 5, "not a number");
@@ -124,9 +129,9 @@ One of the cool things about `std::format` is that the format string is checked 
 
 All the compilers reject the code, which is good. MSVC gives you no information at all. Clang indicates that there's something wrong with some format spec, but doesn't show enough information to know what types are involved (is it the `5` or the `"not a number"`?). GCC does the best in that you can actually tell that the problem argument is a `char[13]` (if you really carefully peruse the compile error), but otherwise all you know is that there's _something_ wrong with the format spec.
 
-This isn't a standard library implementation problem - the error gcc gives when using `{fmt}` isn't any better. If you carefully browse the message, you can see that it's the `const char*` specifier that's the problem, but otherwise all you know is that it's invalid.
+This isn't a standard library implementation problem - the error GCC gives when using `{fmt}` isn't any better. If you carefully browse the message, you can see that it's the `const char*` specifier that's the problem, but otherwise all you know is that it's invalid.
 
-The problem here is that the only way to "fail" here is to do something that isn't valid during constant evaluation time, like throw an exception or invoke an undefined function. And there's only so much information you can provide that way. You can't provide the format string, you can't point to the offending character.
+The library has to arrange for constant evaluation to fail, for instance by invoking an undefined function or letting an exception escape. But there's no way to ask the compiler to show the user the format string and point to the offending character.
 
 Imagine how much easier this would be for the end-user to determine the problem and then fix if the compiler error you got was something like this:
 
@@ -138,27 +143,27 @@ format("{} {:d}", int, const char*)
 ```
 :::
 
-That message might not be perfect, but it's overwhelmingly better than anything that's possible today. So we should at least make it possible tomorrow.
+That message might not be perfect, but it's overwhelmingly better than any of the above. I'd like the library author to be able to write it.
 
 ## General compile-time debugging
 
-The above two sections were about the desire to emit a compile error, with a rich diagnostic message. But sometimes we don't want to emit an _error_, we just want to emit _some information_.
+So far, I've been talking about emitting a compile error with a rich diagnostic message. But sometimes we don't want to emit an _error_, we just want to emit _some information_.
 
-When it comes to runtime programming, there are several mechanisms we have for debugging code. For instance, you could use a debugger to step through it or you could litter your code with print statements. When it comes to _compile-time_ programmer, neither option is available. But it would be incredibly useful to be able to litter our code with _compile-time_ print statements. This was the initial selling point of Circle: want compile-time prints? That's just `@meta printf`.
+When it comes to runtime programming, there are several mechanisms we have for debugging code. For instance, you could use a debugger to step through it or you could litter your code with print statements. When it comes to _compile-time_ programming, we don't have a portable way to do either. But it would be incredibly useful to be able to litter our code with _compile-time_ print statements. This was the initial selling point of Circle: want compile-time prints? That's just `@meta printf`.
 
-There's simply no way I'm aware of today to emit messages at compile-time other than forcing a compile error, and even those (as hinted at above) are highly limited.
+I'd like to be able to see what my code is doing during constant evaluation without having to break the build to find out.
 
 ## Prior Work
 
-[@N4433] previously proposed extending `static_assert` to support arbitrary constant expressions. That paper was discussed in [Lenexa in 2015](https://wiki.edg.com/bin/view/Wg21lenexa/N4433). The minutes indicate that that there was concern about simply being able to implement a useful `format` in `constexpr` (`{fmt}` was just v1.1.0 at the time). Nevertheless, the paper was well received, with a vote of 12-3-9-1-0 to continue work on the proposal. Today, we know we can implement a useful `format` in `constexpr`. We already have it!
+[@N4433] previously proposed extending `static_assert` to support arbitrary constant expressions. That paper was discussed in [Lenexa in 2015](https://wiki.edg.com/bin/view/Wg21lenexa/N4433). The minutes indicate that there was concern about simply being able to implement a useful `format` in `constexpr` (`{fmt}` was just v1.1.0 at the time). Nevertheless, the paper was well received, with a vote of 12-3-9-1-0 to continue work on the proposal. Today, we know we can implement a useful `format` in `constexpr`. We already have it!
 
-[@P0596R1] previously proposed adding `std::constexpr_trace` and `std::constexpr_assert` facilities - the former as a useful compile-time print and the latter as a useful compile-time assertion to emit a useful message. That paper was discussed in [Belfast in 2019](https://wiki.edg.com/bin/view/Wg21belfast/SG7notesP0596R1), where these two facilities were very popular (16-8-1-0-0 for compile-time print and 6-14-2-0-0 for compile-time assertion). The rest of the discussion was about broader compilation models that isn't strictly related to these two.
+[@P0596R1] previously proposed adding `std::constexpr_trace` and `std::constexpr_assert` facilities - the former as a useful compile-time print and the latter as a useful compile-time assertion to emit a useful message. That paper was discussed in [Belfast in 2019](https://wiki.edg.com/bin/view/Wg21belfast/SG7notesP0596R1), where these two facilities were very popular (16-8-1-0-0 for compile-time print and 6-14-2-0-0 for compile-time assertion). The rest of the discussion was about broader compilation models that aren't strictly related to these two.
 
-In short, the kind of facility I'm reviving here were already previously discussed and received _extremely favorably_. 15-1, 24-0, and 20-0. It's just that then the papers disappeared, so I'm bringing them back.
+In short, the facilities I'm reviving here were previously discussed and received _extremely favorably_. 15-1, 24-0, and 20-0. It's just that then the papers disappeared, so I'm bringing them back.
 
 # Improving compile-time diagnostics
 
-Within in `static_assert`, I'm not sure that we can adopt a `std::format()`-based API [^ynot]. But for compile-time diagnostics, I think we should. In particular, the user-facing API should probably be something like this (see [this section](#warnings-and-tagging) for the motivation for tagging):
+Within `static_assert`, I'm not sure that we can adopt a `std::format()`-based API [^ynot]. But for compile-time diagnostics, I think we should. Now that we have `constexpr std::format` in C++26 ([@P3391R2]), we can provide an interface like this (see [below](#warnings-and-tagging) for the motivation for tagging):
 
 [^ynot]: A previous revision of the paper [explained why](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p2758r2.html#improving-static_assert): `static_assert(cond, "T{} must be valid expression")` is a valid assertion today. Adopting the `format` API would break this assertion - were it to fire. However, given that this is a static assertion, perhaps there's room to maneuver here.
 
@@ -166,26 +171,26 @@ Within in `static_assert`, I'm not sure that we can adopt a `std::format()`-base
 ```cpp
 namespace std {
   template<class... Args>
-    consteval void constexpr_print(format_string<Args...> fmt, Args&&... args);
+    constexpr void constexpr_print(format_string<Args...> fmt, Args&&... args);
   template<class... Args>
-    consteval void constexpr_print($tag-string$, format_string<Args...> fmt, Args&&... args);
+    constexpr void constexpr_print($tag-string$, format_string<Args...> fmt, Args&&... args);
   template<class... Args>
-    consteval void constexpr_warn($tag-string$, format_string<Args...> fmt, Args&&... args);
+    constexpr void constexpr_warning($tag-string$, format_string<Args...> fmt, Args&&... args);
   template<class... Args>
     [[noreturn]] consteval void consteval_error($tag-string$, format_string<Args...> fmt, Args&&... args);
 }
 ```
 :::
 
-But we'll probably still need a lower-level API as well. Something these facilities can be implemented on top of, that we might want to expose to users anyway in case they want to use something other than `std::format` for their formatting needs. Perhaps something like this:
+The formatted interface is the subject of [@P4364R0]{.title} (which still uses the R5 spelling and signature for the error function). This paper proposes the lower-level API that those facilities can be implemented on top of, and that users can call directly if they want to use something other than `std::format`. Omitting the `u8string_view` overloads:
 
 ::: std
 ```cpp
 namespace std {
-  consteval void constexpr_print_str(string_view);
-  consteval void constexpr_print_str($tag-string$, string_view);
-  consteval void constexpr_warn_str($tag-string$, string_view);
-  [[noreturn]] consteval void consteval_error_str($tag-string$, string_view);
+  constexpr void constexpr_print_str(string_view) noexcept;
+  constexpr void constexpr_print_str($tag-string$, string_view) noexcept;
+  constexpr void constexpr_warning_str($tag-string$, string_view) noexcept;
+  [[noreturn]] consteval void consteval_error_str($tag-string$, string_view) noexcept;
 }
 ```
 :::
@@ -293,9 +298,11 @@ int x = f(2);
 ```
 :::
 
-Without the `constexpr_print`, this variable is constant-initialized. WIth it, it should be also. It would be easier to deal with the language if we didn't have all of these weird rules. For instance, if you want constant initialize, use `constinit`, if you don't, there's no tentative evaluation. But we can't change that, so this is the language we have.
+Without the `constexpr_print`, this variable is constant-initialized. With it, it should be too. It would be easier if you had to ask for constant initialization with `constinit` and otherwise there were no tentative evaluation. But that's not the language we have.
 
-I think buffer-then-commit is right approach. But also for the first example, that tentative evaluation in a manifestly constant evaluated context is _still_ manifestly constant evaluated. It's just unspecified whether the call happens. That is: in the first example, the call `f<void>(nullptr)` may or may not print `"in g()\n"`. It's unspecified. It may make constexpr output not completely portable, but I don't think any of the alternatives are palatable.
+I think buffer-then-commit is the right approach. In the second example from [@P0596R1], we should get output for `s` but not for `r`.
+
+In the first example, if we evaluate the array bound at all, that evaluation is manifestly constant-evaluated. It's just unspecified whether the call happens. So `f<void>(nullptr)` may or may not print `"in g()\n"`. That makes constexpr output less portable, but I don't think any of the alternatives are palatable.
 
 ## Predictability of Errors
 
@@ -308,7 +315,7 @@ constexpr int data[3] = {1, 4, 9};
 constexpr auto f(int i) -> int {
     if (i < 0) {
         if consteval {
-            std::consteval_error_str("cannot invoke f with a negative number");
+            std::consteval_error_str("negative-index", "cannot invoke f with a negative number");
         }
     }
     return data[i];
@@ -319,11 +326,11 @@ int b = f(-1);
 ```
 :::
 
-Basically the question is: what are the actual semantics of `consteval_error`?
+What are the actual semantics of `consteval_error_str`?
 
-If we just say that evaluation (if manifestly constant-evaluated) causes the evaluation to not be a constant, then `a` is ill-formed but `b` would be (dynamically) initialized with `-1`.
+If we just say that evaluating the call prevents `f(-1)` from being a constant expression, then `a` is ill-formed but `b` falls back to dynamic initialization. At runtime we skip the `if consteval` and evaluate `data[-1]`, which is undefined behavior.
 
-That seems undesirable: this is, after all, an error that we have the opportunity to catch. This is the only such case: all other manifestly constant evaluated contexts don't have this kind of fall-back to runtime. So I think it's not enough to say that constant evaluation fails, but rather that the entire program is ill-formed in this circumstance: both `a` and `b` are ill-formed.
+We caught the bug at compile time, only to turn it back into a runtime bug! I want both declarations to be ill-formed.
 
 We also have to consider the predictability question for error-handling. Here's that same example again:
 
@@ -332,7 +339,7 @@ We also have to consider the predictability question for error-handling. Here's 
 template<typename> constexpr int g(int i) {
     if (i < 0) {
         if consteval {
-            std::consteval_error_str("can't call g with a negative number");
+            std::consteval_error_str("negative-argument", "can't call g with a negative number");
         }
     }
     return 42;
@@ -346,13 +353,13 @@ int r = f<void>(nullptr);
 
 If `g<T>(-1)` is called, then it'll hit the `consteval_error_str` call. But it might not be called. I think saying that if it's called, then the program is ill-formed, is probably fine. If necessary, we can further tighten the rules for substitution and actually specify one way or another (actually specify that `g` is _not_ invoked because by the time we lexically get there we know that this whole type is ill-formed, or specify that `g` _is_ invoked because we atomically substitute one type at a time), but it's probably not worth the effort.
 
-Additionally, we could take a leaf out of the book of speculative evaluation. I think of the tentative evaluation of `g<T>(-1)` is this second example _quite_ differently from the tentative _constant_ evaluation of `f(-1)` in the first example. `f` is _always_ evaluated, it's just that we have this language hack that it ends up potentially being evaluated two different ways. `g` isn't _necessarily_ evaluated. So there is room to treat these different. If `g` is tentatively evaluated, then we buffer up our prints and errors - such that if it eventually _is_ evaluated (that overload is selected), we then emit all the prints and errors. Otherwise, there is no output. That is, we specify _no_ output if the function isn't selected. Because the evaluation model is different here - that `f` is always constant-evaluated initially - I don't think of these as inconsistent decisions.
+There's a difference between these two examples. In the first, `f(-1)` is _always_ evaluated. The question is whether that happens at compile time or at runtime. In the second, `g<T>(-1)` isn't _necessarily_ evaluated. But if it is, the array bound has to be evaluated at compile time, regardless of which overload we end up selecting.
 
 ## Error-Handling in General
 
-Basically, in all contexts, you probably wouldn't want to _just_ `std::consteval_error`. Well, in a `consteval` function, that's all you'd have to do. But in a `constexpr` function that might be evaluated at runtime, you probably still want to fail.
+In a `consteval` function, calling `std::consteval_error_str` is all you'd have to do. But in a `constexpr` function that might be evaluated at runtime, you probably still want to fail.
 
-But the question is, _how_ do you want to fail? There are so many different ways of failing
+But the question is, _how_ do you want to fail? There are so many different ways of failing:
 
 - throw an exception (of which kind?)
 - return some kind of error object (return code, `unexpected`, `false`, etc.)
@@ -360,12 +367,12 @@ But the question is, _how_ do you want to fail? There are so many different ways
 - `std::terminate()`
 - etc.
 
-Which fallback depends entirely on the circumstance. For `formatter<T>::parse`, one of my motivating examples here, we have to throw a `std::format_error` in this situation. The right pattern there would probably be:
+That depends entirely on the circumstances. For `formatter<T>::parse`, one of my motivating examples here, we have to throw a `std::format_error` in this situation. With the formatted interface, the pattern would probably be:
 
 ::: std
 ```cpp
 if consteval {
-    std::consteval_error("Bad specifier {}", *it);
+    std::consteval_error("bad-specifier", "Bad specifier {}", *it);
 } else {
     throw std::format_error(std::format("Bad specifier {}", *it));
 }
@@ -377,11 +384,11 @@ Which can be easily handled in its own API:
 ::: std
 ```cpp
 template <typename... Args>
-constexpr void format_parse_failure(format_string<Args...> fmt, Args&&... args) {
+[[noreturn]] constexpr void format_parse_failure(std::format_string<Args...> fmt, Args&&... args) {
     if consteval {
-        consteval_error(fmt, args...);
+        std::consteval_error("format-parse", fmt, std::forward<Args>(args)...);
     } else {
-        throw format_error(format(fmt, args...));
+        throw std::format_error(std::format(fmt, std::forward<Args>(args)...));
     }
 }
 ```
@@ -393,7 +400,7 @@ But that's a format-specific solution. But a similar pattern works just fine for
 
 ## Ordering in Diagnostics
 
-We do not currently specify when (if) constexpr objects are destroyed. The current specification requires us to check to make sure that constexpr variables have constant destruction, which means compilers will trial evaluate the destructor. The result of this is it that it is possible for messages emitting during destruction might be emitted earlier than normal runtime code would.
+We require that a `constexpr` object have constant destruction. To check that, the compiler can evaluate a hypothetical expression that destroys the object ([expr.const.defns]{.sref}). When should we see a message printed by that destructor?
 
 For example:
 
@@ -440,20 +447,20 @@ dtor c1
 ```
 :::
 
-After all, we have two local variables, and we're calling the function twice, right? But it is possible that implementations only construct `c1` and `c2` once, each (after all, they are constant, right?) and it is possible that as a result of trial destructor evaluation, `dtor c1` is printed before `ctor c2`. This could certainly be confusing, but the alternative is to tightly specify a lot about constant evaluation that isn't currently specified.
+After all, we have two local variables, and we're calling the function twice, right? But those are two _runtime_ calls. At compile time, the compiler might evaluate each initializer just once and check constant destruction right after each initialization. So we might see `dtor c1` before `ctor c2`, and only four messages instead of eight. In fact, that's [exactly what happens](#implementation-experience).
 
-I think having compile-time messaging with potentially surprising ordering when it comes to destruction is a lot more valuable than not having compile-time messaging. Besides, this question of ordering is really only relevant for printing — and that's really for debugging compile-time evaluation, so it's not a huge problem. In the warning and error cases, as long as you reliably get the warning and error desired (which you will), the ordering is not as important.
+I think having compile-time messaging with potentially surprising ordering when it comes to destruction is a lot more valuable than not having compile-time messaging. Besides, this question of ordering is really only relevant for printing — and that's really for debugging compile-time evaluation, so it's not a huge problem. For warnings and errors, I care much more about getting the diagnostic than about its order relative to other diagnostics.
 
 ## Errors in Constraints
 
-Let's take a look again at the example I showed [earlier](#predictability):
+Let's take another look at the [negative argument example](#predictability-of-errors), this time in a constraint:
 
 ::: std
 ```cpp
 constexpr auto f(int i) -> int {
     if (i < 0) {
         if consteval {
-            std::consteval_error_str("cannot invoke f with a negative number");
+            std::consteval_error_str("negative-argument", "cannot invoke f with a negative number");
         }
     }
     return i;
@@ -464,15 +471,15 @@ auto g() -> void;
 ```
 :::
 
-Here, `g<2>()` is obviously fine and `g<3>()` will not satisfy the constraints as usual, nothing interesting to say about either call. But what about if we try `g<-1>()`? Based on our currently language rules and what's being proposed here, `f(-1)` is not a constant expression, and the rule we have in [temp.constr.atomic]{.sref}/3 is:
+Here, `g<2>()` is obviously fine and `g<3>()` doesn't satisfy the constraint. But what if we try `g<-1>()`? The rule in [temp.constr.atomic]{.sref}/3 is:
 
 ::: quote
-If substitution results in an invalid type or expression, the constraint is not satisfied. Otherwise, the lvalue-to-rvalue conversion is performed if necessary, and E shall be a constant expression of type `bool`.
+If substitution results in an invalid type or expression in the immediate context of the atomic constraint ([temp.deduct.general]), the constraint is not satisfied. Otherwise, the lvalue-to-rvalue conversion ([conv.lval]) is performed if necessary, and `E` shall be a constant expression of type `bool`.
 :::
 
-That is, `g<-1>()` is ill-formed, with our current rules. That would be the consistent choice.
+Substituting `-1` for `I` is fine. It's _evaluating_ `f(-1)` that gets us into trouble. The result of substitution into an atomic constraint to determine whether it's satisfied is manifestly constant-evaluated ([expr.const.defns]{.sref}). Under this proposal that evaluation is [constexpr-erroneous](#constexpr-erroneous-evaluations), so the program is ill-formed. Even if we had another overload of `g` to fall back on, we'd still get a hard error.
 
-If we want an error to bubble up such that `g<-1>()` would be SFINAE-friendly, that seems like an entirely different construct than `std::consteval_error_str`: that would be an exception - that the condition could catch and swallow.
+If we want to be able to recover from the error and have the constraint evaluate to `false`, we have a different tool for that: an exception that the condition can catch.
 
 ## Warnings and Tagging
 
@@ -513,21 +520,41 @@ Unfortunately, I don't think we can require a string literal - since that would 
 
 But we do have to have requirements on the tag, since this is going to be something that we want to expose externally as described above - whether as a command-line flag or `#pragma`. So no quotes, semicolons, or other characters with special meaning in command line shells.
 
-My opening bid is that (and I am obviously not a text guy): a tag is only allowed to contain: `A-Z`{.x}, `a-z`, `0-9`{.x}, `_`, and `-`{.x}. That's a pretty limited set, but it's probably sufficient for the use-case and should not cause problems on shells, etc.
+My opening bid (and I am obviously not a text guy) is that a tag is only allowed to contain `A-Z`{.x}, `a-z`, `0-9`{.x}, `_`, `-`{.x}, and `=`{.x}. That's a pretty limited set, but it's probably sufficient for the use-case and should not cause problems on shells, etc.
 
 ### Tagging in other interfaces
 
-[@P2758R2] only introduced a `tag` parameter for `warning` but not for `print` or `error`. SG-16 suggested that each of the interfaces should also accept a tag that could be used to either suppress diagnostics or elevate to an error. This revision adds those parameters as well (for `print`, optionally, for `warning` and `error`, mandatory).
+[@P2758R2] only introduced a `tag` parameter for `warning` but not for `print` or `error`. SG16 suggested that each of the interfaces should accept a tag. So the tag is optional for `print` and mandatory for `warning` and `error`. A user could suppress a warning or elevate it to an error by tag. Suppressing the text of an error, on the other hand, doesn't make the program well-formed.
 
-## Constexpr-Erroneous Values
+## Constexpr-Erroneous Evaluations
 
-One of the things that came up during Core review is that we need a way to specify how exactly `std::consteval_error_str` induces failure. The suggestion that Jason Merrill made was that a call to `std::consteval_error_str` would produce a _constexpr-erroneous value_. Doing so makes the entire expression _constexpr-erroneous_.
+One of the things that came up during Core review is that we need a way to specify how exactly `std::consteval_error_str` induces failure. Jason Merrill suggested the notion of a _constexpr-erroneous value_. But what value does a call to a `[[noreturn]]` function produce? In this revision, it's the _evaluation_ that's constexpr-erroneous.
 
-We can use that idea to address the example of static initialization [earlier](#predictability-of-errors). Right now, for static storage duration variables, we try to perform constant initialization. If that succeeds, great. If it doesn't, we fallback to performing dynamic initialization (at runtime). But not all constant initialization failures are the same. Some are simply because initialization could not be done (e.g. calling a non-`constexpr` function, attempting to read some non-`constexpr` variable, etc.) but some are actual bugs that were caught at compile time (e.g. a call to `std::consteval_error_str`).
+Consider `int b = f(-1);` from [earlier](#predictability-of-errors). If we couldn't read the argument at compile time, we'd want to fall back to dynamic initialization. But we _could_ read it, and `f` told us it was wrong. Widening the evaluation to include the rest of `f` isn't going to make `-1` a valid index.
 
-We can say that if constant-initialization fails because the initialization was constexpr-erroneous, then the program is ill-formed. That would let us make sure that we can catch errors at compile-time instead of unintentionally turning them into runtime failures.
+The idea is to stop the evaluation as soon as we hit the error. The evaluation of the initializer is then constexpr-erroneous, but that doesn't prevent it from being a constant expression. So `b` still has constant initialization, which makes its initializer manifestly constant-evaluated. And a manifestly constant-evaluated expression whose evaluation is constexpr-erroneous makes the program ill-formed.
 
-There are two other interesting things to bring up on this topic: escalation and exceptions.
+There's a subtlety here. Consider:
+
+::: std
+```cpp
+constexpr int f(int i, std::string_view name) {
+    if consteval {
+        if (i < 0) {
+            std::consteval_error_str("negative-index",
+                std::string(name) + " cannot be negative");
+        }
+    }
+    return i;
+}
+
+int x = f(-1, "the starting index");
+```
+:::
+
+Suppose the temporary `string` allocates memory. If we stop the evaluation at the error, we never get to the destructor. Normally, failing to deallocate that memory would prevent the initializer from being a core constant expression. We certainly don't want the length of the error message to determine whether we diagnose `x`!
+
+This matters for the formatted interface too: `std::format` returns a `string`. So we relax the deallocation requirement for a constexpr-erroneous evaluation. We make a similar exception for the destruction of exception objects, since we might report an error from a `catch` handler.
 
 ### Immediate Escalation
 
@@ -554,7 +581,7 @@ int main() {
 ```
 :::
 
-Here, we're basically calling `std::print("{}")`, which is ill-formed because we're providing one replacement field but not arguments to format. The mechanism by which this happens it that `"{}"` is used to initialize an object of type `std::format_string<>`, which has a `consteval` constructor, but will fail to be a constant expression. So the intent is that this is an error right here.
+Here, we're basically calling `std::print("{}")`, which is ill-formed because we're providing one replacement field but no arguments to format. The mechanism by which this happens is that `"{}"` is used to initialize an object of type `std::format_string<>`, which has a `consteval` constructor, but will fail to be a constant expression. So the intent is that this is an error right here.
 
 However.
 
@@ -605,11 +632,11 @@ In file included from <source>:1:
 ```
 :::
 
-The solution here is the same: we ensure that the only kinds of expressions that are immediate-escalating are those that are not constexpr-erroneous.
+If the format string checker instead calls `std::consteval_error_str`, the construction can still be a constant expression. So it doesn't cause immediate escalation, and we get the diagnostic about the missing argument right where we wanted it.
 
 ### Exceptions
 
-The next question becomes exactly what kinds of expressions should produce constexpr-erroneous values. Obviously `std::constexpr_print_str`, that's the point of the paper. I think in the future we'll want to tackle things like `std::abort()`, `std::terminate()`, possibly even any `[[noreturn]]` function.
+The next question is which evaluations should be constexpr-erroneous. Obviously a call to `std::consteval_error_str` — that's the point of the paper. I think in the future we'll want to tackle things like `std::abort()`, `std::terminate()`, possibly even any `[[noreturn]]` function.
 
 But what about escaped exceptions? Consider this example:
 
@@ -633,34 +660,34 @@ int main() {
 ```
 :::
 
-Here, we have two variables with static storage duration whose constant initialization fails due to an uncaught exception. `v1` gets elevated into a runtime failure. `v2`, though, isn't any kind of failure at all — we catch the exception at compile time. We have a choice to make: do we consider uncaught exceptions to be erroneous or not? Doing so would catch the initialization failure of `v1` at compile time, but it would _also_ mean that the initialization of `v2` becomes a compile time error as well.
+Both variables have static storage duration. Neither is constant-initialized, because an exception escapes the initializer. For `v1`, that means we call `std::terminate` at runtime. For `v2`, considered separately, we catch the exception at runtime. Treating an exception escaping an initializer as constexpr-erroneous would catch the bug in `v1`, but it would _also_ turn `v2` into a compile-time error.
 
-While it's certainly possible to have static initialization fail with a caught exception at runtime, I think it's exceedingly unlikely to have a meaningful case of static initialization failure _that could be constant_ fail in this way. It'd be one thing if instead of the `6` above, the index was a (non-constant) parameter of `f`, where potentially one call to `f` could fail but the next might succeed. If the expression is otherwise constant, _every_ call will fail. That seems like strange code to me.
+Now, `v2` is pretty strange code. If the index were a parameter of `f`, one call might fail and the next might succeed. With `6`, _every_ call will fail.
 
-The problem is, the idea I have for constexpr-erroneous is that a constexpr-erroneous expression isn't recoverable. But an exception, by definition, is:
+But there's a more fundamental problem. A constexpr-erroneous evaluation isn't recoverable. An exception, by definition, is:
 
 ::: std
 ```cpp
-consteval void throw_up() {
-  // some consteval-only type
-  throw std::meta::exception(...);
+consteval void throw_up(int i) {
+  if (i == 0) throw 42;
 }
 
-template <class F>
-constexpr bool attempt_to(F f) {
+template <int I>
+constexpr bool attempt_to() {
   try {
-    f();
+    throw_up(I);
     return true;
   } catch (...) {
     return false;
   }
 }
 
-static_assert(attempt_to(throw_up));
+static_assert(!attempt_to<0>());
+static_assert(attempt_to<1>());
 ```
 :::
 
-Currently, `throw_up()` is immediate-escalating, causing the appropriate specialization of `attempt_to` to become `consteval`. And at that point, that specialization is actually a constant expression (that returns `true`). If we labelled `throw_up()` as erroneous (because of the uncaught exception), `attempt_to()` wouldn't be able to recover. But since it can, I don't think we can label escaped exceptions as constexpr-erroneous.
+Consider `throw_up(0)` on its own. The exception escapes, so the call isn't a constant expression. That makes the call immediate-escalating and `attempt_to<0>` an immediate function. But now we evaluate the whole call to `attempt_to<0>()`, which _is_ a constant expression: we catch the exception and return `false`. If we treated the exception escaping `throw_up(0)` as a constexpr-erroneous evaluation, we'd never get to the handler.
 
 ## Other Encodings
 
@@ -670,13 +697,13 @@ Thus starting in R5, this paper is also proposing an added set of overloads taki
 
 ## Constexpr or Consteval?
 
-Every revision of this proposal up through R5 proposed that all of the functions be declared `constexpr`. I no longer believe that's the correct shape. Consider an expression like this:
+Every revision of this proposal up through R5 proposed that all of the functions be declared `constexpr`. I no longer believe that's the correct shape. Consider a `do` expression ([@P2806R6]) like this, inside a `consteval` function:
 
 ::: std
 ```cpp
 int x = do {
     if (can_parse) {
-        do_return 0;
+        do return 0;
     }
 
     throw "failed to parse";
@@ -684,36 +711,36 @@ int x = do {
 ```
 :::
 
-That's a valid expression, and in a constant evaluation constant, might fail to be constant. But if we change it to this:
+That's a valid expression. Either we produce an `int` or we throw. But if we change it to use the R5 API:
 
 ::: std
 ```cpp
 int x = do {
     if (can_parse) {
-        do_return 0;
+        do return 0;
     }
 
-    std::constexpr_error_str("failed to parse");
+    std::constexpr_error_str("parse", "failed to parse");
 };
 ```
 :::
 
-This is now ill-formed, because we're falling off the end of the `do` expression. Similar formulations in functions lead to warnings for the same thing. But we're _not_ falling off the end of the expression — we're failing. The way to address this is to make `constexpr_error_str`  a `[[noreturn]]` function. But it cannot be `[[noreturn]]` if it remains `constexpr`, because the non-constant-evaluation version does actually return — it can only be `[[noreturn]]` if it's `consteval`.
+This is now ill-formed, because we're falling off the end of the `do` expression. Similar formulations in functions lead to warnings for the same thing. But we're _not_ falling off the end of the expression — we're failing. The way to address this is to make `constexpr_error_str` a `[[noreturn]]` function. But we can't do that and keep the R5 runtime semantics: at runtime, the function does nothing and returns. Making it `consteval` removes that problem.
 
-Which, arguably, is the right shape anyway. 100% of my experience with this utility so far has been in `consteval` functions, so the question of "what should the runtime behavior actually be" just hasn't come up. But contexts where it _does_ come up are situations like the `format_parse_failure()` function [shown earlier](#error-handling-in-general). Where in general it sure seems like if at compile-time you want to fail, then either (1) you're in a `consteval` context anyway so that's the only case or (2) you probably want some sort of failure at runtime as well (whether that's an exception or an assertion or at least a log of some sort varies).
+Which, arguably, is the right shape anyway. All my uses of this utility so far have been in `consteval` functions, so the question of runtime behavior just hasn't come up. Where it _does_ come up, as in the `format_parse_failure()` function [shown earlier](#error-handling-in-general), I probably want some sort of failure at runtime too. Whether that's an exception, an assertion, or at least a log message depends on the situation.
 
 To that end, making the error form `consteval` seems like a strict improvement: it allows it to be `[[noreturn]]` while also forcing consideration of runtime behavior.
 
-What about the other forms? Those definitely cannot be `[[noreturn]]`, but should `constexpr_print_str` be `constexpr` or `consteval`? If we make it `consteval` too, then `std::constexpr_print_str("hi")` is a constant expression, and that might just print on its own even when you don't want it to. You'd have to wrap it in `if consteval` — which there's not necessarily a runtime version of this that would be equivalent, since this is primarily a compile-time debugging utility. The same holds for `constexpr_warning_str`.
+What about the other forms? If `constexpr_print_str` were `consteval`, then a call like `std::constexpr_print_str("hi")` in an ordinary function would be an immediate invocation. It would print even if we never called the function! I want to see the message when constant evaluation actually gets to that line, without having to wrap every print in `if consteval`. The same holds for `constexpr_warning_str`.
 
-As such, starting in R6, this paper proposes to change the original trio (just omitting the tag and `u8` overloads for simplicity):
+As such, starting in R6, this paper proposes to change the original trio (omitting the tagged `print` and `u8string_view` overloads for simplicity):
 
 ::: std
 ```cpp
 namespace std {
-  constexpr void constexpr_print_str(string_view);
-  constexpr void constexpr_warn_str(string_view);
-  constexpr void constexpr_error_str(string_view);
+  constexpr void constexpr_print_str(string_view) noexcept;
+  constexpr void constexpr_warning_str($tag-string$, string_view) noexcept;
+  constexpr void constexpr_error_str($tag-string$, string_view) noexcept;
 }
 ```
 :::
@@ -723,38 +750,31 @@ to this:
 ::: std
 ```cpp
 namespace std {
-  constexpr void constexpr_print_str(string_view);
-  constexpr void constexpr_warn_str(string_view);
-  [[noreturn]] consteval void consteval_error_str(string_view);
+  constexpr void constexpr_print_str(string_view) noexcept;
+  constexpr void constexpr_warning_str($tag-string$, string_view) noexcept;
+  [[noreturn]] consteval void consteval_error_str($tag-string$, string_view) noexcept;
 }
 ```
 :::
 
-There's a separate question at this point if `constexpr_error_str` should be renamed to `consteval_error_str`. That argument can go either way for me:
-
-* there's value in having the full set of functions have consistent names
-* these functions are actually different, and it's significant that `constexpr_error_str` is actually `consteval`, so perhaps its name should reflect that.
-
-For now, I'm changing the name.
+Should we also rename `constexpr_error_str` to `consteval_error_str`? There's value in having consistent names. But there's also value in making it obvious that one of these functions is different from the others. For now, I'm changing the name.
 
 # Proposal
 
 This paper proposes the following:
 
-1. Introduce a new compile-time diagnostic API that only has effect if manifestly constant evaluated: `std::constexpr_print_str([tag,], msg)`.
-2. Introduce a new `consteval` compile-time error API: `std::consteval_error_str(tag, msg)` will both cause the program to be ill-formed additionally cause the expression to [constexpr erroneous](#constexpr-erroneous-values), emitting the message under the provided tag (which can be used in an implementation-defined way to control whether the diagnostic is emitted). EWG took a poll in February 2023 to encourage work on the ability to print multiple errors per constant evaluation but still result in a failed TU:
+1. Introduce `std::constexpr_print_str(msg)` and `std::constexpr_print_str(tag, msg)` to print a message when evaluating a manifestly constant-evaluated expression or conversion, with no effect at runtime.
+2. Introduce `std::consteval_error_str(tag, msg)` to stop evaluation and report an error. The enclosing evaluation is [constexpr-erroneous](#constexpr-erroneous-evaluations). If the enclosing expression or conversion is manifestly constant-evaluated, the program is ill-formed. EWG took a poll in February 2023 to encourage work on the ability to print multiple errors per constant evaluation but still result in a failed TU:
 
     |SF|F|N|A|SA|
     |-|-|-|-|-|
     |5|10|3|1|0|
 
-    However, this design choice seems unmotivated and would require two differently-named error functions - first taking `string_view` now and then the full `format` API later. There is some precedent to this (e.g. Catch2 has `CHECK` and `REQUIRE` macros - the first of which cause a test to fail but continue running to print further diagnostics, while the second causes the test to fail and immediately halt execution), but in a constant evaluation context with the freedom to form arbitrary messages, I don't think this distinction is especially useful. The `REQUIRE` functionality is critical, the `CHECK` one less so.
+    However, that would require two different error functions: one that stops evaluation and one that lets it continue. There's precedent for this in Catch2: `REQUIRE` stops the test immediately, while `CHECK` lets it continue so you can see further failures. But in a constant evaluation we can collect as many errors as we like into a single message. I think the `REQUIRE` functionality is critical, the `CHECK` one less so.
 
-3. Introduce a new compile time warning API that only has effect if manifestly constant evaluated: `std::constexpr_warning_str(tag, msg)`. This will emit a warning containing the provided message under the provided tag, which can be used in an implementation-defined way to control whether the diagnostic is emitted.
+3. Introduce `std::constexpr_warning_str(tag, msg)` to issue a compile-time warning, with no effect at runtime. Implementations should let users suppress warnings or promote them to errors by tag.
 
-4. Pursue `constexpr std::format(fmt_str, args...)`, which would then allow us to extend the above API with `std::format`-friendly alternatives. This is [@P4364R0]{.title}.
-
-5. Introduce the concept of constexpr-erroneous expressions to help word this.
+All three facilities accept either a `string_view` or a `u8string_view` as the message. The formatted counterparts are proposed separately in [@P4364R0]{.title}.
 
 ## What Header?
 
@@ -763,10 +783,10 @@ This proposal is introducing a set of functions that look like this (plus anothe
 ::: std
 ```cpp
 namespace std {
-  constexpr void constexpr_print_str(string_view);
-  constexpr void constexpr_print_str($tag-string$, string_view);
-  constexpr void constexpr_warn_str($tag-string$, string_view);
-  constexpr void consteval_error_str($tag-string$, string_view);
+  constexpr void constexpr_print_str(string_view) noexcept;
+  constexpr void constexpr_print_str($tag-string$, string_view) noexcept;
+  constexpr void constexpr_warning_str($tag-string$, string_view) noexcept;
+  [[noreturn]] consteval void consteval_error_str($tag-string$, string_view) noexcept;
 }
 ```
 :::
@@ -784,14 +804,18 @@ Instead, I'm proposing we put them into `<debugging>`. Which... isn't entirely w
 
 ## Implementation Experience
 
-This proposal is implemented in GCC 16. Or rather, GCC now provides builtins that can be used to implement the library façade of this paper. [This program](https://compiler-explorer.com/z/s4f91W97W) fails to compile as desired:
+GCC 16 provides `__builtin_constexpr_diag`, on top of which we can implement the library interface. I've also implemented the compiler support and the `<debugging>` interface in [my Clang and libc++ fork](https://github.com/brevzin/llvm-project/tree/compiler-explorer/barry).
+
+I've found both printing and reporting errors useful in practice in [@P4380R1]{.title}. For instance, when a macro generates code that doesn't compile, I can print the tokens it produced and see that I declared a parameter named `p0` but tried to use `q0`. And when I know that a macro can't produce a valid expansion, I can tell the user _why_ instead of generating bad code and hoping for a useful diagnostic.
+
+[This program](ce:reject-zero) fails to compile as desired on both implementations. The demo uses a small wrapper around the GCC builtin and the library function on Clang. GCC 16 only accepts letters, digits, and underscores in tags, hence `reject_zero` rather than `reject-zero`.
 
 ::: std
 ```cpp
 constexpr int foo(int a) {
   if consteval {
     if (a == 0) {
-        std::consteval_error_str("can't call with a == 0");
+        std::consteval_error_str("reject_zero", "can't call with a == 0");
     }
   }
 
@@ -799,69 +823,42 @@ constexpr int foo(int a) {
 }
 
 int a = foo(2); // OK
-int b = foo(0); // error: constexpr message: 'can't call with a == 0'
+int b = foo(0); // error: can't call with a == 0 [reject_zero]
 ```
 :::
 
-On the other hand, [this program](https://compiler-explorer.com/z/dYfd9Yve9) demonstrates the interesting [question of ordering](#ordering-in-diagnostics):
-
-::: std
-```cpp
-struct C {
-    std::string_view dtor;
-    constexpr C(std::string_view ctor, std::string_view dtor)
-      : dtor(dtor)
-    {
-        std::constexpr_print_str(ctor);
-    }
-    constexpr ~C() {
-        std::constexpr_print_str(dtor);
-    }
-};
-
-auto f(int i) -> int {
-    [[maybe_unused]] constexpr C c1("ctor c1", "dtor c1");
-    [[maybe_unused]] constexpr C c2("ctor c2", "dtor c2");
-    return i;
-}
-
-auto main() -> int {
-    int x = f(1);
-    int y = f(2);
-    return x + y;
-}
-```
-:::
-
-When compiled, this program emits (with a bunch of other noise):
+For the [example with two local `constexpr` objects](#ordering-in-diagnostics), [both implementations](ce:ordering) emit the same four messages, in the same order (omitting the rest of the diagnostics):
 
 ::: std
 ```
-<source>:5:44: note: constexpr message: ctor c1
-<source>:5:44: note: constexpr message: dtor c1
-<source>:5:44: note: constexpr message: ctor c2
-<source>:5:44: note: constexpr message: dtor c2
+ctor c1
+dtor c1
+ctor c2
+dtor c2
 ```
 :::
 
-This is acceptable behavior, both in terms of number of and ordering of messages.
+I think both the number and the ordering of these messages are reasonable.
+
+One limitation of my Clang implementation is [immediate escalation](#immediate-escalation). In the wording example below, it diagnoses `checked(0)` but also promotes `k<int>` to an immediate function and complains about taking its address. The intent is to get just the first diagnostic.
 
 
 # Wording
 
-We now have `constexpr std::format` in C++26 ([@P3391R2]), but the wording here will only add the low level `std::string_view`-taking functions. The higher level API will be provided by [@P4364R0]{.title}.
-
-Add a new source of required diagnostics to [intro.compliance.general]{.sref}/2.3:
+Allow a constexpr-erroneous evaluation to end without deallocating storage or destroying exception objects in [expr.const.core]{.sref}/2:
 
 ::: {.std .wording}
-* [2.3]{.pnum} Otherwise, if a program contains
-  * a violation of any diagnosable rule,
-  * a preprocessing translation unit with a `#warning` preprocessing directive ([cpp.error]),
-  * an occurrence of a construct described in this document as "conditionally-supported" when the implementation does not support that construct, [or]{.rm}
-  * a contract assertion ([basic.contract.eval]) evaluated with a checking semantic in a manifestly constant-evaluated context ([expr.const.defns]) resulting in a contract violation, [or]{.addu}
-  * [a manifestly constant-evaluated expression or conversion whose evaluation is constexpr-erroneous ([expr.const.defns]),]{.addu}
+[2]{.pnum} An expression `$E$` is a *core constant expression* unless the evaluation of `$E$`, following the rules of the abstract machine ([intro.execution]), would evaluate one of the following:
 
-  a conforming implementation shall issue at least one diagnostic message.
+* [...]{.skip}
+* [2.20]{.pnum} a *new-expression* ([expr.new]), unless either
+  * [2.20.1]{.pnum} the selected allocation function is a replaceable global allocation function ([new.delete.single], [new.delete.array]) and [either the evaluation of `$E$` is constexpr-erroneous ([expr.const.defns]) or]{.addu} the allocated storage is deallocated within the evaluation of `$E$`, or
+  * [2.20.2]{.pnum} the selected allocation function is a non-allocating form ([new.delete.placement]) [...]
+* [...]{.skip}
+* [2.22]{.pnum} a call to an instance of `std::allocator<T>::allocate` ([allocator.members]), unless [the evaluation of `$E$` is constexpr-erroneous or]{.addu} the allocated storage is deallocated within the evaluation of `$E$`;
+* [...]{.skip}
+* [2.24]{.pnum} a construction of an exception object, unless [the evaluation of `$E$` is constexpr-erroneous or]{.addu} the exception object and all of its implicit copies created by invocations of `std::current_exception` or `std::rethrow_exception` ([propagation]) are destroyed within the evaluation of `$E$`;
+* [...]{.skip}
 :::
 
 Ensure that a constexpr-erroneous core constant expression is still a constant expression, so that it does not fall back to dynamic initialization, in [expr.const.const]{.sref}/4:
@@ -879,7 +876,7 @@ Define constexpr-erroneous in [expr.const.defns]{.sref}, after the definition of
 [1]{.pnum} An expression or conversion is _manifestly constant-evaluated_ if it is [...]
 
 ::: addu
-[#]{.pnum} An evaluation is _constexpr-erroneous_ if it is specified to be constexpr-erroneous elsewhere in this document, or if it is an evaluation of an expression or conversion `$E$` that would evaluate a constexpr-erroneous evaluation. In the latter case, the evaluation of `$E$` ends upon completion of the first such evaluation, and no subsequent evaluations are performed as part of the evaluation of `$E$`.
+[#]{.pnum} Certain evaluations are specified to be _constexpr-erroneous_ ([debugging.consteval]). If a constexpr-erroneous evaluation occurs as part of the evaluation of an expression or conversion `$E$`, the evaluation of `$E$` is itself constexpr-erroneous and ends immediately. No subsequent evaluations are performed as part of the evaluation of `$E$`.
 
 [#]{.pnum} If the evaluation of a manifestly constant-evaluated expression or conversion is constexpr-erroneous, the program is ill-formed.
 
@@ -928,6 +925,14 @@ auto p = &k<int>;
 :::
 :::
 
+Amend [debugging.general]{.sref}/1:
+
+::: {.std .wording}
+[1]{.pnum} Subclause [debugging] describes functionality to [emit messages during program translation and to]{.addu} introspect and interact with the execution of the program.
+
+[The facilities [provided by the debugging functionality]{.rm} [in [debugging.utility]]{.addu} interact with a program that could be tracing the execution of a C++ program, such as a debugger.]{.note}
+:::
+
 Add to [debugging.syn]{.sref}:
 
 ::: {.std .wording}
@@ -954,7 +959,7 @@ namespace std {
 ```
 :::
 
-Add a new clause after [debugging.utility]{.sref} named "Emitting messages during program translation":
+Add a new subclause [debugging.consteval] after [debugging.utility]{.sref} named "Emitting messages during program translation":
 
 ::: {.std .wording}
 ::: addu
@@ -990,9 +995,11 @@ dtor c2
 ```
 :::
 
-[#]{.pnum} The text from a `string_view`, `$M$`, is formed by the sequence of `$M$.size()` code units, starting at `$M$.data()`, of the ordinary literal encoding ([lex.charset]).
+[#]{.pnum} The text of a `string_view` or `u8string_view` `$M$` is formed by the sequence of `$M$.size()` code units starting at `$M$.data()`, interpreted in the ordinary literal encoding ([lex.charset]) or UTF-8, respectively.
 
-[#]{.pnum} It is unspecified whether, or at what point, a diagnostic message is emitted by a call to one of these functions invoked during the destructor of a `constexpr` variable.
+[#]{.pnum} It is unspecified whether, or at what point, a diagnostic message is emitted for a call evaluated in determining whether an object has constant destruction ([expr.const.defns]).
+
+[#]{.pnum} *Recommended practice*: No diagnostic message should be issued solely as a result of a notional evaluation of an initializer that is not manifestly constant-evaluated ([expr.const.defns]).
 
 ```
 struct $tag-string$ { // exposition-only
@@ -1023,7 +1030,7 @@ constexpr void constexpr_print_str($tag-string$ tag, u8string_view msg) noexcept
 ```
 [#]{.pnum} *Effects*: None.
 
-[#]{.pnum} *Recommended practice*: When a call to one of these functions is evaluated during constant evaluation, implementations should issue a diagnostic message that includes the text of `$tag$.$str$`, if provided, and `msg`.
+[#]{.pnum} *Recommended practice*: When a call to one of these functions is evaluated as part of the evaluation of a manifestly constant-evaluated expression or conversion ([expr.const.defns]), implementations should issue a diagnostic message that includes the text of `$tag$.$str$`, if provided, and `msg`.
 
 ```
 constexpr void constexpr_warning_str($tag-string$ tag, string_view msg) noexcept;
@@ -1033,7 +1040,8 @@ constexpr void constexpr_warning_str($tag-string$ tag, u8string_view msg) noexce
 
 [#]{.pnum} *Remarks*: It is implementation-defined whether the evaluation of a call to one of these functions during constant evaluation is constexpr-erroneous ([expr.const.defns]).
 
-[#]{.pnum} *Recommended practice*: If the evaluation of such a call is constexpr-erroneous, the diagnostic message issued for the resulting ill-formed program should include the text of `$tag$.$str$` and `msg`. Otherwise, when a call to one of these functions is evaluated during constant evaluation, implementations should issue a warning that includes the text of `$tag$.$str$` and `msg`. Implementations should provide a mechanism allowing users to select, based on the value of `$tag$.$str$`, whether such a call results in a warning, no diagnostic, or a constexpr-erroneous evaluation.
+[#]{.pnum} *Recommended practice*: When a call to one of these functions is evaluated as part of the evaluation of a manifestly constant-evaluated expression or conversion, implementations should issue a warning unless the evaluation of the call is constexpr-erroneous. The warning or the diagnostic message issued for the resulting ill-formed program should include the text of `$tag$.$str$` and `msg`. Implementations should provide a mechanism allowing users to select, based on the value of `$tag$.$str$`, whether such a call results in a warning, no diagnostic, or a constexpr-erroneous evaluation.
+
 ```
 [[noreturn]] consteval void consteval_error_str($tag-string$ tag, string_view msg) noexcept;
 [[noreturn]] consteval void consteval_error_str($tag-string$ tag, u8string_view msg) noexcept;
@@ -1053,7 +1061,7 @@ Add to [version.syn]{.sref}:
 ::: bq
 ::: addu
 ```
-#define __cpp_lib_compile_time_messages 2026XX // freestanding, also in <debugging>
+#define __cpp_lib_compile_time_messages 2026XXL // freestanding, also in <debugging>
 ```
 :::
 :::
@@ -1061,15 +1069,18 @@ Add to [version.syn]{.sref}:
 
 ---
 references:
-    - id: P4364R0
-      citation-label: P4364R0
-      title: Emitting messages at compile time with `std::format`
+    - id: P2806R6
+      citation-label: P2806R6
+      title: "`do` expressions"
       author:
+        - family: Bruno Cardoso Lopes
+        - family: Zach Laine
+        - family: Michael Park
         - family: Barry Revzin
       issued:
         date-parts:
         - - 2026
-          - 09
-          - 05
-      URL: https://wg21.link/p4364r0
+          - 12
+          - 14
+      URL: https://wg21.link/p2806r6
 ---
